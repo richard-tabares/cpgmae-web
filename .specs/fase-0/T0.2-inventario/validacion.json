@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "counts": {
+    "paginas": 100,
+    "noticias": 93,
+    "medios": 767,
+    "documentos": 457,
+    "normas": 88,
+    "convenios": 33,
+    "galerias": 42,
+    "taxonomias": 36,
+    "menus": 72,
+    "urls": 801,
+    "enlaces_externos": 42,
+    "duplicados": 19
+  },
+  "errors": [],
+  "warnings": [],
+  "errors_total": 0,
+  "warnings_total": 0
+}

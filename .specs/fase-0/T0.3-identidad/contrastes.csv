@@ -1,0 +1,28 @@
+id,foreground,foreground_hex,background,background_hex,ratio,tamano_texto,uso,resultado,sustitucion
+C-01,text.primary,#111111,background,#FFFFFF,18.88,normal,Texto principal sobre fondo blanco,cumple 4.5:1,
+C-02,text.primary,#111111,surface,#F7F7F7,17.63,normal,Texto principal sobre superficie,cumple 4.5:1,
+C-03,text.secondary,#595959,background,#FFFFFF,7.00,normal,Texto secundario sobre fondo blanco,cumple 4.5:1,
+C-04,text.secondary,#595959,surface,#F7F7F7,6.54,normal,Texto secundario sobre superficie,cumple 4.5:1,
+C-05,text.inverse,#FFFFFF,action.primary,#007A2B,5.50,normal,Texto blanco sobre acción primaria,cumple 4.5:1,
+C-06,text.inverse,#FFFFFF,action.primary-hover,#006B25,6.71,normal,Texto blanco sobre acción hover,cumple 4.5:1,
+C-07,text.inverse,#FFFFFF,gov.blue,#004884,9.29,normal,Texto blanco sobre azul GOV.CO,cumple 4.5:1,
+C-08,text.inverse,#FFFFFF,neutral.900,#111111,18.88,normal,Texto blanco sobre negro institucional,cumple 4.5:1,
+C-09,link,#007A2B,background,#FFFFFF,5.50,normal,Enlace sobre fondo blanco,cumple 4.5:1,
+C-10,link,#007A2B,surface,#F7F7F7,5.13,normal,Enlace sobre superficie,cumple 4.5:1,
+C-11,link-hover,#006B25,background,#FFFFFF,6.71,normal,Enlace hover sobre fondo blanco,cumple 4.5:1,
+C-12,action.primary,#FFFFFF,brand.green.700,#007A2B,5.50,normal,Texto de botón primario,cumple 4.5:1,
+C-13,action.primary-hover,#FFFFFF,brand.green.800,#006B25,6.71,normal,Texto de botón hover,cumple 4.5:1,
+C-14,text.inverse,#FFFFFF,brand.green.600,#029735,3.83,grande/control,Verde base: solo texto grande y controles,cumple 3:1; prohibido para texto normal,Usar brand.green.700 para texto normal
+C-15,focus,#004884,background,#FFFFFF,9.29,control,Anillo de foco sobre fondo blanco,cumple 3:1,
+C-16,focus,#004884,surface,#F7F7F7,8.67,control,Anillo de foco sobre superficie,cumple 3:1,
+C-17,focus-inverse,#FFFFFF,brand.green.700,#007A2B,5.50,control,Anillo de foco sobre acción verde,cumple 3:1,
+C-18,border.control,#767676,background,#FFFFFF,4.54,control,Borde de control sobre fondo blanco,cumple 3:1,
+C-19,border.control,#767676,surface,#F7F7F7,4.24,control,Borde de control sobre superficie,cumple 3:1,
+C-20,feedback.warning.fg,#7A4B00,feedback.warning.bg,#FFF4CC,6.73,normal,Texto de advertencia sobre su fondo,cumple 4.5:1,
+C-21,feedback.error.fg,#B00020,feedback.error.bg,#FDECEE,6.42,normal,Texto de error sobre su fondo,cumple 4.5:1,
+C-22,feedback.info.fg,#004884,feedback.info.bg,#E8EEF7,7.97,normal,Texto informativo sobre su fondo,cumple 4.5:1,
+C-23,feedback.success.fg,#007A2B,feedback.success.bg,#E8F5EC,4.90,normal,Texto de éxito sobre su fondo,cumple 4.5:1,
+C-24,gov.blue,#004884,background,#FFFFFF,9.29,normal,Azul GOV.CO como texto sobre blanco,cumple 4.5:1,
+C-25,gov.blue,#004884,surface,#F7F7F7,8.67,normal,Azul GOV.CO como texto sobre superficie,cumple 4.5:1,
+C-26,brand.yellow.400,#FEF834,background,#FFFFFF,1.12,decorativo,Amarillo sobre blanco: solo decoración,no aplica: prohibido como texto o fondo de texto,No usar para texto; solo formas decorativas
+C-27,text.primary,#111111,brand.yellow.400,#FEF834,16.81,decorativo,Texto negro sobre amarillo: prohibido,no aplica: prohibido como fondo de texto,No usar amarillo como fondo de texto

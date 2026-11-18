@@ -1,0 +1,26 @@
+fuente,entidad,conteo_fuente,conteo_inventario,diferencia,explicacion
+WordPress,posts totales (incluye revisiones),2874,2874,0,Filas leídas de wp_posts
+WordPress,revisiones excluidas,1642,1642,0,No son contenido público
+WordPress,páginas,100,100,0,Incluye 1 borrador
+WordPress,noticias,93,93,0,Todas publicadas
+WordPress,attachments,938,938,0,938 medios registrados en la base
+Archivos,attachments resueltos,938,897,41,41 originales no están en la copia legacy ni en producción
+Archivos,medios,767,767,0,Incluye medios faltantes como registros sin checksum
+Archivos,documentos,457,457,0,Incluye documentos registrados y huérfanos
+Archivos,normas,88,88,0,Metadatos inferidos de PDF
+Archivos,derivados excluidos,9603,9603,0,Miniaturas y versiones escaladas
+Sitemap,páginas,100,99,1,El sitemap incluye la portada; REST la sirve como front page. Diferencia real: 0
+Sitemap,noticias,93,93,0,Conteos coinciden
+Taxonomías,categorías REST/sitemap,17,4,13,Solo 4 categorías tienen contenido y aparecen en el sitemap
+Taxonomías,etiquetas REST/sitemap,19,8,11,Solo 8 etiquetas tienen contenido y aparecen en el sitemap
+URLs,verificadas,801,801,0,"Universo de páginas, noticias, taxonomías y documentos"
+URLs,internas rotas,44,44,0,Incluye 41 archivos faltantes y 3 rutas del sistema
+URLs,archivos generados excluidos,65,0,65,"Fechas, paginación, comentarios y autores"
+Enlaces,externos únicos,50,50,0,50 destinos únicos
+Enlaces,externos rotos,9,9,0,"4 acortadores, 1 404, 1 403, 1 445, 1 500, 1 dominio ajeno"
+Enlaces,externos no verificables,11,11,0,"Timeouts, DNS o certificados"
+Enlaces,destinos de plantilla excluidos,50,42,-8,"Enlaces de tema, footer y redes"
+Duplicados,grupos por checksum,19,19,0,"19 grupos, 19 archivos duplicados"
+PDF,con texto extraíble,365,365,0,Evaluación con pdftotext
+PDF,escaneados o sin texto,138,138,0,Requieren OCR o revisión
+Normas,metadatos desde bd_cpgmae,0,0,0,bd_cpgmae no está en el dump; buscar.php devuelve 500

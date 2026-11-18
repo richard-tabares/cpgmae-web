@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cpgmae.local/schemas/tokens.schema.json",
+  "title": "CPGMAE Design Tokens",
+  "description": "Contrato estructural de los tokens de identidad de CPGMAE. Las reglas semánticas y de contraste se validan con validate_identity.py.",
+  "type": "object",
+  "required": [
+    "meta",
+    "color",
+    "typography",
+    "spacing",
+    "radius",
+    "shadow",
+    "focus",
+    "breakpoint"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["name", "version", "status", "date", "theme", "darkTheme"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "status": {"type": "string", "enum": ["En validación", "Aprobada", "Rechazada"]},
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "theme": {"type": "string", "enum": ["light"]},
+        "darkTheme": {"type": "boolean", "const": false},
+        "approval": {"type": "string"},
+        "printCmyk": {"type": "boolean"},
+        "favicon": {"type": "string"},
+        "socialImage": {"type": "string"},
+        "motion": {"type": "string"},
+        "logoVector": {"type": "string"},
+        "logoSource": {"type": "string"},
+        "governmentBlueSource": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "color": {
+      "type": "object",
+      "required": ["brand", "gov", "neutral", "semantic"],
+      "properties": {
+        "brand": {"type": "object"},
+        "gov": {"type": "object"},
+        "neutral": {"type": "object"},
+        "semantic": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "typography": {
+      "type": "object",
+      "required": ["family", "weight", "size", "lineHeight"],
+      "properties": {
+        "family": {"type": "object"},
+        "weight": {"type": "object"},
+        "size": {"type": "object"},
+        "lineHeight": {"type": "object"},
+        "tracking": {"type": "object"},
+        "measure": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "spacing": {"type": "object", "minProperties": 1},
+    "radius": {"type": "object", "minProperties": 1},
+    "shadow": {"type": "object", "minProperties": 1},
+    "focus": {"type": "object", "minProperties": 1},
+    "breakpoint": {"type": "object", "minProperties": 1}
+  },
+  "additionalProperties": true
+}

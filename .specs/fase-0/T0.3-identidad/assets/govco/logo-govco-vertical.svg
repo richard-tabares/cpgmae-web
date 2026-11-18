@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408.67 236.68">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #003189;
+      }
+
+      .cls-2 {
+        fill: #d80025;
+      }
+
+      .cls-3 {
+        fill: #ffc800;
+      }
+
+      .cls-4 {
+        fill: none;
+        stroke: #0943b5;
+        stroke-miterlimit: 10;
+        stroke-width: 4px;
+      }
+
+      .cls-5 {
+        font-family: NunitoSans-Black, 'Nunito Sans';
+        font-size: 88.65px;
+        font-variation-settings: 'wght' 900, 'wdth' 100, 'opsz' 12, 'YTLC' 500;
+        font-weight: 800;
+      }
+
+      .cls-5, .cls-6 {
+        fill: #0943b5;
+      }
+    </style>
+  </defs>
+  <g id="Objects">
+    <g>
+      <text class="cls-5" transform="translate(0 212.74)"><tspan x="0" y="0">Colombia</tspan></text>
+      <g>
+        <path class="cls-4" d="M260.47,10.47h-57.21c-31.46,0-57.21,25.74-57.21,57.21v11.94c0,31.46,25.74,57.21,57.21,57.21h0c31.46,0,57.21-25.74,57.21-57.21V10.47Z"/>
+        <g>
+          <rect class="cls-3" x="205.46" width="28.59" height="4.96"/>
+          <rect class="cls-1" x="234.05" y="0" width="14.28" height="4.96"/>
+          <rect class="cls-2" x="248.33" y="0" width="14.28" height="4.96"/>
+        </g>
+        <path class="cls-6" d="M216.96,64.43c3.9,0,7.05,3.2,6.98,7.11-.07,3.84-3.37,6.85-7.21,6.85h-20.31v14.05h35.86c0,7.71-6.25,13.96-13.96,13.96h-25.71c-6.68,0-12.1-5.42-12.1-12.1v-45.62c0-6.68,5.42-12.1,12.1-12.1h39.68c0,7.71-6.25,13.96-13.96,13.96h-21.9v13.88h20.54Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

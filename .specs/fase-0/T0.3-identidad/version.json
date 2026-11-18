@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "date": "2026-11-18",
+  "status": "Aprobada",
+  "approver": "Decisión del usuario",
+  "approval_type": "Cierre sin aprobación formal",
+  "approval_note": "T0.3 se cerró por decisión del usuario del 17/11/2026; no se emitió acta de la entidad.",
+  "t01_closed": true,
+  "theme": "light",
+  "changes": [
+    "Paleta derivada del logo PNG y variantes accesibles.",
+    "Tokens de color, tipografía, espaciado, radios, sombras, foco y breakpoints.",
+    "Source Sans 3 + Lato con licencias abiertas y cobertura del español.",
+    "Activos oficiales de GOV.CO y Marca País registrados con checksum.",
+    "Guía editorial inicial con once temas y ejemplos.",
+    "Glosario institucional inicial.",
+    "Validación automática de identidad."
+  ]
+}

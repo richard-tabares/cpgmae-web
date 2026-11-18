@@ -1,0 +1,15 @@
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+.turbo/
+pnpm-lock.yaml
+web-legacy/
+.opencode/
+.specs/
+TASKS.md
+Sitio Web.md
+next-env.d.ts
+*.tsbuildinfo

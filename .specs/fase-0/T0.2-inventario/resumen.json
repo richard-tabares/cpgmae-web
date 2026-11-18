@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-11-18",
+  "cutoff": "2026-11-17",
+  "sources": {
+    "database": {
+      "source": "/home/richard-tabares/Documentos/app/CPGMAE/web-legacy/bd/bd-web-legacy.sql",
+      "sha256": "eb4b01d82a731588fcb99b700b6a6febe3c1047a59c30423c54d6044ccc25d3c",
+      "size_bytes": 45643451,
+      "database": "johnnata_wpcentr",
+      "generated": "17-11-2026 a las 22:54:09",
+      "insert_counts": {
+        "wp_postmeta": 55,
+        "wp_posts": 119,
+        "wp_terms": 1,
+        "wp_term_relationships": 1,
+        "wp_term_taxonomy": 1
+      },
+      "posts_rows": 2874,
+      "revisions": 1642,
+      "non_revision_posts": 1232,
+      "type_counts": {
+        "page": 100,
+        "attachment": 938,
+        "nav_menu_item": 72,
+        "optionsframework": 5,
+        "post": 93,
+        "inc_popup": 1,
+        "ml-slider": 1,
+        "ml-slide": 9,
+        "3d-flip-book": 1,
+        "dflip": 1,
+        "wp_block": 2,
+        "responsive_accordion": 2,
+        "tribe_events": 1,
+        "elementor_library": 1,
+        "wp_global_styles": 1,
+        "wp_navigation": 1,
+        "elementor-hf": 1,
+        "wpcode": 2
+      },
+      "status_counts": {
+        "publish": 286,
+        "inherit": 938,
+        "draft": 8
+      },
+      "postmeta_rows": 4310,
+      "meta_key_counts": {
+        "_wp_attached_file": 938,
+        "_wp_attachment_metadata": 866,
+        "_edit_lock": 321,
+        "_edit_last": 225,
+        "_wp_page_template": 174,
+        "_wp_old_date": 141,
+        "_thumbnail_id": 112,
+        "_wp_attachment_image_alt": 96,
+        "_et_monarch_override": 89,
+        "wordpresspagefliptitulo": 87,
+        "_elementor_template_type": 83,
+        "_et_disable_builder": 82,
+        "_elementor_version": 81,
+        "_elementor_edit_mode": 81,
+        "_elementor_data": 73,
+        "_menu_item_classes": 72,
+        "_menu_item_target": 72,
+        "_menu_item_object": 72,
+        "_menu_item_object_id": 72,
+        "_menu_item_menu_item_parent": 72,
+        "_menu_item_type": 72,
+        "_menu_item_xfn": 72,
+        "_menu_item_url": 72,
+        "su_slide_link": 26,
+        "_wp_attachment_context": 16,
+        "siteground_optimizer_is_optimized": 15,
+        "siteground_optimizer_optimization_attempts": 15,
+        "ml-slider_type": 9,
+        "ml-slider_caption_source": 9,
+        "ml-slider_inherit_image_title": 9
+      },
+      "terms": 58,
+      "taxonomies": 58,
+      "relationships": 195,
+      "menus_count": 72
+    },
+    "live": {
+      "base": "https://www.centroprovincialnordeste.com.co",
+      "rest_counts": {
+        "posts": 93,
+        "pages": 99,
+        "media": 938,
+        "categories": 17,
+        "tags": 19
+      },
+      "sitemap_counts": {
+        "wp-sitemap-posts-post-1.xml": 93,
+        "wp-sitemap-posts-page-1.xml": 100,
+        "wp-sitemap-taxonomies-post_tag-1.xml": 8,
+        "wp-sitemap-taxonomies-category-1.xml": 4
+      },
+      "crawl_count": 193,
+      "crawl_statuses": {
+        "200": 181,
+        "no verificable": 12
+      }
+    },
+    "files": {
+      "uploads": "/home/richard-tabares/Documentos/app/CPGMAE/web-legacy/wp-content/uploads",
+      "docs": "/home/richard-tabares/Documentos/app/CPGMAE/web-legacy/Docs",
+      "secop": "/home/richard-tabares/Documentos/app/CPGMAE/web-legacy/secop",
+      "norms": "/home/richard-tabares/Documentos/app/CPGMAE/web-legacy/normas/Normatividad",
+      "attachments_db": 938,
+      "records": 1312,
+      "media_records": 767,
+      "document_records": 457,
+      "norm_records": 88,
+      "missing_attachments": 41,
+      "derivatives_excluded": 9603
+    },
+    "checks": {
+      "internal_targets": 1634,
+      "internal_ok": 1590,
+      "internal_broken": 44,
+      "internal_unverifiable": 0,
+      "external_targets": 50,
+      "external_ok": 30,
+      "external_broken": 9,
+      "external_unverifiable": 11
+    }
+  },
+  "counts": {
+    "paginas": 100,
+    "noticias": 93,
+    "medios": 767,
+    "documentos": 457,
+    "normas": 88,
+    "convenios": 33,
+    "galerias": 42,
+    "taxonomias": 36,
+    "menus": 72,
+    "urls": 801,
+    "enlaces_externos": 42,
+    "duplicados": 19
+  },
+  "limitations": [
+    "bd_cpgmae no está incluida en el dump; los metadatos de normas se infieren de los PDFs.",
+    "normas/buscar.php devuelve HTTP 500 en producción.",
+    "41 attachments originales no existen en la copia legacy ni en producción.",
+    "Algunos enlaces externos no son verificables por timeout, DNS o certificado.",
+    "El dump contiene datos personales de usuarios y comentarios; no se copiaron al inventario."
+  ],
+  "output_hashes": {
+    "conciliacion.csv": "68aac4f63e1214260e0f2a6f27e5e32f664022c394d3e7a18751510de9127dd8",
+    "convenios.csv": "2677b003e76b21aa83dd4182107793a3acd74b5d021d139a3e3d5e1645d8752b",
+    "documentos.csv": "ae7b17dff8ce93bd1853f011ba83c49268298371d20ce6b03cd011c2bd78bef3",
+    "duplicados.csv": "b03eed0a74c1e93e75b9dea71104cd757ffd2111246be5d49df659bf0b497b3f",
+    "enlaces-externos.csv": "d7d8819305f6ea33b9780e33729c9eedc3696c23b75e40b5e0e83418e90836c8",
+    "galerias.csv": "6ec535bc78d78b26bf21ac2de7a6e1bc4ef937312a5f88f73be2c8f5337847f9",
+    "medios.csv": "e6b7e2285553660ca0baea1d759a22459c26ca96203397e3b8e2bf944bcd09a2",
+    "menus.csv": "4fe291002bd17a4ec4fa4aafe666a30ff825bae9af969cdf1adb1aa22b0fdc0b",
+    "normas.csv": "e89ea2fc517091fa97fc6b225f8c1fa2aaf916d93ae2ac5352c50640497593f1",
+    "noticias.csv": "7c1c3a62ddd2274bdf4979391198dae612c82229433dc2053da4f47b15019aa1",
+    "otros.csv": "9119f1bc1b2dc6298bd9ac2ecd2eb5b52e947878ba3cab33b0ce5715752ebafa",
+    "paginas.csv": "de8616cf650ecfdd861d7297087aabe079764c75c304e2e11a7f59beb1b26b8f",
+    "taxonomias.csv": "fa3628c4fc1b83d90f3ad1accd554505fd634324336c0c731100141eb3e76af4",
+    "urls.csv": "7a1df2a2c1ec6554f761449d6288216102defe77c66e1c5762a118e3784c200b"
+  }
+}
