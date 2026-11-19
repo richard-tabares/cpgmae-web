@@ -15,7 +15,7 @@ corepack enable
 pnpm install
 ```
 
-No se requieren variables de entorno para el desarrollo de esta fase.
+Las pruebas no requieren variables de entorno. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
 
 ## Comandos
 
@@ -47,9 +47,18 @@ apps/
   api/        API Express
   web/        Frontend Next.js
 packages/
-  config/     Configuraciones compartidas de TypeScript, ESLint y Prettier
+  config/       Configuraciones compartidas de TypeScript, ESLint y Prettier
+  contracts/    Esquemas compartidos, errores, paginación y tipos
+  api-client/   Cliente HTTP tipado con validación de respuestas
 e2e/          Pruebas E2E de Playwright
 ```
+
+## Contratos y cliente API
+
+- `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID y fechas.
+- `@cpgmae/api-client` consume esos contratos, valida respuestas y normaliza errores.
+- El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
+- No se genera OpenAPI en esta fase; se difiere a T2.1.
 
 ## Ramas
 
