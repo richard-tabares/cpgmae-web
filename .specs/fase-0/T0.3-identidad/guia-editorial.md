@@ -213,4 +213,4 @@ Términos iniciales: CPGMAE, MIPG, PQRSD, SECOP, SUIT, SUIN-Juriscol, TRD, PAA, 
 
 ## 14. Relación con la accesibilidad
 
-La guía editorial complementa WCAG 2.1 AA. No reemplaza las pruebas con teclado, lector de pantalla, zoom ni las validaciones automáticas de T1.5 y T8.1.
+La guía editorial complementa WCAG 2.1 AA. No reemplaza las pruebas con teclado, lector de pantalla, zoom ni las validaciones automáticas de T1.5 y T7.1.

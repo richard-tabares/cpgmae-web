@@ -4,6 +4,7 @@ import { loadEnvFile } from './config/env-file.js'
 import { loadEnv } from './config/env.js'
 import type { Env } from './config/env.js'
 import { createContainer } from './container.js'
+import { ensureUploadDir } from './storage/upload-dir.js'
 
 function loadValidatedEnv(): Env {
   try {
@@ -16,6 +17,14 @@ function loadValidatedEnv(): Env {
 }
 
 const env = loadValidatedEnv()
+
+try {
+  await ensureUploadDir(env.UPLOAD_DIR)
+} catch (error) {
+  pino({ level: 'fatal' }).fatal({ err: error }, 'api_storage_invalid')
+  process.exit(1)
+}
+
 const container = createContainer(env)
 const app = createApp(container)
 const server = app.listen(env.PORT, () => {

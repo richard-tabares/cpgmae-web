@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { loadUploadDir } from '../storage/upload-dir.js'
 
 const trustProxySchema = z
   .string()
@@ -35,7 +36,9 @@ export const envSchema = z.object({
   BETTER_AUTH_TRUSTED_ORIGINS: z.string().default('http://localhost:3000'),
 })
 
-export type Env = z.infer<typeof envSchema>
+export type Env = z.infer<typeof envSchema> & {
+  UPLOAD_DIR: string
+}
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const result = envSchema.safeParse(source)
@@ -47,5 +50,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Configuración de entorno inválida: ${issues}`)
   }
 
-  return result.data
+  let uploadDir: string
+
+  try {
+    uploadDir = loadUploadDir({ ...source, NODE_ENV: result.data.NODE_ENV })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'UPLOAD_DIR inválido.'
+    throw new Error(`Configuración de entorno inválida: ${message}`)
+  }
+
+  return { ...result.data, UPLOAD_DIR: uploadDir }
 }

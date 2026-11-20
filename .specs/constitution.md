@@ -35,7 +35,6 @@
 - Tailwind CSS.
 - lucide-react.
 - Motion.
-- sileo.
 - zustand.
 - Zod para formularios, importando contratos compartidos.
 
@@ -54,19 +53,18 @@
 - multer.
 - Protección CSRF.
 - pino para logs estructurados.
-- ClamAV como servicio sidecar.
 
 ### Entrega para despliegue
 
 - Dockerfiles para `apps/web` y `apps/api`.
-- Docker Compose de referencia para API, worker y ClamAV.
+- Docker Compose de referencia para API y worker.
 - Variables de entorno documentadas en `.env.example`.
 - Healthchecks de API y worker.
 - Ruta esperada: `/` para el frontend y `/api` para la API en el mismo dominio.
 - Volumen persistente para archivos, configurable con `UPLOAD_DIR`.
 - Migraciones con Drizzle Kit y comando documentado.
 - CI administrado por el usuario, con lint, typecheck, pruebas y build; el repositorio entrega los scripts locales correspondientes.
-- La administración de Dokploy, VPS, TLS, DNS, backups, red privada y monitoreo de infraestructura queda fuera del alcance y la gestiona la entidad.
+- El despliegue inicial se acompaña; la operación continua, backups, red privada y monitoreo de infraestructura quedan a cargo de la entidad.
 
 No se incorporan librerías de componentes que impongan estilos o comportamiento inaccesible. Los componentes se construyen con HTML semántico, Tailwind y patrones WAI-ARIA.
 
@@ -169,7 +167,7 @@ No se incorporan librerías de componentes que impongan estilos o comportamiento
 - CSRF en formularios sensibles.
 - Validación de entrada en cliente y servidor.
 - Sanitización del contenido enriquecido.
-- Carga de archivos con validación de MIME, extensión, tamaño y escaneo antivirus.
+- Carga de archivos con validación de MIME, extensión, tamaño, firma binaria y controles de almacenamiento.
 - Rutas administrativas ocultas y restringidas.
 - Logs de auditoría inmutables.
 - Errores genéricos en producción.
@@ -229,12 +227,12 @@ No se incorporan librerías de componentes que impongan estilos o comportamiento
 - No se entrega una versión si falla la validación local o el pipeline configurado.
 - Migraciones revisadas antes de la entrega.
 - Versionado semántico para releases.
-- El despliegue lo gestiona la entidad; el repositorio solo entrega artefactos y documentación.
+- El despliegue inicial se acompaña; la operación continua la gestiona la entidad y el repositorio entrega artefactos y documentación.
 
 ## 10. Entrega para despliegue
 
 - El desarrollo entrega Dockerfiles reproducibles para `apps/web` y `apps/api`.
-- La API entrega un Docker Compose de referencia con `api`, `worker` y `clamav`.
+- La API entrega un Docker Compose de referencia con `api` y `worker`.
 - Las variables de entorno se documentan en `.env.example`, sin secretos.
 - La API expone un healthcheck en `/api/health`.
 - El frontend y la API asumen las rutas `/` y `/api` en el mismo dominio.
@@ -242,7 +240,7 @@ No se incorporan librerías de componentes que impongan estilos o comportamiento
 - Las migraciones se ejecutan con Drizzle Kit mediante un comando documentado.
 - El README documenta build, arranque local, migraciones, healthchecks y variables.
 - Contenedores sin privilegios y con límites de recursos cuando aplique.
-- La entidad configura Dokploy, TLS, DNS, backups, red privada y monitoreo.
+- El desarrollo acompaña la configuración inicial de Dokploy, TLS y DNS; la operación continua, backups, red privada y monitoreo quedan a cargo de la entidad.
 - La operación del VPS, el panel de Dokploy y los respaldos no forman parte del alcance de desarrollo.
 
 ## 11. Definición de terminado

@@ -31,6 +31,7 @@
     "db:migrate": "pnpm --filter @cpgmae/api db:migrate",
     "db:seed": "pnpm --filter @cpgmae/api db:seed",
     "db:setup": "pnpm --filter @cpgmae/api db:setup",
+    "storage:init": "pnpm --filter @cpgmae/api storage:init",
     "test:integration": "pnpm --filter @cpgmae/api test:integration"
   },
   "devDependencies": {

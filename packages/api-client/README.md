@@ -111,11 +111,11 @@ try {
 - No se registran cuerpos ni datos personales.
 - `accept` y `content-type` son cabeceras protegidas.
 - Se permiten cabeceras adicionales, por ejemplo `x-csrf-token`.
-- CSRF se implementa en T2.4.
+- CSRF se implementa en T3.12.
 
 ## Límites
 
 - No implementa autenticación, sesión, CSRF ni reglas de negocio.
 - No valida cuerpos de solicitud; esa validación vive en `@cpgmae/contracts`.
-- No genera OpenAPI; se difiere a T2.7.
+- No genera OpenAPI; se difiere a T3.13.
 - No incluye endpoints específicos; los módulos de dominio se agregan en sus tareas.

@@ -68,7 +68,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - Remediación de documentos prioritarios.
 - Datos abiertos y enlace a datos.gov.co.
 - SEO técnico, sitemap XML, mapa del sitio HTML y redirecciones 301.
-- Seguridad de la aplicación y preparación de artefactos de despliegue: Dockerfiles, variables de entorno, healthchecks y migraciones.
+- Seguridad de la aplicación, preparación de artefactos de despliegue (Dockerfiles, variables de entorno, healthchecks y migraciones) y acompañamiento del despliegue inicial.
 - Capacitación y documentación para el equipo que operará el sitio.
 
 ### No incluye
@@ -81,7 +81,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - Pasarela de pagos.
 - Chat en vivo. Se retira el enlace de administración del chat.
 - Trámites no registrados formalmente por la entidad.
-- Administración de Dokploy, VPS, DNS, TLS, backups, red privada y monitoreo de infraestructura.
+- Operación continua de Dokploy, VPS, DNS, TLS, backups, red privada y monitoreo de infraestructura; el desarrollo acompaña el despliegue inicial y la verificación en producción.
 
 ## 6. Stack tecnológico
 
@@ -102,7 +102,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - Tailwind CSS para el sistema de diseño.
 - lucide-react para iconografía.
 - Motion para animaciones sutiles y accesibles.
-- sileo para notificaciones tipo toast.
+- Toasts propios accesibles para notificaciones.
 - zustand para estado de interfaz en cliente.
 - Zod para validación de formularios usando los contratos compartidos.
 - Organización por features en `apps/web/src/features`.
@@ -127,7 +127,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 ### Entrega para despliegue
 
 - Dockerfiles para `apps/web` y `apps/api`.
-- Docker Compose de referencia para la API, el worker y ClamAV.
+- Docker Compose de referencia para la API, el worker y los volúmenes de datos.
 - Variables de entorno documentadas en `.env.example`.
 - Healthchecks de la API y del worker.
 - Ruta esperada: `/` para el frontend y `/api` para la API en el mismo dominio.
@@ -135,7 +135,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - Migraciones con Drizzle Kit y comando documentado.
 - GitHub Actions para lint, typecheck, pruebas y build.
 - SMTP institucional para notificaciones de PQRSD.
-- La administración de Dokploy, VPS, TLS, DNS, backups y monitoreo de infraestructura queda fuera del alcance y la gestiona la entidad.
+- El despliegue inicial se acompaña; la operación continua, backups y monitoreo de infraestructura quedan a cargo de la entidad.
 
 ### Decisiones de implementación
 
@@ -301,12 +301,12 @@ La entidad no es municipio ni distrito, por lo que la sección 10 se publica con
 - Protección contra XSS, SQL injection y denegación de servicio.
 - Validación de formularios en cliente y servidor.
 - Plan de continuidad, DRP y BCP.
-- Antivirus en el servidor para archivos cargados.
+- Validación y almacenamiento seguro de archivos cargados en la aplicación.
 - Control de escalamiento de privilegios.
 - Análisis estático de código, validadores HTML y CSS, y cumplimiento W3C.
 - Control de versiones con Git e integración continua; el despliegue lo gestiona la entidad.
 
-Los controles de infraestructura del Anexo 3 (hardening del host, TLS, backups, red privada, monitoreo y panel de Dokploy) son responsabilidad de la entidad. El desarrollo implementa los controles de aplicación y documenta los supuestos de entrega.
+Los controles de infraestructura del Anexo 3 (hardening del host, TLS, backups, red privada, monitoreo y panel de Dokploy) son responsabilidad de la entidad. El desarrollo implementa los controles de aplicación, documenta los supuestos de entrega y acompaña el despliegue inicial.
 
 ### 8.10 Gestión documental y archivo (Artículo 5)
 
@@ -800,7 +800,7 @@ Capas:
 1. Interface: rutas, controladores, middlewares y validación.
 2. Application: servicios y casos de uso.
 3. Domain: tipos, errores e interfaces de repositorio.
-4. Infrastructure: Drizzle, almacenamiento, correo, ClamAV y pg-boss.
+4. Infrastructure: Drizzle, almacenamiento, correo y pg-boss.
 
 La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los controladores no acceden a Drizzle y los repositorios no contienen reglas de negocio.
 
@@ -837,8 +837,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 
 ### 14.7 Archivos
 
-- Validación de MIME, extensión y tamaño.
-- Escaneo con ClamAV mediante el servicio sidecar.
+- Validación de MIME, extensión, tamaño y firma binaria.
 - Almacenamiento en volumen persistente provisto por la infraestructura, configurable con `UPLOAD_DIR`.
 - Nombres de archivo seguros y checksum.
 - Miniaturas de imágenes con Sharp.
@@ -869,7 +868,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 | :--- | :--- |
 | `apps/web/Dockerfile` | Build standalone de Next.js. |
 | `apps/api/Dockerfile` | API Express, migraciones y worker. |
-| `apps/api/docker-compose.yml` | API, worker, ClamAV y volúmenes de referencia. |
+| `apps/api/docker-compose.yml` | API, worker y volúmenes de referencia. |
 | `.env.example` | Variables de entorno de API y web, sin secretos. |
 | `README.md` | Comandos de build, migración, healthchecks y arranque local. |
 
@@ -878,7 +877,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 - Los uploads se montan en `UPLOAD_DIR`.
 - Los healthchecks se publican en `/api/health` para la API y en la ruta que defina el frontend.
 - Las migraciones se ejecutan con el comando documentado antes de iniciar la API.
-- La entidad configura Dokploy, TLS, DNS, backups, red privada y monitoreo.
+- El desarrollo acompaña la configuración inicial de Dokploy, TLS y DNS; la operación continua, backups, red privada y monitoreo quedan a cargo de la entidad.
 - No se incluyen credenciales ni configuración de infraestructura en el repositorio.
 
 ### 14.11 Separación de responsabilidades
@@ -910,7 +909,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 - Acordeones y menús desplegables accesibles.
 - Tablas con encabezados y captions.
 - Diálogos nativos accesibles.
-- Toasts con sileo y región aria-live.
+- Toasts propios accesibles y región aria-live.
 - Tarjetas de noticias, documentos, proyectos y datasets.
 - Estados vacíos, de carga y de error.
 
@@ -943,7 +942,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 - Validación Zod en frontend y backend con contratos compartidos.
 - Consultas parametrizadas con Drizzle en la API.
 - Sanitización de contenido enriquecido antes de almacenarlo y al renderizarlo.
-- Escaneo de archivos con ClamAV antes de publicarlos.
+- Validación de archivos antes de publicarlos.
 - Logs de auditoría inmutables en la API.
 - Datos personales de PQRSD con acceso restringido.
 - Consentimiento informado y política de privacidad.
@@ -973,19 +972,19 @@ Los scripts de migración viven en `apps/api/scripts`, se entregan documentados 
 
 ## 18. Fases y cronograma
 
-| Fase | Duración | Entregables |
+| Fase | Estado | Entregables |
 | :--- | :--- | :--- |
-| 0. Descubrimiento y auditoría | 2 semanas | Inventario, diagnóstico, riesgos y plan detallado |
-| 1. Arquitectura de información y contenidos | 2 semanas | Árbol de menús, matriz de contenidos y guía editorial |
-| 2. Diseño UX/UI y sistema accesible | 3 semanas | Wireframes, prototipo, tokens y componentes |
-| 3. Fundación del monorepo y API | 4 semanas | pnpm/Turborepo, Express en capas, Drizzle, Better Auth, pg-boss, contratos compartidos y entorno local con PostgreSQL |
-| 4. Portal público y Transparencia | 6 semanas | Frontend por features, menús, Transparencia, búsqueda y documentos |
-| 5. Panel administrativo y PQRSD | 5 semanas | Panel web, API administrativa, roles, auditoría y módulo PQRSD |
-| 6. Migración y remediación documental | 6 semanas en paralelo | Contenido migrado y documentos accesibles |
-| 7. QA de accesibilidad, seguridad y cumplimiento | 3 semanas | Informes, correcciones y checklist firmado |
-| 8. Preparación de entrega, capacitación y soporte | 2 semanas | Dockerfiles, variables de entorno, healthchecks, migraciones, manuales y transferencia |
+| 0. Preparación | Completada | Inventario, diagnóstico, alcance e identidad visual |
+| 1. Entorno y fundaciones | En curso | Monorepo, contratos, diseño, PostgreSQL, pruebas, dependencias y bootstrap técnico |
+| 2. Base de datos | Pendiente | Esquema completo, migraciones, índices, catálogos y seeds |
+| 3. API / Backend | Pendiente | Endpoints de negocio, archivos, búsqueda, PQRSD, jobs, seguridad y OpenAPI |
+| 4. Portal público | Pendiente | Frontend por features, menús, Transparencia, búsqueda, noticias y PQRSD |
+| 5. Panel administrativo | Pendiente | CMS, medios, módulos misionales, usuarios, PQRSD y reportes |
+| 6. Migración | Pendiente | Extracción, importación, remediación documental, redirecciones y corte |
+| 7. QA y cumplimiento | Pendiente | Accesibilidad, seguridad, rendimiento y checklist de la Resolución 1519 |
+| 8. Despliegue y entrega | Pendiente | Dockerfiles, variables, runbook, despliegue inicial, verificación y capacitación |
 
-Duración estimada total: 20 a 24 semanas, con trabajo paralelo.
+La secuencia y el detalle operativo están en `TASKS.md`. La duración se estima al cerrar cada fase.
 
 ## 19. Criterios de aceptación
 
@@ -999,6 +998,7 @@ Duración estimada total: 20 a 24 semanas, con trabajo paralelo.
 - El sitio funciona en móvil, tablet y escritorio.
 - Las cabeceras de seguridad de la aplicación están configuradas; HTTPS lo configura la entidad.
 - Los artefactos de entrega (Dockerfiles, variables de entorno, healthchecks y migraciones) están listos y documentados.
+- El despliegue inicial se ejecuta con acompañamiento del desarrollo y smoke tests de verificación en producción.
 - El panel administrativo permite operar el sitio sin intervención técnica.
 - Frontend y backend se construyen y entregan por separado desde el monorepo.
 - La API respeta la arquitectura en capas y no expone reglas de negocio en el frontend.
@@ -1033,7 +1033,7 @@ Supuestos:
 - Se usa Express 5 como framework de la API.
 - Se usa un volumen persistente para archivos, sin MinIO.
 - Se usa PostgreSQL y pg-boss, sin Redis en la primera versión.
-- La entidad provee el entorno de despliegue, dominio, TLS, backups y monitoreo; el desarrollo no administra Dokploy.
+- La entidad provee y opera el entorno de despliegue, dominio, TLS, backups y monitoreo; el desarrollo acompaña el despliegue inicial y la verificación en producción.
 
 ## 21. Pendientes de la entidad
 

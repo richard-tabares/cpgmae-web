@@ -14,5 +14,8 @@ pnpm-debug.log*
 .env.*
 !.env.example
 .DS_Store
+# Uploads locales de desarrollo
+var/uploads/*
+!var/uploads/.gitkeep
 web-legacy/
 .opencode/node_modules/

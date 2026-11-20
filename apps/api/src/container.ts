@@ -11,11 +11,13 @@ import { createHealthService } from './modules/health/health.service.js'
 import type { HealthService } from './modules/health/health.service.js'
 import { createReadinessService } from './modules/health/readiness.service.js'
 import type { ReadinessService } from './modules/health/readiness.service.js'
+import { resolveUploadDir } from './storage/upload-dir.js'
 
 export type Container = {
   env: Env
   logger: Logger
   database: Database
+  uploadDir: string
   auth: Auth
   authContextService: AuthContextService
   healthService: HealthService
@@ -31,6 +33,7 @@ export type ContainerDependencies = {
 
 export function createContainer(env: Env, dependencies: ContainerDependencies = {}): Container {
   const logger = createLogger(env)
+  const uploadDir = resolveUploadDir(env.UPLOAD_DIR)
   const database = dependencies.database ?? createDatabase(env.DATABASE_URL, { logger })
   const auth = dependencies.auth ?? createAuth(env, database.db, logger)
   const authContextService =
@@ -48,6 +51,7 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     env,
     logger,
     database,
+    uploadDir,
     auth,
     authContextService,
     healthService,

@@ -11,6 +11,7 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 | Tipo                          | Alcance                                     | Ubicación                               | Herramienta                        |
 | :---------------------------- | :------------------------------------------ | :-------------------------------------- | :--------------------------------- |
 | Unitaria                      | Funciones, esquemas, utilidades y servicios | Junto al código, `src/**/*.test.ts`     | Vitest                             |
+| Resolución de dependencias    | Catálogo y exports principales              | `src/**/dependencies.test.ts`           | Vitest                             |
 | Componente                    | Componentes React y estados de interfaz     | Junto al código, `src/**/*.test.tsx`    | Vitest, Testing Library y jest-dom |
 | Accesibilidad de componente   | Componentes interactivos renderizados       | `src/**/*.a11y.test.tsx`                | Vitest y vitest-axe                |
 | Contrato                      | Contratos compartidos y cliente API         | `packages/**/src/**/*.test.ts`          | Vitest                             |
@@ -23,6 +24,7 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 
 - Usar nombres descriptivos en español y orientados al comportamiento observable.
 - Las pruebas unitarias y de componentes usan `*.test.ts` o `*.test.tsx`.
+- Las pruebas de resolución de dependencias usan `dependencies.test.ts` y viven junto al código del workspace.
 - Las pruebas de accesibilidad de componentes usan `*.a11y.test.tsx`.
 - Las pruebas E2E usan `*.spec.ts` y viven en `e2e/`.
 - Las pruebas E2E de accesibilidad incluyen la etiqueta `@a11y` en el título.
@@ -33,16 +35,16 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 - Usar datos sintéticos y fábricas o fixtures por dominio.
 - No incluir datos personales reales, credenciales ni secretos.
 - Las pruebas unitarias y de componentes no usan red, servicios externos ni estado compartido.
-- Las pruebas de integración HTTP de T2.1 usan Supertest y no requieren PostgreSQL.
+- Las pruebas de integración HTTP de T1.7 usan Supertest y no requieren PostgreSQL.
 - Las pruebas de integración con base de datos usan `cpgmae_test`, separada de `cpgmae_dev`.
 - Cada prueba de integración con base de datos se ejecuta dentro de una transacción que se revierte al terminar.
 - La suite de integración requiere `pnpm db:up` y un `TEST_DATABASE_URL` válido.
 
 ## 5. Integración y contratos pendientes
 
-- T2.1 implementa Supertest para healthcheck, request ID, errores, límites de cuerpo y configuración.
-- T2.2 implementa migraciones, seed, triggers y pruebas de integración sobre `cpgmae_test`.
-- T2.3 implementa pruebas de autenticación, sesión, RBAC, MFA y auditoría con Better Auth sobre `cpgmae_test`.
+- T1.7 implementa Supertest para healthcheck, request ID, errores, límites de cuerpo y configuración.
+- T2.1 implementa migraciones, seed, triggers y pruebas de integración sobre `cpgmae_test`.
+- T3.1 implementa pruebas de autenticación, sesión, RBAC, MFA y auditoría con Better Auth sobre `cpgmae_test`.
 - Las pruebas de autenticación cubren sign-in, `/api/v1/auth/me`, sesión vencida, bootstrap del administrador, MFA y auditoría.
 - Las pruebas de contrato de endpoints de negocio se implementarán cuando existan endpoints reales.
 - Los contratos compartidos de `@cpgmae/contracts` son la fuente única de tipos y validaciones.
@@ -94,7 +96,7 @@ Cualquier exclusión nueva debe registrarse aquí con su motivo y alcance.
 - En páginas se analizan la portada y el catálogo en escritorio y en viewport móvil de 360 × 800.
 - Cualquier violación hace fallar `pnpm test:a11y`.
 - No se deshabilita una regla sin justificación registrada y revisión al cierre de fase.
-- La prueba manual con teclado y lector de pantalla se completa en T8.1.
+- La prueba manual con teclado y lector de pantalla se completa en T7.1.
 
 ## 9. Marcas prohibidas
 

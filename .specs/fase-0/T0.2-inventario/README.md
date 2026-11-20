@@ -62,7 +62,7 @@ Spec: `.specs/fase-0/T0.2-inventario-legacy.spec.md`.
 
 ## 6. Cierre
 
-T0.2 se declara `Hecha` por decisión del usuario del 17/11/2026, sin aprobación formal de la entidad. La validación de metadatos de normas y de secciones de Transparencia de baja confianza se difiere a T7.2.
+T0.2 se declara `Hecha` por decisión del usuario del 17/11/2026, sin aprobación formal de la entidad. La validación de metadatos de normas y de secciones de Transparencia de baja confianza se difiere a T6.2.
 
 ## 7. Validación
 

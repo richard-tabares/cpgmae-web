@@ -20,6 +20,7 @@ describe('loadEnv', () => {
       BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: 'http://localhost:3001',
       BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
+      UPLOAD_DIR: './var/uploads',
     })
   })
 
@@ -32,6 +33,7 @@ describe('loadEnv', () => {
           LOG_LEVEL: 'debug',
           APP_VERSION: '1.2.3',
           TRUST_PROXY: 'loopback',
+          UPLOAD_DIR: '/var/lib/cpgmae/uploads',
         }),
       ),
     ).toEqual({
@@ -44,7 +46,24 @@ describe('loadEnv', () => {
       BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: 'http://localhost:3001',
       BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
+      UPLOAD_DIR: '/var/lib/cpgmae/uploads',
     })
+  })
+
+  it('conserva un UPLOAD_DIR explícito en desarrollo', () => {
+    expect(loadEnv(environment({ UPLOAD_DIR: './almacenamiento-local' })).UPLOAD_DIR).toBe(
+      './almacenamiento-local',
+    )
+  })
+
+  it('exige UPLOAD_DIR en producción', () => {
+    expect(() => loadEnv(environment({ NODE_ENV: 'production' }))).toThrow(/UPLOAD_DIR/)
+  })
+
+  it('exige UPLOAD_DIR absoluto en producción', () => {
+    expect(() =>
+      loadEnv(environment({ NODE_ENV: 'production', UPLOAD_DIR: 'var/uploads' })),
+    ).toThrow(/UPLOAD_DIR.*absoluta/)
   })
 
   it('interpreta la política de proxy booleana y numérica', () => {

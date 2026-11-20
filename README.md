@@ -18,6 +18,26 @@ pnpm install
 
 Las pruebas de las aplicaciones no requieren PostgreSQL ni variables de entorno. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
 
+## Dependencias del stack
+
+El catálogo de pnpm fija versiones exactas y cada workspace declara directamente lo que consume. La lista completa, el propósito y la tarea consumidora están en [docs/dependencias.md](./docs/dependencias.md). No se agregan dependencias sin actualizar el catálogo, el manifiesto, el smoke test y la documentación.
+
+## Almacenamiento local de uploads
+
+Los archivos que cargue el administrador se guardan fuera de PostgreSQL y fuera de `apps/web/public`. En desarrollo se usa `var/uploads` en la raíz del repositorio.
+
+```bash
+pnpm storage:init
+```
+
+- `UPLOAD_DIR` usa `./var/uploads` por defecto en development y test.
+- En producción es obligatorio y debe apuntar a una ruta absoluta del volumen persistente.
+- La carpeta local se crea con permisos `0750`; las rutas externas existentes conservan sus permisos.
+- `.gitkeep` conserva la carpeta y el contenido real está ignorado por Git.
+- La API valida el almacenamiento antes de escuchar conexiones.
+
+El contrato completo está en [docs/almacenamiento.md](./docs/almacenamiento.md). La carga, validación de archivos, checksum y miniaturas corresponden a T3.3.
+
 ## Entorno local con PostgreSQL
 
 El entorno local usa PostgreSQL 18 en Docker y no requiere PostgreSQL instalado en el host.
@@ -71,6 +91,7 @@ Variables de la API:
 | `LOG_LEVEL`                   | `info`                  | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`. |
 | `APP_VERSION`                 | `0.0.0`                 | Versión reportada por el healthcheck y los logs.                              |
 | `TRUST_PROXY`                 | `false`                 | `true`, `false`, un número o una lista de direcciones de confianza.           |
+| `UPLOAD_DIR`                  | `./var/uploads`         | Raíz de uploads; en producción debe ser absoluta.                             |
 | `DATABASE_URL`                | —                       | Cadena de conexión PostgreSQL; obligatoria.                                   |
 | `BETTER_AUTH_SECRET`          | —                       | Secreto de Better Auth; obligatorio y de al menos 32 caracteres.              |
 | `BETTER_AUTH_URL`             | `http://localhost:3001` | Origen de la API para Better Auth; en producción, el dominio público.         |
@@ -84,7 +105,7 @@ Variables de la API:
 - Los errores usan `{ error: { code, message, details, requestId } }` y el catálogo de `@cpgmae/contracts`.
 - Los logs son JSON con request ID, método, ruta sin query, estado y duración; no incluyen cuerpos, cookies ni secretos.
 - El límite de cuerpo JSON es 1 MB. Un cuerpo mayor responde 413 con `PAYLOAD_TOO_LARGE`.
-- La API no publica OpenAPI todavía; corresponde a T2.7.
+- La API no publica OpenAPI todavía; corresponde a T3.13.
 
 ### Autenticación
 
@@ -107,7 +128,7 @@ BOOTSTRAP_ADMIN_PASSWORD="una-contraseña-segura" \
 
 - El comando es idempotente y no sobrescribe un usuario existente.
 - La contraseña debe tener entre 12 y 128 caracteres.
-- La recuperación de contraseña y la verificación de correo quedan para T2.5.
+- La recuperación de contraseña y la verificación de correo quedan para T3.9.
 
 ### Base de datos
 
@@ -145,6 +166,7 @@ Comandos:
 | `pnpm db:migrate`                                | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                         |
 | `pnpm db:seed`                                   | Siembra roles y permisos del sistema.                                                         |
 | `pnpm db:setup`                                  | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                                |
+| `pnpm storage:init`                              | Crea y valida `UPLOAD_DIR` con permisos restringidos.                                         |
 | `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`.                           |
 | `pnpm build`                                     | Compila las aplicaciones y paquetes.                                                          |
 | `pnpm tokens:generate`                           | Regenera los tokens CSS y TypeScript desde la fuente única.                                   |
@@ -184,7 +206,7 @@ e2e/          Pruebas E2E de Playwright
 - `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID, fechas y autenticación.
 - `@cpgmae/api-client` consume esos contratos, valida respuestas y normaliza errores.
 - El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
-- No se genera OpenAPI en esta fase; se difiere a T2.7.
+- No se genera OpenAPI en esta fase; se difiere a T3.13.
 
 ## Sistema de diseño
 
@@ -203,7 +225,7 @@ e2e/          Pruebas E2E de Playwright
 - `pnpm test:coverage` exige 80 % global en líneas, funciones, ramas y sentencias.
 - `pnpm test:a11y` es un gate separado: analiza componentes, portada y catálogo con axe.
 - Las pruebas enfocadas o deshabilitadas (`.only`, `.skip`, `.fixme`) se rechazan en lint y en ejecución.
-- Las pruebas de integración con `cpgmae_test` y transacción revertida se implementan en T2.1 y T2.2.
+- Las pruebas de integración con `cpgmae_test` y transacción revertida se implementan en T1.7 y T2.1.
 
 ## Ramas
 
@@ -218,4 +240,4 @@ El CI lo administra el usuario directamente. El repositorio no incluye workflows
 
 ## Nota
 
-`web-legacy/` es el sitio anterior y no forma parte del workspace ni del repositorio. Se conserva solo en local para la migración de la Fase 7.
+`web-legacy/` es el sitio anterior y no forma parte del workspace ni del repositorio. Se conserva solo en local para la migración de la Fase 6.
