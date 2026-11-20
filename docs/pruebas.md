@@ -44,6 +44,7 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 
 - T1.7 implementa Supertest para healthcheck, request ID, errores, límites de cuerpo y configuración.
 - T2.1 implementa migraciones, seed, triggers y pruebas de integración sobre `cpgmae_test`.
+- T2.2 a T2.6 implementan el modelo de contenido, misional, PQRSD, búsqueda, integridad y catálogos, con pruebas de integración sobre `cpgmae_test`.
 - T3.1 implementa pruebas de autenticación, sesión, RBAC, MFA y auditoría con Better Auth sobre `cpgmae_test`.
 - Las pruebas de autenticación cubren sign-in, `/api/v1/auth/me`, sesión vencida, bootstrap del administrador, MFA y auditoría.
 - Las pruebas de contrato de endpoints de negocio se implementarán cuando existan endpoints reales.
@@ -82,6 +83,9 @@ Exclusiones registradas:
 | `apps/api/src/db/schema/**`                                          | Definiciones declarativas de tablas; se verifican con integración.           |
 | `apps/api/src/db/migrations/**`                                      | SQL versionado; no es código TypeScript ejecutable.                          |
 | `apps/api/src/db/seed/drizzle-rbac-store.ts`                         | Adaptador de persistencia; se verifica con la suite de integración.          |
+| `apps/api/src/db/seed/fixtures/**`                                   | Datos de desarrollo; se verifican con la suite de integración y el seed.     |
+| `apps/api/src/db/seed/seed-catalogs.ts`                              | Adaptador de catálogos; se verifica con la suite de integración.             |
+| `apps/api/src/db/seed/seed-fixtures.ts`                              | Adaptador de fixtures; se verifica con la suite de integración.              |
 | `apps/api/src/db/test/**`                                            | Helpers exclusivos de pruebas de integración.                                |
 | `apps/web/src/lib/design-tokens/tokens.generated.ts`                 | Generado desde `tokens.json`.                                                |
 | `apps/web/src/lib/design-tokens/types.ts`                            | Solo tipos.                                                                  |

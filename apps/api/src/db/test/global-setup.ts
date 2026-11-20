@@ -4,6 +4,7 @@ import { loadEnvFile } from '../../config/env-file.js'
 import { createDatabase } from '../client.js'
 import { assertPostgres18 } from '../postgres-version.js'
 import { seedRbacWithDrizzle } from '../seed/drizzle-rbac-store.js'
+import { seedCatalogsWithDrizzle } from '../seed/seed-catalogs.js'
 
 export default async function setup(): Promise<() => Promise<void>> {
   loadEnvFile()
@@ -21,6 +22,7 @@ export default async function setup(): Promise<() => Promise<void>> {
       migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)),
     })
     await seedRbacWithDrizzle(database)
+    await seedCatalogsWithDrizzle(database)
   } catch (error) {
     await database.close()
     throw error

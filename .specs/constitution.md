@@ -10,7 +10,7 @@
 1. El cumplimiento de la Resolución 1519 de 2020 es un requisito de aceptación, no una mejora opcional.
 2. Toda página y componente debe cumplir WCAG 2.1 AA.
 3. La información pública obligatoria tiene una única fuente canónica en Transparencia.
-4. No se elimina información publicada; se versiona y se archiva.
+4. No se elimina físicamente información publicada; se marca como eliminada lógicamente y se conserva para auditoría.
 5. La seguridad y la privacidad se implementan por defecto.
 6. El contenido debe ser claro, fechado, accesible y descargable en formatos abiertos.
 7. El sitio debe funcionar en dispositivos de gama baja y conexiones lentas.
@@ -189,7 +189,7 @@ No se incorporan librerías de componentes que impongan estilos o comportamiento
 - Toda tabla incluye `created_at` y `updated_at`.
 - Los documentos y noticias publicadas no se eliminan físicamente.
 - Los documentos tienen versión, checksum y metadatos.
-- Las noticias y páginas tienen revisiones.
+- Las noticias y páginas se publican directamente y se conservan mediante borrado lógico.
 - Las URLs canónicas son únicas.
 - Las redirecciones 301 se registran en base de datos.
 - Los listados públicos se ordenan del más reciente al más antiguo.

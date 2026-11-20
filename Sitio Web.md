@@ -45,7 +45,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 3. Conservar los menús Institucional, Planes y Proyectos, Transparencia, Atención y Servicios, y Participa.
 4. Implementar un módulo PQRSD propio con radicación, seguimiento, notificaciones y reportes.
 5. Migrar todo el contenido y los documentos existentes sin eliminar información publicada.
-6. Implementar un panel administrativo con roles, flujo editorial, versionado y auditoría.
+6. Implementar un panel administrativo con publicación directa, versionado de documentos y auditoría.
 7. Publicar datos abiertos y federarlos con datos.gov.co.
 8. Preparar la entrega del sitio para que la entidad lo despliegue con medidas de seguridad, respaldo y continuidad.
 9. Mejorar la experiencia de búsqueda, navegación y lectura en dispositivos móviles.
@@ -584,7 +584,7 @@ Políticas
 El panel administrativo es una aplicación frontend dentro de `apps/web` y consume la API de `apps/api`. La autorización real se valida en la API; el panel solo oculta acciones no permitidas.
 
 - Dashboard con indicadores de cumplimiento, documentos faltantes, PQRSD por vencer y enlaces rotos.
-- Gestión de páginas con flujo borrador, revisión, publicado y archivado.
+- Gestión de páginas con publicación directa y borrado lógico.
 - Gestión de noticias con programación, categorías, etiquetas y adjuntos.
 - Gestión de documentos con metadatos, sección canónica, versionado y checklist de accesibilidad.
 - Biblioteca de medios con texto alternativo obligatorio, pie de foto y crédito.
@@ -601,24 +601,17 @@ El panel administrativo es una aplicación frontend dentro de `apps/web` y consu
 - Redirecciones.
 - Reportes.
 
-### 12.2 Flujo editorial
+### 12.2 Publicación de contenido
 
-1. Borrador.
-2. Revisión de contenido.
-3. Revisión de accesibilidad y metadatos.
-4. Publicación programada o inmediata.
-5. Actualización con historial de versiones.
-6. Archivo sin eliminación.
+1. El administrador crea el contenido.
+2. El administrador lo publica directamente.
+3. Toda actualización conserva el registro mediante borrado lógico.
+4. No existe flujo de revisión por aprobación ni estados editoriales.
 
 ### 12.3 Roles
 
-- Superadministrador.
-- Administrador de contenidos.
-- Editor.
-- Publicador.
-- Gestor PQRSD.
-- Auditor o control interno.
-- Consulta.
+- Administrador único con permiso global `system:all`.
+- No se crean roles adicionales por ahora.
 
 ### 12.4 Validaciones del panel
 
@@ -661,11 +654,9 @@ La base de datos es propiedad exclusiva de `apps/api`. El frontend no tiene cred
 ### 13.2 Contenido
 
 - `pages`: páginas institucionales y de transparencia.
-- `page_revisions`: versiones de páginas.
 - `news`: noticias.
 - `news_categories`: categorías.
 - `news_tags`: etiquetas.
-- `news_revisions`: versiones de noticias.
 - `media`: imágenes y archivos multimedia.
 - `documents`: documentos públicos.
 - `document_versions`: versiones de documentos.
@@ -704,9 +695,9 @@ La base de datos es propiedad exclusiva de `apps/api`. El frontend no tiene cred
 
 ### 13.5 Reglas de datos
 
-- Toda tabla tiene `created_at`, `updated_at` y `deleted_at` cuando aplique.
-- No se eliminan físicamente documentos ni noticias publicadas.
-- Las URLs canónicas son únicas.
+- Toda tabla de contenido y auxiliar tiene `created_at`, `updated_at` y `deleted_at`.
+- No se eliminan físicamente documentos ni noticias publicadas; se marca el borrado lógico.
+- Las URLs canónicas son únicas a nivel global entre tipos de contenido y redirecciones.
 - Los documentos tienen checksum para detectar duplicados.
 - Los datos personales de PQRSD se almacenan con acceso restringido.
 - Los logs de auditoría son inmutables.

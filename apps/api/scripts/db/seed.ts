@@ -1,20 +1,33 @@
 import { loadEnvFile } from '../../src/config/env-file.js'
 import { createDatabase } from '../../src/db/client.js'
 import { seedRbacWithDrizzle } from '../../src/db/seed/drizzle-rbac-store.js'
+import { seedCatalogsWithDrizzle } from '../../src/db/seed/seed-catalogs.js'
+import { seedFixturesWithDrizzle } from '../../src/db/seed/seed-fixtures.js'
 import { assertPostgres18 } from '../../src/db/postgres-version.js'
 import { resolveDatabaseUrl } from './database-url.js'
 
 const test = process.argv.includes('--test')
+const fixtures = process.argv.includes('--fixtures')
 
 async function main(): Promise<void> {
   loadEnvFile()
+
+  if (fixtures && process.env.NODE_ENV === 'production') {
+    throw new Error('Los fixtures de desarrollo no se siembran en producción.')
+  }
+
   const database = createDatabase(resolveDatabaseUrl(test))
 
   try {
     await assertPostgres18(database.pool)
-    const result = await seedRbacWithDrizzle(database)
+    const rbac = await seedRbacWithDrizzle(database)
+    const catalogs = await seedCatalogsWithDrizzle(database)
+    const fixtureResult = fixtures ? await seedFixturesWithDrizzle(database) : null
+
+    const target = test ? 'cpgmae_test' : 'cpgmae_dev'
+    const fixturesSummary = fixtureResult === null ? '' : `, ${fixtureResult.rows} filas de fixtures`
     console.log(
-      `Seed aplicado en ${test ? 'cpgmae_test' : 'cpgmae_dev'}: ${result.roles} roles, ${result.permissions} permisos y ${result.assignments} asignaciones.`,
+      `Seed aplicado en ${target}: ${rbac.roles} roles, ${rbac.permissions} permisos, ${rbac.assignments} asignaciones, ${catalogs.transparencySections} secciones de Transparencia y ${catalogs.settings} configuraciones${fixturesSummary}.`,
     )
   } finally {
     await database.close()

@@ -143,7 +143,8 @@ Comandos:
 | :---------------------- | :--------------------------------------------------------- |
 | `pnpm db:up`            | Inicia PostgreSQL 18 local.                                |
 | `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.      |
-| `pnpm db:seed`          | Siembra roles y permisos del sistema de forma idempotente. |
+| `pnpm db:seed`          | Siembra roles, permisos, catálogos y configuración inicial de forma idempotente. |
+| `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción. |
 | `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.             |
 | `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.      |
 
@@ -164,7 +165,8 @@ Comandos:
 | `pnpm test:e2e`                                  | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
 | `pnpm test:integration`                          | Ejecuta las pruebas de integración contra `cpgmae_test`; requiere `pnpm db:up`.               |
 | `pnpm db:migrate`                                | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                         |
-| `pnpm db:seed`                                   | Siembra roles y permisos del sistema.                                                         |
+| `pnpm db:seed`                                   | Siembra roles, permisos, catálogos y configuración inicial.                                  |
+| `pnpm db:seed:fixtures`                          | Siembra catálogos y fixtures de desarrollo; falla en producción.                             |
 | `pnpm db:setup`                                  | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                                |
 | `pnpm storage:init`                              | Crea y valida `UPLOAD_DIR` con permisos restringidos.                                         |
 | `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`.                           |

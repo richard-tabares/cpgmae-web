@@ -30,6 +30,7 @@
     "db:status": "node scripts/db/status.mjs",
     "db:migrate": "pnpm --filter @cpgmae/api db:migrate",
     "db:seed": "pnpm --filter @cpgmae/api db:seed",
+    "db:seed:fixtures": "pnpm --filter @cpgmae/api db:seed:fixtures",
     "db:setup": "pnpm --filter @cpgmae/api db:setup",
     "storage:init": "pnpm --filter @cpgmae/api storage:init",
     "test:integration": "pnpm --filter @cpgmae/api test:integration"
