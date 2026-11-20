@@ -5,8 +5,7 @@ import * as content from './content/index.js'
 import * as pqrsd from './pqrsd/index.js'
 import * as transparency from './transparency/index.js'
 
-const domainEntries = [
-  ['auth', auth],
+const emptyDomainEntries = [
   ['content', content],
   ['transparency', transparency],
   ['pqrsd', pqrsd],
@@ -28,7 +27,13 @@ describe('puntos de entrada', () => {
     )
   })
 
-  it.each(domainEntries)('el punto de entrada %s está vacío', (_name, module) => {
+  it('expone los contratos de autenticación', () => {
+    expect(Object.keys(auth).sort()).toEqual(
+      ['authMeDataSchema', 'authMeResponseSchema', 'authSessionSchema', 'authUserSchema'].sort(),
+    )
+  })
+
+  it.each(emptyDomainEntries)('el punto de entrada %s está vacío', (_name, module) => {
     expect(Object.keys(module)).toEqual([])
   })
 })

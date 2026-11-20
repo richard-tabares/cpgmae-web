@@ -52,7 +52,7 @@ Advertencias:
 - Si el puerto `5434` está ocupado, cambia `POSTGRES_PORT` y las dos URL en `.env`.
 - Si Docker no responde, inicia Docker Desktop o el daemon de Docker.
 - Las credenciales de `.env.example` son exclusivamente de desarrollo y no deben usarse en producción.
-- `apps/api` y `apps/web` todavía no consumen la base de datos; la conexión se implementa en T2.2.
+- `apps/api` consume PostgreSQL; `apps/web` no tiene credenciales ni acceso directo a la base de datos.
 
 ## API local
 
@@ -64,41 +64,95 @@ pnpm --filter @cpgmae/api dev
 
 Variables de la API:
 
-| Variable      | Valor por defecto | Descripción                                                                   |
-| :------------ | :---------------- | :---------------------------------------------------------------------------- |
-| `NODE_ENV`    | `development`     | Entorno de ejecución: `development`, `test` o `production`.                   |
-| `PORT`        | `3001`            | Puerto HTTP; entero entre 1 y 65535.                                          |
-| `LOG_LEVEL`   | `info`            | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`. |
-| `APP_VERSION` | `0.0.0`           | Versión reportada por el healthcheck y los logs.                              |
-| `TRUST_PROXY` | `false`           | `true`, `false`, un número o una lista de direcciones de confianza.           |
-| `ENV_FILE`    | —                 | Ruta explícita al archivo de variables; si se declara, debe existir.          |
+| Variable                      | Valor por defecto       | Descripción                                                                   |
+| :---------------------------- | :---------------------- | :---------------------------------------------------------------------------- |
+| `NODE_ENV`                    | `development`           | Entorno de ejecución: `development`, `test` o `production`.                   |
+| `PORT`                        | `3001`                  | Puerto HTTP; entero entre 1 y 65535.                                          |
+| `LOG_LEVEL`                   | `info`                  | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`. |
+| `APP_VERSION`                 | `0.0.0`                 | Versión reportada por el healthcheck y los logs.                              |
+| `TRUST_PROXY`                 | `false`                 | `true`, `false`, un número o una lista de direcciones de confianza.           |
+| `DATABASE_URL`                | —                       | Cadena de conexión PostgreSQL; obligatoria.                                   |
+| `BETTER_AUTH_SECRET`          | —                       | Secreto de Better Auth; obligatorio y de al menos 32 caracteres.              |
+| `BETTER_AUTH_URL`             | `http://localhost:3001` | Origen de la API para Better Auth; en producción, el dominio público.         |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | `http://localhost:3000` | Orígenes permitidos, separados por comas.                                     |
+| `ENV_FILE`                    | —                       | Ruta explícita al archivo de variables; si se declara, debe existir.          |
 
 - En desarrollo la API carga el `.env` de la raíz con `dotenv`; las variables del sistema tienen prioridad.
-- `GET /api/health` responde `{ data: { status, service, version, uptimeSeconds, timestamp }, meta: {} }`.
+- `GET /api/health` responde `{ data: { status, service, version, uptimeSeconds, timestamp }, meta: {} }` sin consultar PostgreSQL.
+- `GET /api/health/ready` consulta PostgreSQL y responde 200 o 503 con `SERVICE_UNAVAILABLE`.
 - Toda respuesta incluye `x-request-id`; un UUID entrante válido se conserva.
 - Los errores usan `{ error: { code, message, details, requestId } }` y el catálogo de `@cpgmae/contracts`.
 - Los logs son JSON con request ID, método, ruta sin query, estado y duración; no incluyen cuerpos, cookies ni secretos.
 - El límite de cuerpo JSON es 1 MB. Un cuerpo mayor responde 413 con `PAYLOAD_TOO_LARGE`.
 - La API no publica OpenAPI todavía; corresponde a T2.7.
 
+### Autenticación
+
+- Better Auth atiende `/api/auth/*`; el registro público está deshabilitado.
+- El único rol del sistema es `admin`, con permiso global `system:all`.
+- MFA con TOTP es obligatorio para `admin`.
+- `GET /api/v1/auth/me` devuelve usuario, sesión, roles, permisos y `mfaRequired`.
+- La sesión dura 8 horas rodantes, se refresca cada 15 minutos y tiene un máximo absoluto de 7 días.
+- La cookie de sesión es `HttpOnly`, `SameSite=Lax`, `path=/` y `Secure` en producción.
+- Los errores de `/api/auth/*` usan el formato de Better Auth; `/api/v1/*` usa el formato uniforme.
+
+Bootstrap del primer administrador:
+
+```bash
+BOOTSTRAP_ADMIN_EMAIL=admin@example.com \
+BOOTSTRAP_ADMIN_NAME="Administrador" \
+BOOTSTRAP_ADMIN_PASSWORD="una-contraseña-segura" \
+  pnpm --filter @cpgmae/api auth:bootstrap-admin
+```
+
+- El comando es idempotente y no sobrescribe un usuario existente.
+- La contraseña debe tener entre 12 y 128 caracteres.
+- La recuperación de contraseña y la verificación de correo quedan para T2.5.
+
+### Base de datos
+
+```bash
+pnpm db:up
+pnpm db:setup
+```
+
+Comandos:
+
+| Comando                 | Descripción                                                |
+| :---------------------- | :--------------------------------------------------------- |
+| `pnpm db:up`            | Inicia PostgreSQL 18 local.                                |
+| `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.      |
+| `pnpm db:seed`          | Siembra roles y permisos del sistema de forma idempotente. |
+| `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.             |
+| `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.      |
+
+- La API no aplica migraciones ni seed al arrancar.
+- `db:setup:test`, `db:migrate --test` y `db:seed --test` operan sobre `cpgmae_test`.
+- Las pruebas de integración requieren `pnpm db:up` y usan transacciones revertidas.
+
 ## Comandos
 
-| Comando                  | Descripción                                                                                   |
-| :----------------------- | :-------------------------------------------------------------------------------------------- |
-| `pnpm dev`               | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
-| `pnpm lint`              | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
-| `pnpm typecheck`         | Ejecuta TypeScript en modo estricto.                                                          |
-| `pnpm test`              | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
-| `pnpm test:coverage`     | Ejecuta todas las pruebas, genera cobertura y muestra el resumen por paquete.                 |
-| `pnpm test:a11y`         | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
-| `pnpm test:e2e`          | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
-| `pnpm build`             | Compila las aplicaciones y paquetes.                                                          |
-| `pnpm tokens:generate`   | Regenera los tokens CSS y TypeScript desde la fuente única.                                   |
-| `pnpm tokens:check`      | Verifica que los tokens generados no tengan deriva.                                           |
-| `pnpm format`            | Formatea el código con Prettier.                                                              |
-| `pnpm format:check`      | Verifica el formato sin modificar archivos.                                                   |
-| `pnpm validate`          | Ejecuta tokens:check, lint, typecheck, cobertura, build y E2E; no ejecuta axe.                |
-| `pnpm validate:affected` | Valida los paquetes afectados desde el último commit; no exige cobertura global ni axe.       |
+| Comando                                          | Descripción                                                                                   |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                       | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
+| `pnpm lint`                                      | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
+| `pnpm typecheck`                                 | Ejecuta TypeScript en modo estricto.                                                          |
+| `pnpm test`                                      | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
+| `pnpm test:coverage`                             | Ejecuta todas las pruebas, genera cobertura y muestra el resumen por paquete.                 |
+| `pnpm test:a11y`                                 | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
+| `pnpm test:e2e`                                  | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
+| `pnpm test:integration`                          | Ejecuta las pruebas de integración contra `cpgmae_test`; requiere `pnpm db:up`.               |
+| `pnpm db:migrate`                                | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                         |
+| `pnpm db:seed`                                   | Siembra roles y permisos del sistema.                                                         |
+| `pnpm db:setup`                                  | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                                |
+| `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`.                           |
+| `pnpm build`                                     | Compila las aplicaciones y paquetes.                                                          |
+| `pnpm tokens:generate`                           | Regenera los tokens CSS y TypeScript desde la fuente única.                                   |
+| `pnpm tokens:check`                              | Verifica que los tokens generados no tengan deriva.                                           |
+| `pnpm format`                                    | Formatea el código con Prettier.                                                              |
+| `pnpm format:check`                              | Verifica el formato sin modificar archivos.                                                   |
+| `pnpm validate`                                  | Ejecuta tokens:check, lint, typecheck, cobertura, build y E2E; no ejecuta axe.                |
+| `pnpm validate:affected`                         | Valida los paquetes afectados desde el último commit; no exige cobertura global ni axe.       |
 
 ### Playwright
 
@@ -115,6 +169,7 @@ Las pruebas E2E se ejecutan en Chromium de escritorio y en un viewport móvil de
 ```text
 apps/
   api/        API Express
+    src/db/   Cliente Drizzle, esquema, migraciones y seed
   web/        Frontend Next.js
     src/components/ui/  Componentes base del sistema de diseño
 packages/
@@ -126,7 +181,7 @@ e2e/          Pruebas E2E de Playwright
 
 ## Contratos y cliente API
 
-- `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID y fechas.
+- `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID, fechas y autenticación.
 - `@cpgmae/api-client` consume esos contratos, valida respuestas y normaliza errores.
 - El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
 - No se genera OpenAPI en esta fase; se difiere a T2.7.

@@ -29,6 +29,23 @@ server.on('error', (error) => {
 
 let shuttingDown = false
 
+async function finalizeShutdown(error?: Error): Promise<void> {
+  if (error) {
+    container.logger.error({ err: error }, 'api_shutdown_failed')
+    process.exit(1)
+  }
+
+  try {
+    await container.close()
+  } catch (closeError) {
+    container.logger.error({ err: closeError }, 'database_shutdown_failed')
+    process.exit(1)
+  }
+
+  container.logger.info('api_shutdown_completed')
+  process.exit(0)
+}
+
 function shutdown(signal: 'SIGINT' | 'SIGTERM'): void {
   if (shuttingDown) return
   shuttingDown = true
@@ -42,14 +59,7 @@ function shutdown(signal: 'SIGINT' | 'SIGTERM'): void {
 
   server.close((error) => {
     clearTimeout(timer)
-
-    if (error) {
-      container.logger.error({ err: error }, 'api_shutdown_failed')
-      process.exit(1)
-    }
-
-    container.logger.info('api_shutdown_completed')
-    process.exit(0)
+    void finalizeShutdown(error)
   })
 }
 

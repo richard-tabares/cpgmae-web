@@ -1,10 +1,15 @@
-import { errorResponseSchema, healthResponseSchema } from '@cpgmae/contracts'
+import {
+  errorResponseSchema,
+  healthResponseSchema,
+  readinessResponseSchema,
+} from '@cpgmae/contracts'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app.js'
 import { loadEnv } from './config/env.js'
 import { createContainer } from './container.js'
 import type { Container } from './container.js'
+import { createFakeDatabase } from './db/test/fake-database.js'
 import type { HealthService } from './modules/health/health.service.js'
 
 const REQUEST_ID = '123e4567-e89b-42d3-a456-426614174000'
@@ -15,7 +20,10 @@ function createTestContainer(): Container {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
       APP_VERSION: 'test',
+      DATABASE_URL: 'postgresql://cpgmae:cpgmae@localhost:5434/cpgmae_test',
+      BETTER_AUTH_SECRET: 'test-secret-with-at-least-thirty-two-characters',
     }),
+    { database: createFakeDatabase() },
   )
 }
 
@@ -147,5 +155,39 @@ describe('errores HTTP', () => {
 
     expect(response.status).toBe(413)
     expect(parsed.error.code).toBe('PAYLOAD_TOO_LARGE')
+  })
+})
+
+describe('GET /api/health/ready', () => {
+  it('responde 200 cuando la base de datos está disponible', async () => {
+    const response = await request(createTestApp()).get('/api/health/ready')
+
+    expect(response.status).toBe(200)
+    expect(response.headers['cache-control']).toBe('no-store')
+
+    const parsed = readinessResponseSchema.parse(response.body)
+    expect(parsed.data.checks.database.status).toBe('ok')
+    expect(parsed.data.checks.database.latencyMs).toBeGreaterThanOrEqual(0)
+  })
+
+  it('responde 503 uniforme cuando la base de datos falla', async () => {
+    const container = createContainer(
+      loadEnv({
+        NODE_ENV: 'test',
+        LOG_LEVEL: 'silent',
+        APP_VERSION: 'test',
+        DATABASE_URL: 'postgresql://cpgmae:cpgmae@localhost:5434/cpgmae_test',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-thirty-two-characters',
+      }),
+      { database: createFakeDatabase({ failHealth: true }) },
+    )
+
+    const response = await request(createApp(container)).get('/api/health/ready')
+    const parsed = errorResponseSchema.parse(response.body)
+
+    expect(response.status).toBe(503)
+    expect(parsed.error.code).toBe('SERVICE_UNAVAILABLE')
+    expect(parsed.error.requestId).toBe(response.headers['x-request-id'])
+    expect(JSON.stringify(parsed.error.details)).not.toContain('Base de datos no disponible')
   })
 })

@@ -8,7 +8,7 @@ Contratos compartidos entre el frontend y la API de CPGMAE. Este paquete contien
 | :------------------------------- | :----------------------------------------------------- |
 | `@cpgmae/contracts`              | Reexporta los contratos comunes.                       |
 | `@cpgmae/contracts/common`       | Envelopes, errores, health, paginación y primitivas.   |
-| `@cpgmae/contracts/auth`         | Reservado para contratos de autenticación y sesión.    |
+| `@cpgmae/contracts/auth`         | Contratos de usuario, sesión y `/api/v1/auth/me`.      |
 | `@cpgmae/contracts/content`      | Reservado para páginas, noticias, medios y documentos. |
 | `@cpgmae/contracts/transparency` | Reservado para las secciones de Transparencia.         |
 | `@cpgmae/contracts/pqrsd`        | Reservado para PQRSD.                                  |
@@ -57,16 +57,17 @@ Formato uniforme:
 }
 ```
 
-| Código              | Estado HTTP |
-| :------------------ | :---------- |
-| `VALIDATION_ERROR`  | 400         |
-| `UNAUTHORIZED`      | 401         |
-| `FORBIDDEN`         | 403         |
-| `NOT_FOUND`         | 404         |
-| `CONFLICT`          | 409         |
-| `PAYLOAD_TOO_LARGE` | 413         |
-| `RATE_LIMITED`      | 429         |
-| `INTERNAL_ERROR`    | 500         |
+| Código                | Estado HTTP |
+| :-------------------- | :---------- |
+| `VALIDATION_ERROR`    | 400         |
+| `UNAUTHORIZED`        | 401         |
+| `FORBIDDEN`           | 403         |
+| `NOT_FOUND`           | 404         |
+| `CONFLICT`            | 409         |
+| `PAYLOAD_TOO_LARGE`   | 413         |
+| `RATE_LIMITED`        | 429         |
+| `INTERNAL_ERROR`      | 500         |
+| `SERVICE_UNAVAILABLE` | 503         |
 
 - El catálogo es cerrado.
 - `message` debe ser claro, estar en español y no exponer información interna.
@@ -93,6 +94,58 @@ Formato uniforme:
 
 - `uptimeSeconds` es un entero mayor o igual que cero.
 - `timestamp` es ISO 8601 UTC con sufijo `Z`.
+
+`readinessResponseSchema` valida el envelope de `/api/health/ready`:
+
+```json
+{
+  "data": {
+    "status": "ok",
+    "service": "cpgmae-api",
+    "version": "0.0.0",
+    "timestamp": "2026-11-19T12:00:00.000Z",
+    "checks": {
+      "database": { "status": "ok", "latencyMs": 2 }
+    }
+  },
+  "meta": {}
+}
+```
+
+- El chequeo `database` es obligatorio.
+- Se admiten chequeos futuros adicionales con el mismo formato.
+- Un fallo de readiness usa `SERVICE_UNAVAILABLE` (503) y el formato uniforme de error.
+
+## Autenticación
+
+`authMeResponseSchema` valida `GET /api/v1/auth/me`:
+
+```json
+{
+  "data": {
+    "user": {
+      "id": "123e4567-e89b-42d3-a456-426614174000",
+      "name": "Administrador",
+      "email": "admin@example.com",
+      "emailVerified": true,
+      "image": null,
+      "twoFactorEnabled": true
+    },
+    "session": {
+      "id": "223e4567-e89b-42d3-a456-426614174000",
+      "createdAt": "2026-11-19T12:00:00.000Z",
+      "expiresAt": "2026-11-19T20:00:00.000Z"
+    },
+    "roles": ["admin"],
+    "permissions": ["system:all"],
+    "mfaRequired": false
+  },
+  "meta": {}
+}
+```
+
+- No se expone el token de sesión.
+- `roles` y `permissions` son arreglos de cadenas no vacías.
 
 ## UUID y fechas
 

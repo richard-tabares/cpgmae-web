@@ -8,16 +8,16 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 
 ## 2. Taxonomía
 
-| Tipo                          | Alcance                                     | Ubicación                            | Herramienta                        |
-| :---------------------------- | :------------------------------------------ | :----------------------------------- | :--------------------------------- |
-| Unitaria                      | Funciones, esquemas, utilidades y servicios | Junto al código, `src/**/*.test.ts`  | Vitest                             |
-| Componente                    | Componentes React y estados de interfaz     | Junto al código, `src/**/*.test.tsx` | Vitest, Testing Library y jest-dom |
-| Accesibilidad de componente   | Componentes interactivos renderizados       | `src/**/*.a11y.test.tsx`             | Vitest y vitest-axe                |
-| Contrato                      | Contratos compartidos y cliente API         | `packages/**/src/**/*.test.ts`       | Vitest                             |
-| Integración HTTP              | API Express con Supertest, sin PostgreSQL   | `apps/api/src/**/*.test.ts`          | Vitest y Supertest                 |
-| Integración con base de datos | API con PostgreSQL de prueba                | Pendiente para T2.2                  | Vitest y Supertest                 |
-| Extremo a extremo             | Rutas y flujos reales                       | `e2e/**/*.spec.ts`                   | Playwright                         |
-| Accesibilidad de página       | Portada y catálogo                          | `e2e/a11y.spec.ts` con `@a11y`       | Playwright y axe                   |
+| Tipo                          | Alcance                                     | Ubicación                               | Herramienta                        |
+| :---------------------------- | :------------------------------------------ | :-------------------------------------- | :--------------------------------- |
+| Unitaria                      | Funciones, esquemas, utilidades y servicios | Junto al código, `src/**/*.test.ts`     | Vitest                             |
+| Componente                    | Componentes React y estados de interfaz     | Junto al código, `src/**/*.test.tsx`    | Vitest, Testing Library y jest-dom |
+| Accesibilidad de componente   | Componentes interactivos renderizados       | `src/**/*.a11y.test.tsx`                | Vitest y vitest-axe                |
+| Contrato                      | Contratos compartidos y cliente API         | `packages/**/src/**/*.test.ts`          | Vitest                             |
+| Integración HTTP              | API Express con Supertest, sin PostgreSQL   | `apps/api/src/**/*.test.ts`             | Vitest y Supertest                 |
+| Integración con base de datos | API con PostgreSQL de prueba                | `apps/api/src/**/*.integration.test.ts` | Vitest y PostgreSQL                |
+| Extremo a extremo             | Rutas y flujos reales                       | `e2e/**/*.spec.ts`                      | Playwright                         |
+| Accesibilidad de página       | Portada y catálogo                          | `e2e/a11y.spec.ts` con `@a11y`          | Playwright y axe                   |
 
 ## 3. Nombres y etiquetas
 
@@ -34,13 +34,16 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 - No incluir datos personales reales, credenciales ni secretos.
 - Las pruebas unitarias y de componentes no usan red, servicios externos ni estado compartido.
 - Las pruebas de integración HTTP de T2.1 usan Supertest y no requieren PostgreSQL.
-- Las pruebas de integración con base de datos usarán `cpgmae_test`, separada de `cpgmae_dev`.
-- Cada prueba de integración con base de datos se ejecutará dentro de una transacción que se revierte al terminar.
+- Las pruebas de integración con base de datos usan `cpgmae_test`, separada de `cpgmae_dev`.
+- Cada prueba de integración con base de datos se ejecuta dentro de una transacción que se revierte al terminar.
+- La suite de integración requiere `pnpm db:up` y un `TEST_DATABASE_URL` válido.
 
 ## 5. Integración y contratos pendientes
 
 - T2.1 implementa Supertest para healthcheck, request ID, errores, límites de cuerpo y configuración.
-- T2.2 implementa migraciones y datos de prueba sobre `cpgmae_test`.
+- T2.2 implementa migraciones, seed, triggers y pruebas de integración sobre `cpgmae_test`.
+- T2.3 implementa pruebas de autenticación, sesión, RBAC, MFA y auditoría con Better Auth sobre `cpgmae_test`.
+- Las pruebas de autenticación cubren sign-in, `/api/v1/auth/me`, sesión vencida, bootstrap del administrador, MFA y auditoría.
 - Las pruebas de contrato de endpoints de negocio se implementarán cuando existan endpoints reales.
 - Los contratos compartidos de `@cpgmae/contracts` son la fuente única de tipos y validaciones.
 - Mientras no existan endpoints de negocio, esas suites permanecen documentadas como pendientes y no se declaran aprobadas.
@@ -53,6 +56,7 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 | `pnpm test:coverage`     | Pruebas de todos los proyectos y cobertura global.                  |
 | `pnpm test:a11y`         | Accesibilidad de componentes y de páginas.                          |
 | `pnpm test:e2e`          | Humo E2E en escritorio y móvil; excluye `@a11y`.                    |
+| `pnpm test:integration`  | Integración con PostgreSQL de prueba; requiere `pnpm db:up`.        |
 | `pnpm lint`              | ESLint en paquetes y en `e2e/`; rechaza marcas prohibidas.          |
 | `pnpm typecheck`         | TypeScript estricto en paquetes.                                    |
 | `pnpm validate`          | Tokens, lint, typecheck, cobertura, build y E2E.                    |
@@ -73,6 +77,10 @@ Exclusiones registradas:
 | :------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
 | `apps/web/src/app/**`                                                | Puntos de entrada de Next.js y catálogo interno; se verifican con E2E y axe. |
 | `apps/api/src/server.ts`                                             | Punto de entrada del proceso; su arranque se verifica al ejecutar la API.    |
+| `apps/api/src/db/schema/**`                                          | Definiciones declarativas de tablas; se verifican con integración.           |
+| `apps/api/src/db/migrations/**`                                      | SQL versionado; no es código TypeScript ejecutable.                          |
+| `apps/api/src/db/seed/drizzle-rbac-store.ts`                         | Adaptador de persistencia; se verifica con la suite de integración.          |
+| `apps/api/src/db/test/**`                                            | Helpers exclusivos de pruebas de integración.                                |
 | `apps/web/src/lib/design-tokens/tokens.generated.ts`                 | Generado desde `tokens.json`.                                                |
 | `apps/web/src/lib/design-tokens/types.ts`                            | Solo tipos.                                                                  |
 | `**/*.d.ts`, `**/*.test.*`, `**/*.a11y.test.*`, `**/vitest.setup.ts` | Tipos y pruebas.                                                             |
@@ -108,3 +116,5 @@ Cualquier exclusión nueva debe registrarse aquí con su motivo y alcance.
 - Si el reporte por paquete no aparece, verificar que `coverage/coverage-summary.json` exista.
 - Si una prueba de accesibilidad falla, revisar regla, impacto y selector en la salida antes de deshabilitar nada.
 - Si axe de componentes emite avisos de canvas, confirmar que `color-contrast` sigue desactivado solo en jsdom.
+- Si `test:integration` falla por conexión, verificar `pnpm db:status`, `TEST_DATABASE_URL` y que PostgreSQL sea 18 o superior.
+- Si una prueba de Better Auth falla por sesión, revisar `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y los orígenes confiables.

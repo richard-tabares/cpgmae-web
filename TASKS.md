@@ -86,8 +86,8 @@
 | ID | Tarea | Depende de | Entregable | Spec | Plan | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T2.1 | Bootstrap Express, configuración, errores, logs y health | T1.1 y T1.2 | App Express, validación de entorno, request ID, manejo de errores y `/api/health` | [T2.1-bootstrap-express](./.specs/fase-2/T2.1-bootstrap-express.spec.md) | [T2.1-bootstrap-express](./.specs/fase-2/T2.1-bootstrap-express.plan.md) | Hecha |
-| T2.2 | Drizzle, esquema, migraciones y seed | T2.1 y T1.4 | Esquema base, migración inicial, seed de roles y permisos | Pendiente | Pendiente | Pendiente |
-| T2.3 | Better Auth, RBAC y MFA | T2.2 | Autenticación, sesiones, roles, permisos, MFA y guardas | Pendiente | Pendiente | Pendiente |
+| T2.2 | Drizzle, esquema, migraciones y seed | T2.1 y T1.4 | Esquema base, migración inicial, seed de roles y permisos | [T2.2-drizzle-esquema-migraciones-seed](./.specs/fase-2/T2.2-drizzle-esquema-migraciones-seed.spec.md) | [T2.2-drizzle-esquema-migraciones-seed](./.specs/fase-2/T2.2-drizzle-esquema-migraciones-seed.plan.md) | Hecha |
+| T2.3 | Better Auth, RBAC y MFA | T2.2 | Autenticación, sesiones, roles, permisos, MFA y guardas | [T2.3-better-auth-rbac-mfa](./.specs/fase-2/T2.3-better-auth-rbac-mfa.spec.md) | [T2.3-better-auth-rbac-mfa](./.specs/fase-2/T2.3-better-auth-rbac-mfa.plan.md) | Hecha |
 | T2.4 | Seguridad de API | T2.3 | helmet, rate limiting, CSRF, validación de origen y sanitización | Pendiente | Pendiente | Pendiente |
 | T2.5 | pg-boss, worker y correo | T2.2 | Cola de trabajos, worker, servicio de correo y plantillas | Pendiente | Pendiente | Pendiente |
 | T2.6 | Archivos, ClamAV y volumen | T2.1 | Carga con multer, validación, escaneo ClamAV y almacenamiento en `UPLOAD_DIR` | Pendiente | Pendiente | Pendiente |
@@ -95,6 +95,8 @@
 
 > Nota: OpenAPI se trasladó de T2.1 a T2.7 por decisión del 19/11/2026. T2.1 queda limitada a bootstrap, configuración, errores, logs y health.
 > Nota: T2.1 se cerró como `Hecha` el 19/11/2026 con validación local completa (`pnpm validate`, `pnpm test:a11y` y `format:check`), 35 pruebas de API, 233 pruebas totales y cobertura global de 94.83 %, sin commit. Evidencia: [T2.1-validacion](./.specs/fase-2/T2.1-validacion.md).
+> Nota: T2.2 se cerró como `Hecha` el 19/11/2026 con PostgreSQL 18.7, migraciones, seed idempotente de un rol `admin` con `system:all`, 16 pruebas de integración, 258 pruebas totales y cobertura global de 95.39 %, sin commit. Evidencia: [T2.2-validacion](./.specs/fase-2/T2.2-validacion.md).
+> Nota: T2.3 se cerró como `Hecha` el 19/11/2026 con Better Auth 1.7.26, MFA para `admin`, 24 pruebas de integración, 296 pruebas totales y cobertura global de 94.91 %, sin commit. Evidencia: [T2.3-validacion](./.specs/fase-2/T2.3-validacion.md).
 
 **Cierre de fase:** API arranca, autentica, migra, procesa jobs, gestiona archivos de prueba y publica su documentación OpenAPI.
 

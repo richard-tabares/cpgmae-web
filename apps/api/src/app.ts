@@ -1,3 +1,4 @@
+import { toNodeHandler } from 'better-auth/node'
 import express from 'express'
 import type { Express } from 'express'
 import type { Container } from './container.js'
@@ -14,6 +15,7 @@ export function createApp(container: Container): Express {
   app.set('trust proxy', container.env.TRUST_PROXY)
   app.use(createRequestIdMiddleware())
   app.use(createRequestLogger(container.logger))
+  app.all('/api/auth/*splat', toNodeHandler(container.auth))
   app.use(express.json({ limit: '1mb' }))
   app.use('/api', createApiRouter(container))
   app.use(createNotFoundHandler())

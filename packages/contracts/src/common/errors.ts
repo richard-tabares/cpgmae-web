@@ -8,6 +8,7 @@ export const ERROR_CODES = [
   'CONFLICT',
   'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
+  'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ] as const
 
@@ -40,6 +41,7 @@ export const HTTP_STATUS_BY_ERROR_CODE = {
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503,
 } as const satisfies Record<z.infer<typeof errorCodeSchema>, number>
 
 export type ErrorCode = z.infer<typeof errorCodeSchema>

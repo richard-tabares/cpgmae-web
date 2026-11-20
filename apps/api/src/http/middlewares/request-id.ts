@@ -11,6 +11,7 @@ export function createRequestIdMiddleware(generate: () => string = randomUUID) {
       incoming !== undefined && uuidSchema.safeParse(incoming).success ? incoming : generate()
 
     request.requestId = requestId
+    request.headers[REQUEST_ID_HEADER] = requestId
     response.setHeader(REQUEST_ID_HEADER, requestId)
     next()
   }

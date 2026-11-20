@@ -8,7 +8,7 @@ import {
 } from './errors.js'
 
 describe('catálogo de errores', () => {
-  it('contiene los ocho códigos', () => {
+  it('contiene los nueve códigos', () => {
     expect(ERROR_CODES).toEqual([
       'VALIDATION_ERROR',
       'UNAUTHORIZED',
@@ -17,6 +17,7 @@ describe('catálogo de errores', () => {
       'CONFLICT',
       'PAYLOAD_TOO_LARGE',
       'RATE_LIMITED',
+      'SERVICE_UNAVAILABLE',
       'INTERNAL_ERROR',
     ])
   })
@@ -31,6 +32,7 @@ describe('catálogo de errores', () => {
       PAYLOAD_TOO_LARGE: 413,
       RATE_LIMITED: 429,
       INTERNAL_ERROR: 500,
+      SERVICE_UNAVAILABLE: 503,
     })
   })
 

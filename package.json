@@ -27,7 +27,11 @@
     "db:down": "node scripts/db/down.mjs",
     "db:reset": "node scripts/db/reset.mjs",
     "db:logs": "node scripts/db/logs.mjs",
-    "db:status": "node scripts/db/status.mjs"
+    "db:status": "node scripts/db/status.mjs",
+    "db:migrate": "pnpm --filter @cpgmae/api db:migrate",
+    "db:seed": "pnpm --filter @cpgmae/api db:seed",
+    "db:setup": "pnpm --filter @cpgmae/api db:setup",
+    "test:integration": "pnpm --filter @cpgmae/api test:integration"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

@@ -1,55 +1,87 @@
 import { describe, expect, it } from 'vitest'
 import { loadEnv } from './env.js'
 
+const DATABASE_URL = 'postgresql://cpgmae:cpgmae@localhost:5434/cpgmae_test'
+const BETTER_AUTH_SECRET = 'test-secret-with-at-least-thirty-two-characters'
+
+function environment(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  return { DATABASE_URL, BETTER_AUTH_SECRET, ...overrides }
+}
+
 describe('loadEnv', () => {
   it('aplica los valores por defecto', () => {
-    expect(loadEnv({})).toEqual({
+    expect(loadEnv(environment())).toEqual({
       NODE_ENV: 'development',
       PORT: 3001,
       LOG_LEVEL: 'info',
       APP_VERSION: '0.0.0',
       TRUST_PROXY: false,
+      DATABASE_URL,
+      BETTER_AUTH_SECRET,
+      BETTER_AUTH_URL: 'http://localhost:3001',
+      BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
     })
   })
 
   it('acepta una configuración válida', () => {
     expect(
-      loadEnv({
-        NODE_ENV: 'production',
-        PORT: '8080',
-        LOG_LEVEL: 'debug',
-        APP_VERSION: '1.2.3',
-        TRUST_PROXY: 'loopback',
-      }),
+      loadEnv(
+        environment({
+          NODE_ENV: 'production',
+          PORT: '8080',
+          LOG_LEVEL: 'debug',
+          APP_VERSION: '1.2.3',
+          TRUST_PROXY: 'loopback',
+        }),
+      ),
     ).toEqual({
       NODE_ENV: 'production',
       PORT: 8080,
       LOG_LEVEL: 'debug',
       APP_VERSION: '1.2.3',
       TRUST_PROXY: 'loopback',
+      DATABASE_URL,
+      BETTER_AUTH_SECRET,
+      BETTER_AUTH_URL: 'http://localhost:3001',
+      BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
     })
   })
 
   it('interpreta la política de proxy booleana y numérica', () => {
-    expect(loadEnv({ TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true)
-    expect(loadEnv({ TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false)
-    expect(loadEnv({ TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2)
+    expect(loadEnv(environment({ TRUST_PROXY: 'true' })).TRUST_PROXY).toBe(true)
+    expect(loadEnv(environment({ TRUST_PROXY: 'false' })).TRUST_PROXY).toBe(false)
+    expect(loadEnv(environment({ TRUST_PROXY: '2' })).TRUST_PROXY).toBe(2)
   })
 
   it('ignora variables desconocidas', () => {
-    expect(loadEnv({ OTRA_VARIABLE: 'valor' })).not.toHaveProperty('OTRA_VARIABLE')
+    expect(loadEnv(environment({ OTRA_VARIABLE: 'valor' }))).not.toHaveProperty('OTRA_VARIABLE')
   })
 
   it('rechaza un puerto inválido sin exponer el valor', () => {
-    expect(() => loadEnv({ PORT: 'abc' })).toThrow(/PORT/)
-    expect(() => loadEnv({ PORT: 'abc' })).not.toThrow(/abc/)
-    expect(() => loadEnv({ PORT: '0' })).toThrow(/PORT/)
-    expect(() => loadEnv({ PORT: '70000' })).toThrow(/PORT/)
-    expect(() => loadEnv({ PORT: '1.5' })).toThrow(/PORT/)
+    expect(() => loadEnv(environment({ PORT: 'abc' }))).toThrow(/PORT/)
+    expect(() => loadEnv(environment({ PORT: 'abc' }))).not.toThrow(/abc/)
+    expect(() => loadEnv(environment({ PORT: '0' }))).toThrow(/PORT/)
+    expect(() => loadEnv(environment({ PORT: '70000' }))).toThrow(/PORT/)
+    expect(() => loadEnv(environment({ PORT: '1.5' }))).toThrow(/PORT/)
   })
 
   it('rechaza un entorno o nivel de log inválido', () => {
-    expect(() => loadEnv({ NODE_ENV: 'staging' })).toThrow(/NODE_ENV/)
-    expect(() => loadEnv({ LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/)
+    expect(() => loadEnv(environment({ NODE_ENV: 'staging' }))).toThrow(/NODE_ENV/)
+    expect(() => loadEnv(environment({ LOG_LEVEL: 'verbose' }))).toThrow(/LOG_LEVEL/)
+  })
+
+  it('exige una URL de PostgreSQL válida', () => {
+    expect(() => loadEnv({ BETTER_AUTH_SECRET })).toThrow(/DATABASE_URL/)
+    expect(() => loadEnv({ BETTER_AUTH_SECRET, DATABASE_URL: 'https://example.com' })).toThrow(
+      /DATABASE_URL/,
+    )
+    expect(() => loadEnv({ BETTER_AUTH_SECRET, DATABASE_URL: 'no-es-url' })).toThrow(/DATABASE_URL/)
+  })
+
+  it('exige un secreto de Better Auth de al menos 32 caracteres', () => {
+    expect(() => loadEnv({ DATABASE_URL })).toThrow(/BETTER_AUTH_SECRET/)
+    expect(() => loadEnv({ DATABASE_URL, BETTER_AUTH_SECRET: 'corto' })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    )
   })
 })
