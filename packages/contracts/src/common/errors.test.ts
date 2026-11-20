@@ -4,16 +4,18 @@ import {
   HTTP_STATUS_BY_ERROR_CODE,
   apiErrorSchema,
   errorResponseSchema,
+  validationErrorDetailsSchema,
 } from './errors.js'
 
 describe('catálogo de errores', () => {
-  it('contiene los siete códigos', () => {
+  it('contiene los ocho códigos', () => {
     expect(ERROR_CODES).toEqual([
       'VALIDATION_ERROR',
       'UNAUTHORIZED',
       'FORBIDDEN',
       'NOT_FOUND',
       'CONFLICT',
+      'PAYLOAD_TOO_LARGE',
       'RATE_LIMITED',
       'INTERNAL_ERROR',
     ])
@@ -26,6 +28,7 @@ describe('catálogo de errores', () => {
       FORBIDDEN: 403,
       NOT_FOUND: 404,
       CONFLICT: 409,
+      PAYLOAD_TOO_LARGE: 413,
       RATE_LIMITED: 429,
       INTERNAL_ERROR: 500,
     })
@@ -111,6 +114,34 @@ describe('errorResponseSchema', () => {
   it('rechaza un error sin código', () => {
     expect(
       errorResponseSchema.safeParse({ error: { message: 'Error', requestId: 'req-1' } }).success,
+    ).toBe(false)
+  })
+})
+
+describe('validationErrorDetailsSchema', () => {
+  it('acepta problemas con ruta y mensaje', () => {
+    const parsed = validationErrorDetailsSchema.parse({
+      issues: [{ path: 'title', message: 'El título es obligatorio.' }],
+    })
+
+    expect(parsed.issues).toEqual([{ path: 'title', message: 'El título es obligatorio.' }])
+  })
+
+  it('acepta una ruta vacía para errores del cuerpo completo', () => {
+    const result = validationErrorDetailsSchema.safeParse({
+      issues: [{ path: '', message: 'El cuerpo no es válido.' }],
+    })
+
+    expect(result.success).toBe(true)
+  })
+
+  it('rechaza un arreglo vacío', () => {
+    expect(validationErrorDetailsSchema.safeParse({ issues: [] }).success).toBe(false)
+  })
+
+  it('rechaza un mensaje vacío', () => {
+    expect(
+      validationErrorDetailsSchema.safeParse({ issues: [{ path: 'title', message: '' }] }).success,
     ).toBe(false)
   })
 })

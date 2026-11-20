@@ -6,6 +6,7 @@ export const ERROR_CODES = [
   'FORBIDDEN',
   'NOT_FOUND',
   'CONFLICT',
+  'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
 ] as const
@@ -19,6 +20,15 @@ export const apiErrorSchema = z.object({
   requestId: z.string().min(1),
 })
 
+export const validationIssueSchema = z.object({
+  path: z.string(),
+  message: z.string().min(1),
+})
+
+export const validationErrorDetailsSchema = z.object({
+  issues: z.array(validationIssueSchema).min(1),
+})
+
 export const errorResponseSchema = z.object({ error: apiErrorSchema })
 
 export const HTTP_STATUS_BY_ERROR_CODE = {
@@ -27,10 +37,13 @@ export const HTTP_STATUS_BY_ERROR_CODE = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
 } as const satisfies Record<z.infer<typeof errorCodeSchema>, number>
 
 export type ErrorCode = z.infer<typeof errorCodeSchema>
+export type ValidationIssue = z.infer<typeof validationIssueSchema>
+export type ValidationErrorDetails = z.infer<typeof validationErrorDetailsSchema>
 export type ApiErrorPayload = z.infer<typeof apiErrorSchema>
 export type ErrorResponse = z.infer<typeof errorResponseSchema>

@@ -7,7 +7,7 @@ Contratos compartidos entre el frontend y la API de CPGMAE. Este paquete contien
 | Entrada                          | Contenido                                              |
 | :------------------------------- | :----------------------------------------------------- |
 | `@cpgmae/contracts`              | Reexporta los contratos comunes.                       |
-| `@cpgmae/contracts/common`       | Envelopes, errores, paginación y primitivas.           |
+| `@cpgmae/contracts/common`       | Envelopes, errores, health, paginación y primitivas.   |
 | `@cpgmae/contracts/auth`         | Reservado para contratos de autenticación y sesión.    |
 | `@cpgmae/contracts/content`      | Reservado para páginas, noticias, medios y documentos. |
 | `@cpgmae/contracts/transparency` | Reservado para las secciones de Transparencia.         |
@@ -57,20 +57,42 @@ Formato uniforme:
 }
 ```
 
-| Código             | Estado HTTP |
-| :----------------- | :---------- |
-| `VALIDATION_ERROR` | 400         |
-| `UNAUTHORIZED`     | 401         |
-| `FORBIDDEN`        | 403         |
-| `NOT_FOUND`        | 404         |
-| `CONFLICT`         | 409         |
-| `RATE_LIMITED`     | 429         |
-| `INTERNAL_ERROR`   | 500         |
+| Código              | Estado HTTP |
+| :------------------ | :---------- |
+| `VALIDATION_ERROR`  | 400         |
+| `UNAUTHORIZED`      | 401         |
+| `FORBIDDEN`         | 403         |
+| `NOT_FOUND`         | 404         |
+| `CONFLICT`          | 409         |
+| `PAYLOAD_TOO_LARGE` | 413         |
+| `RATE_LIMITED`      | 429         |
+| `INTERNAL_ERROR`    | 500         |
 
 - El catálogo es cerrado.
 - `message` debe ser claro, estar en español y no exponer información interna.
 - `requestId` es obligatorio y no vacío.
-- `details` es opcional y su forma se define por endpoint. En T1.2 se mantiene como `unknown`.
+- `details` es opcional y su forma se define por endpoint.
+- Los errores de validación usan `validationErrorDetailsSchema` con `{ issues: [{ path, message }] }`.
+
+## Healthcheck
+
+`healthResponseSchema` valida el envelope de `/api/health`:
+
+```json
+{
+  "data": {
+    "status": "ok",
+    "service": "cpgmae-api",
+    "version": "0.0.0",
+    "uptimeSeconds": 42,
+    "timestamp": "2026-11-19T12:00:00.000Z"
+  },
+  "meta": {}
+}
+```
+
+- `uptimeSeconds` es un entero mayor o igual que cero.
+- `timestamp` es ISO 8601 UTC con sufijo `Z`.
 
 ## UUID y fechas
 
@@ -120,4 +142,4 @@ listEnvelope.parse({
 - El catálogo y los esquemas se versionan con el SemVer del paquete.
 - Un código de error nuevo o un cambio incompatible exige actualizar frontend y API en el mismo cambio.
 - Un cambio de contrato debe reflejarse primero en la especificación y luego en este paquete.
-- No se genera OpenAPI en T1.2; se difiere a T2.1.
+- No se genera OpenAPI en T1.2; se difiere a T2.7.

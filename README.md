@@ -52,7 +52,34 @@ Advertencias:
 - Si el puerto `5434` está ocupado, cambia `POSTGRES_PORT` y las dos URL en `.env`.
 - Si Docker no responde, inicia Docker Desktop o el daemon de Docker.
 - Las credenciales de `.env.example` son exclusivamente de desarrollo y no deben usarse en producción.
-- `apps/api` y `apps/web` todavía no consumen la base de datos; la conexión se implementa en T2.1 y T2.2.
+- `apps/api` y `apps/web` todavía no consumen la base de datos; la conexión se implementa en T2.2.
+
+## API local
+
+La API arranca en `http://localhost:3001` y publica su healthcheck en `/api/health`.
+
+```bash
+pnpm --filter @cpgmae/api dev
+```
+
+Variables de la API:
+
+| Variable      | Valor por defecto | Descripción                                                                   |
+| :------------ | :---------------- | :---------------------------------------------------------------------------- |
+| `NODE_ENV`    | `development`     | Entorno de ejecución: `development`, `test` o `production`.                   |
+| `PORT`        | `3001`            | Puerto HTTP; entero entre 1 y 65535.                                          |
+| `LOG_LEVEL`   | `info`            | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`. |
+| `APP_VERSION` | `0.0.0`           | Versión reportada por el healthcheck y los logs.                              |
+| `TRUST_PROXY` | `false`           | `true`, `false`, un número o una lista de direcciones de confianza.           |
+| `ENV_FILE`    | —                 | Ruta explícita al archivo de variables; si se declara, debe existir.          |
+
+- En desarrollo la API carga el `.env` de la raíz con `dotenv`; las variables del sistema tienen prioridad.
+- `GET /api/health` responde `{ data: { status, service, version, uptimeSeconds, timestamp }, meta: {} }`.
+- Toda respuesta incluye `x-request-id`; un UUID entrante válido se conserva.
+- Los errores usan `{ error: { code, message, details, requestId } }` y el catálogo de `@cpgmae/contracts`.
+- Los logs son JSON con request ID, método, ruta sin query, estado y duración; no incluyen cuerpos, cookies ni secretos.
+- El límite de cuerpo JSON es 1 MB. Un cuerpo mayor responde 413 con `PAYLOAD_TOO_LARGE`.
+- La API no publica OpenAPI todavía; corresponde a T2.7.
 
 ## Comandos
 
@@ -102,7 +129,7 @@ e2e/          Pruebas E2E de Playwright
 - `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID y fechas.
 - `@cpgmae/api-client` consume esos contratos, valida respuestas y normaliza errores.
 - El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
-- No se genera OpenAPI en esta fase; se difiere a T2.1.
+- No se genera OpenAPI en esta fase; se difiere a T2.7.
 
 ## Sistema de diseño
 

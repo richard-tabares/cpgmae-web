@@ -8,15 +8,16 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 
 ## 2. Taxonomía
 
-| Tipo                        | Alcance                                     | Ubicación                            | Herramienta                        |
-| :-------------------------- | :------------------------------------------ | :----------------------------------- | :--------------------------------- |
-| Unitaria                    | Funciones, esquemas, utilidades y servicios | Junto al código, `src/**/*.test.ts`  | Vitest                             |
-| Componente                  | Componentes React y estados de interfaz     | Junto al código, `src/**/*.test.tsx` | Vitest, Testing Library y jest-dom |
-| Accesibilidad de componente | Componentes interactivos renderizados       | `src/**/*.a11y.test.tsx`             | Vitest y vitest-axe                |
-| Contrato                    | Contratos compartidos y cliente API         | `packages/**/src/**/*.test.ts`       | Vitest                             |
-| Integración                 | API con PostgreSQL de prueba                | Pendiente para T2.1 y T2.2           | Vitest y Supertest                 |
-| Extremo a extremo           | Rutas y flujos reales                       | `e2e/**/*.spec.ts`                   | Playwright                         |
-| Accesibilidad de página     | Portada y catálogo                          | `e2e/a11y.spec.ts` con `@a11y`       | Playwright y axe                   |
+| Tipo                          | Alcance                                     | Ubicación                            | Herramienta                        |
+| :---------------------------- | :------------------------------------------ | :----------------------------------- | :--------------------------------- |
+| Unitaria                      | Funciones, esquemas, utilidades y servicios | Junto al código, `src/**/*.test.ts`  | Vitest                             |
+| Componente                    | Componentes React y estados de interfaz     | Junto al código, `src/**/*.test.tsx` | Vitest, Testing Library y jest-dom |
+| Accesibilidad de componente   | Componentes interactivos renderizados       | `src/**/*.a11y.test.tsx`             | Vitest y vitest-axe                |
+| Contrato                      | Contratos compartidos y cliente API         | `packages/**/src/**/*.test.ts`       | Vitest                             |
+| Integración HTTP              | API Express con Supertest, sin PostgreSQL   | `apps/api/src/**/*.test.ts`          | Vitest y Supertest                 |
+| Integración con base de datos | API con PostgreSQL de prueba                | Pendiente para T2.2                  | Vitest y Supertest                 |
+| Extremo a extremo             | Rutas y flujos reales                       | `e2e/**/*.spec.ts`                   | Playwright                         |
+| Accesibilidad de página       | Portada y catálogo                          | `e2e/a11y.spec.ts` con `@a11y`       | Playwright y axe                   |
 
 ## 3. Nombres y etiquetas
 
@@ -32,15 +33,17 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 - Usar datos sintéticos y fábricas o fixtures por dominio.
 - No incluir datos personales reales, credenciales ni secretos.
 - Las pruebas unitarias y de componentes no usan red, servicios externos ni estado compartido.
-- Las pruebas de integración futuras usan la base `cpgmae_test`, separada de `cpgmae_dev`.
-- Cada prueba de integración se ejecuta dentro de una transacción que se revierte al terminar.
+- Las pruebas de integración HTTP de T2.1 usan Supertest y no requieren PostgreSQL.
+- Las pruebas de integración con base de datos usarán `cpgmae_test`, separada de `cpgmae_dev`.
+- Cada prueba de integración con base de datos se ejecutará dentro de una transacción que se revierte al terminar.
 
 ## 5. Integración y contratos pendientes
 
-- T2.1 y T2.2 implementan Supertest, migraciones y datos de prueba sobre `cpgmae_test`.
-- Las pruebas de contrato se implementarán cuando existan endpoints reales.
+- T2.1 implementa Supertest para healthcheck, request ID, errores, límites de cuerpo y configuración.
+- T2.2 implementa migraciones y datos de prueba sobre `cpgmae_test`.
+- Las pruebas de contrato de endpoints de negocio se implementarán cuando existan endpoints reales.
 - Los contratos compartidos de `@cpgmae/contracts` son la fuente única de tipos y validaciones.
-- Mientras no existan endpoints, estas suites permanecen documentadas como pendientes y no se declaran aprobadas.
+- Mientras no existan endpoints de negocio, esas suites permanecen documentadas como pendientes y no se declaran aprobadas.
 
 ## 6. Comandos
 

@@ -18,8 +18,10 @@ catalog:
   '@types/node': 24.19.2
   '@types/react': 19.3.0
   '@types/react-dom': 19.3.0
+  '@types/supertest': 7.2.1
   '@vitest/coverage-v8': 5.1.1
   '@vitest/eslint-plugin': 1.6.28
+  dotenv: 18.0.10
   eslint: 10.15.0
   eslint-config-next: 16.4.6
   eslint-config-prettier: 10.1.8
@@ -30,10 +32,12 @@ catalog:
   lucide-react: 1.76.0
   motion: 14.14.0
   next: 16.4.6
+  pino: 10.4.0
   postcss: 8.5.33
   prettier: 3.10.1
   react: 19.3.1
   react-dom: 19.3.1
+  supertest: 7.3.2
   tailwindcss: 4.3.5
   tsx: 4.23.15
   turbo: 2.11.13

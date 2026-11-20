@@ -37,7 +37,7 @@
 | :--- | :--- | :--- | :--- |
 | 0 | Preparación | Confirmar alcance, inventario e identidad visual. | 3 |
 | 1 | Fundaciones | Monorepo, contratos, diseño, entorno local y pruebas. | 5 |
-| 2 | API base | Express, base de datos, autenticación, seguridad, jobs y archivos. | 6 |
+| 2 | API base | Express, base de datos, autenticación, seguridad, jobs, archivos y OpenAPI. | 7 |
 | 3 | Frontend base | Layout GOV.CO, navegación, sesión, SEO y páginas base. | 5 |
 | 4 | Portal público | Inicio, Transparencia, documentos, noticias, servicios y participación. | 9 |
 | 5 | Panel administrativo | CMS, medios, configuración, usuarios y reportes. | 6 |
@@ -85,14 +85,18 @@
 
 | ID | Tarea | Depende de | Entregable | Spec | Plan | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T2.1 | Bootstrap Express, configuración, errores, logs y health | T1.1 y T1.2 | App Express, validación de entorno, request ID, manejo de errores y `/api/health` | Pendiente | Pendiente | Pendiente |
+| T2.1 | Bootstrap Express, configuración, errores, logs y health | T1.1 y T1.2 | App Express, validación de entorno, request ID, manejo de errores y `/api/health` | [T2.1-bootstrap-express](./.specs/fase-2/T2.1-bootstrap-express.spec.md) | [T2.1-bootstrap-express](./.specs/fase-2/T2.1-bootstrap-express.plan.md) | Hecha |
 | T2.2 | Drizzle, esquema, migraciones y seed | T2.1 y T1.4 | Esquema base, migración inicial, seed de roles y permisos | Pendiente | Pendiente | Pendiente |
 | T2.3 | Better Auth, RBAC y MFA | T2.2 | Autenticación, sesiones, roles, permisos, MFA y guardas | Pendiente | Pendiente | Pendiente |
 | T2.4 | Seguridad de API | T2.3 | helmet, rate limiting, CSRF, validación de origen y sanitización | Pendiente | Pendiente | Pendiente |
 | T2.5 | pg-boss, worker y correo | T2.2 | Cola de trabajos, worker, servicio de correo y plantillas | Pendiente | Pendiente | Pendiente |
 | T2.6 | Archivos, ClamAV y volumen | T2.1 | Carga con multer, validación, escaneo ClamAV y almacenamiento en `UPLOAD_DIR` | Pendiente | Pendiente | Pendiente |
+| T2.7 | OpenAPI y documentación de API | T2.6 | Documento OpenAPI generado desde contratos, `/api/openapi.json` y pruebas de esquema | Pendiente | Pendiente | Pendiente |
 
-**Cierre de fase:** API arranca, autentica, migra, procesa jobs y gestiona archivos de prueba.
+> Nota: OpenAPI se trasladó de T2.1 a T2.7 por decisión del 19/11/2026. T2.1 queda limitada a bootstrap, configuración, errores, logs y health.
+> Nota: T2.1 se cerró como `Hecha` el 19/11/2026 con validación local completa (`pnpm validate`, `pnpm test:a11y` y `format:check`), 35 pruebas de API, 233 pruebas totales y cobertura global de 94.83 %, sin commit. Evidencia: [T2.1-validacion](./.specs/fase-2/T2.1-validacion.md).
+
+**Cierre de fase:** API arranca, autentica, migra, procesa jobs, gestiona archivos de prueba y publica su documentación OpenAPI.
 
 ### Fase 3 — Frontend base
 

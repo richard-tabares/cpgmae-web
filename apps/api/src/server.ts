@@ -1,15 +1,65 @@
+import pino from 'pino'
 import { createApp } from './app.js'
+import { loadEnvFile } from './config/env-file.js'
+import { loadEnv } from './config/env.js'
+import type { Env } from './config/env.js'
+import { createContainer } from './container.js'
 
-const port = Number(process.env.PORT ?? 3001)
-const server = createApp().listen(port, () => {
-  console.log(`API disponible en http://localhost:${port}`)
+function loadValidatedEnv(): Env {
+  try {
+    loadEnvFile()
+    return loadEnv()
+  } catch (error) {
+    pino({ level: 'fatal' }).fatal({ err: error }, 'api_config_invalid')
+    process.exit(1)
+  }
+}
+
+const env = loadValidatedEnv()
+const container = createContainer(env)
+const app = createApp(container)
+const server = app.listen(env.PORT, () => {
+  container.logger.info({ port: env.PORT }, 'api_started')
 })
 
-const shutdown = (): void => {
-  server.close(() => {
+server.on('error', (error) => {
+  container.logger.fatal({ err: error }, 'api_listen_failed')
+  process.exit(1)
+})
+
+let shuttingDown = false
+
+function shutdown(signal: 'SIGINT' | 'SIGTERM'): void {
+  if (shuttingDown) return
+  shuttingDown = true
+  container.logger.info({ signal }, 'api_shutdown_started')
+
+  const timer = setTimeout(() => {
+    container.logger.error('api_shutdown_timeout')
+    process.exit(1)
+  }, 10_000)
+  timer.unref()
+
+  server.close((error) => {
+    clearTimeout(timer)
+
+    if (error) {
+      container.logger.error({ err: error }, 'api_shutdown_failed')
+      process.exit(1)
+    }
+
+    container.logger.info('api_shutdown_completed')
     process.exit(0)
   })
 }
 
-process.on('SIGINT', shutdown)
-process.on('SIGTERM', shutdown)
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+process.on('unhandledRejection', (reason) => {
+  container.logger.fatal({ err: reason }, 'unhandled_rejection')
+  process.exit(1)
+})
+process.on('uncaughtException', (error) => {
+  container.logger.fatal({ err: error }, 'uncaught_exception')
+  process.exit(1)
+})

@@ -1,0 +1,35 @@
+import { z } from 'zod'
+
+const trustProxySchema = z
+  .string()
+  .default('false')
+  .transform((value) => {
+    const normalized = value.trim().toLowerCase()
+    if (normalized === 'true') return true
+    if (normalized === 'false') return false
+    if (/^\d+$/.test(normalized)) return Number(normalized)
+    return value.trim()
+  })
+
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  APP_VERSION: z.string().min(1).default('0.0.0'),
+  TRUST_PROXY: trustProxySchema,
+})
+
+export type Env = z.infer<typeof envSchema>
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(source)
+
+  if (!result.success) {
+    const issues = result.error.issues
+      .map((issue) => `${issue.path.join('.') || 'config'}: ${issue.message}`)
+      .join('; ')
+    throw new Error(`Configuración de entorno inválida: ${issues}`)
+  }
+
+  return result.data
+}
