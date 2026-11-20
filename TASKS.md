@@ -69,12 +69,15 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T1.1 | Monorepo, tooling y CI | T0.3 | pnpm workspaces, Turborepo, TypeScript, ESLint, Prettier, Vitest, Playwright y validación local lista para CI | [T1.1-monorepo-tooling-ci](./.specs/fase-1/T1.1-monorepo-tooling-ci.spec.md) | [T1.1-monorepo-tooling-ci](./.specs/fase-1/T1.1-monorepo-tooling-ci.plan.md) | Hecha |
 | T1.2 | Contratos compartidos y cliente API | T1.1 | `packages/contracts`, `packages/api-client`, esquemas comunes y errores tipados | [T1.2-contratos-cliente-api](./.specs/fase-1/T1.2-contratos-cliente-api.spec.md) | [T1.2-contratos-cliente-api](./.specs/fase-1/T1.2-contratos-cliente-api.plan.md) | Hecha |
-| T1.3 | Sistema de diseño accesible | T0.3 y T1.1 | Tokens, componentes base y catálogo de estados accesibles | Pendiente | Pendiente | Pendiente |
-| T1.4 | Entorno local y PostgreSQL | T1.1 | Docker Compose de desarrollo, `.env.example` y scripts de arranque | Pendiente | Pendiente | Pendiente |
-| T1.5 | Estrategia de pruebas y calidad | T1.1 | Configuración de Vitest, Playwright, axe y convenciones de prueba | Pendiente | Pendiente | Pendiente |
+| T1.3 | Sistema de diseño accesible | T0.3 y T1.1 | Tokens, componentes base y catálogo de estados accesibles | [T1.3-sistema-diseno-accesible](./.specs/fase-1/T1.3-sistema-diseno-accesible.spec.md) | [T1.3-sistema-diseno-accesible](./.specs/fase-1/T1.3-sistema-diseno-accesible.plan.md) | Hecha |
+| T1.4 | Entorno local y PostgreSQL | T1.1 | Docker Compose de desarrollo, `.env.example` y scripts de arranque | [T1.4-entorno-local-postgresql](./.specs/fase-1/T1.4-entorno-local-postgresql.spec.md) | [T1.4-entorno-local-postgresql](./.specs/fase-1/T1.4-entorno-local-postgresql.plan.md) | Hecha |
+| T1.5 | Estrategia de pruebas y calidad | T1.1 | Configuración de Vitest, Playwright, axe y convenciones de prueba | [T1.5-estrategia-pruebas-calidad](./.specs/fase-1/T1.5-estrategia-pruebas-calidad.spec.md) | [T1.5-estrategia-pruebas-calidad](./.specs/fase-1/T1.5-estrategia-pruebas-calidad.plan.md) | Hecha |
 
 > Nota: T1.1 se cerró como `Hecha` el 18/11/2026 con validación local completa (lint, typecheck, test, build y E2E), sin workflows de CI y sin commit. Evidencia: [T1.1-validacion](./.specs/fase-1/T1.1-validacion.md).
 > Nota: T1.2 se cerró como `Hecha` el 19/11/2026 con validación local completa (lint, typecheck, test, build y E2E), 46 pruebas de contratos y 41 del cliente, sin commit. Evidencia: [T1.2-validacion](./.specs/fase-1/T1.2-validacion.md).
+> Nota: T1.3 se cerró como `Hecha` el 19/11/2026 con validación local completa (tokens:check, format, lint, typecheck, test, build y E2E), 93 pruebas web y verificación del catálogo en producción, sin commit. Evidencia: [T1.3-validacion](./.specs/fase-1/T1.3-validacion.md).
+> Nota: T1.4 se cerró como `Hecha` el 19/11/2026 con PostgreSQL 18.7, arranque, salud, persistencia, reset y errores validados, sin commit. Evidencia: [T1.4-validacion](./.specs/fase-1/T1.4-validacion.md). La validación completa de `apps/web` quedó bloqueada por T1.3 en curso.
+> Nota: T1.5 se cerró como `Hecha` el 19/11/2026 con cobertura global de 93.52 %, 187 pruebas, 17 pruebas axe de componentes y 4 E2E de accesibilidad, sin commit. Evidencia: [T1.5-validacion](./.specs/fase-1/T1.5-validacion.md).
 
 **Cierre de fase:** pipeline verde, entorno local reproducible y contratos base disponibles.
 

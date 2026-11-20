@@ -1,0 +1,137 @@
+/*
+ * AUTO-GENERADO. No editar a mano.
+ * Fuente: .specs/fase-0/T0.3-identidad/tokens.json
+ */
+
+export const TOKENS_VERSION = "1.1.0"
+export const TOKENS_DATE = "2026-11-19"
+
+export type GeneratedToken = {
+  path: string
+  cssVar: string
+  type: string
+  value: string | number
+  description?: string
+}
+
+export const TOKENS: readonly GeneratedToken[] = [
+  { path: "color.brand.green.100", cssVar: "--color-brand-green-100", type: "color", value: "#D9F7E0", description: "Tinte claro derivado del logo; fondo decorativo o superficie suave." },
+  { path: "color.brand.green.500", cssVar: "--color-brand-green-500", type: "color", value: "#3ACD3D", description: "Verde claro del logo; acento decorativo." },
+  { path: "color.brand.green.600", cssVar: "--color-brand-green-600", type: "color", value: "#029735", description: "Verde institucional base del logo; solo texto grande y controles." },
+  { path: "color.brand.green.700", cssVar: "--color-brand-green-700", type: "color", value: "#007A2B", description: "Verde accesible para texto, enlaces y acciones; 5.50:1 sobre blanco." },
+  { path: "color.brand.green.800", cssVar: "--color-brand-green-800", type: "color", value: "#006B25", description: "Verde de hover y active; 6.71:1 sobre blanco." },
+  { path: "color.brand.green.900", cssVar: "--color-brand-green-900", type: "color", value: "#005A2B", description: "Verde presionado; 8.41:1 sobre blanco." },
+  { path: "color.brand.teal.300", cssVar: "--color-brand-teal-300", type: "color", value: "#80B4C6", description: "Azul claro del logo; color fuente, no semántico." },
+  { path: "color.brand.teal.500", cssVar: "--color-brand-teal-500", type: "color", value: "#4AAAB5", description: "Teal del logo; color fuente, no semántico." },
+  { path: "color.brand.teal.700", cssVar: "--color-brand-teal-700", type: "color", value: "#1E5152", description: "Teal oscuro del logo; color fuente, no semántico." },
+  { path: "color.brand.yellow.400", cssVar: "--color-brand-yellow-400", type: "color", value: "#FEF834", description: "Amarillo del logo; exclusivamente decorativo." },
+  { path: "color.gov.blue", cssVar: "--color-gov-blue", type: "color", value: "#004884", description: "Azul oficial de GOV.CO; 9.29:1 sobre blanco." },
+  { path: "color.neutral.0", cssVar: "--color-neutral-0", type: "color", value: "#FFFFFF" },
+  { path: "color.neutral.100", cssVar: "--color-neutral-100", type: "color", value: "#EDEDED" },
+  { path: "color.neutral.200", cssVar: "--color-neutral-200", type: "color", value: "#D9D9D9" },
+  { path: "color.neutral.300", cssVar: "--color-neutral-300", type: "color", value: "#BDBDBD" },
+  { path: "color.neutral.400", cssVar: "--color-neutral-400", type: "color", value: "#9E9E9E" },
+  { path: "color.neutral.50", cssVar: "--color-neutral-50", type: "color", value: "#F7F7F7" },
+  { path: "color.neutral.500", cssVar: "--color-neutral-500", type: "color", value: "#767676" },
+  { path: "color.neutral.600", cssVar: "--color-neutral-600", type: "color", value: "#595959" },
+  { path: "color.neutral.700", cssVar: "--color-neutral-700", type: "color", value: "#3D3D3D" },
+  { path: "color.neutral.800", cssVar: "--color-neutral-800", type: "color", value: "#262626" },
+  { path: "color.neutral.900", cssVar: "--color-neutral-900", type: "color", value: "#111111" },
+  { path: "color.semantic.action.danger", cssVar: "--color-danger", type: "color", value: "#B00020", description: "Fondo de acción destructiva; 7.33:1 con texto blanco." },
+  { path: "color.semantic.action.danger-active", cssVar: "--color-danger-active", type: "color", value: "#730015", description: "Pressed de acción destructiva; 12.07:1 con texto blanco." },
+  { path: "color.semantic.action.danger-hover", cssVar: "--color-danger-hover", type: "color", value: "#8F001A", description: "Hover de acción destructiva; 9.62:1 con texto blanco." },
+  { path: "color.semantic.action.primary", cssVar: "--color-action", type: "color", value: "#007A2B", description: "Fondo de acción primaria." },
+  { path: "color.semantic.action.primary-active", cssVar: "--color-action-active", type: "color", value: "#005A2B", description: "Pressed de acción primaria." },
+  { path: "color.semantic.action.primary-hover", cssVar: "--color-action-hover", type: "color", value: "#006B25", description: "Hover de acción primaria." },
+  { path: "color.semantic.background", cssVar: "--color-background", type: "color", value: "#FFFFFF", description: "Fondo principal del portal." },
+  { path: "color.semantic.border.control", cssVar: "--color-border-control", type: "color", value: "#767676", description: "Borde de campos y controles; 4.54:1 sobre blanco." },
+  { path: "color.semantic.border.subtle", cssVar: "--color-border", type: "color", value: "#D9D9D9", description: "Divisores decorativos." },
+  { path: "color.semantic.feedback.error.bg", cssVar: "--color-error-bg", type: "color", value: "#FDECEE", description: "Fondo de error; 6.42:1 con el texto." },
+  { path: "color.semantic.feedback.error.fg", cssVar: "--color-error", type: "color", value: "#B00020", description: "Texto e icono de error." },
+  { path: "color.semantic.feedback.info.bg", cssVar: "--color-info-bg", type: "color", value: "#E8EEF7", description: "Fondo informativo; 7.97:1 con el texto." },
+  { path: "color.semantic.feedback.info.fg", cssVar: "--color-info", type: "color", value: "#004884", description: "Texto e icono informativo." },
+  { path: "color.semantic.feedback.success.bg", cssVar: "--color-success-bg", type: "color", value: "#E8F5EC", description: "Fondo de éxito; 4.90:1 con el texto." },
+  { path: "color.semantic.feedback.success.fg", cssVar: "--color-success", type: "color", value: "#007A2B", description: "Texto e icono de éxito." },
+  { path: "color.semantic.feedback.warning.bg", cssVar: "--color-warning-bg", type: "color", value: "#FFF4CC", description: "Fondo de advertencia; 6.73:1 con el texto." },
+  { path: "color.semantic.feedback.warning.fg", cssVar: "--color-warning", type: "color", value: "#7A4B00", description: "Texto e icono de advertencia." },
+  { path: "color.semantic.focus", cssVar: "--color-focus", type: "color", value: "#004884", description: "Anillo de foco sobre fondos claros." },
+  { path: "color.semantic.focus-inverse", cssVar: "--color-focus-inverse", type: "color", value: "#FFFFFF", description: "Anillo de foco sobre fondos verdes u oscuros." },
+  { path: "color.semantic.surface", cssVar: "--color-surface", type: "color", value: "#F7F7F7", description: "Superficie secundaria y tarjetas." },
+  { path: "color.semantic.text.inverse", cssVar: "--color-inverse", type: "color", value: "#FFFFFF", description: "Texto sobre fondos oscuros." },
+  { path: "color.semantic.text.link", cssVar: "--color-link", type: "color", value: "#007A2B", description: "Enlace por defecto." },
+  { path: "color.semantic.text.link-hover", cssVar: "--color-link-hover", type: "color", value: "#006B25", description: "Enlace en hover." },
+  { path: "color.semantic.text.primary", cssVar: "--color-foreground", type: "color", value: "#111111", description: "Texto principal." },
+  { path: "color.semantic.text.secondary", cssVar: "--color-muted", type: "color", value: "#595959", description: "Texto secundario y metadatos." },
+  { path: "typography.family.body", cssVar: "--font-body-family", type: "fontFamily", value: "Source Sans 3, Source Sans Pro, Noto Sans, system-ui, sans-serif", description: "Cuerpo, interfaz y tablas." },
+  { path: "typography.family.heading", cssVar: "--font-heading-family", type: "fontFamily", value: "Lato, Source Sans 3, sans-serif", description: "Títulos y display." },
+  { path: "typography.lineHeight.body", cssVar: "--leading-body", type: "number", value: 1.5, description: "Interlineado mínimo del cuerpo." },
+  { path: "typography.lineHeight.display", cssVar: "--leading-display", type: "number", value: 1.1, description: "Interlineado de display." },
+  { path: "typography.lineHeight.heading", cssVar: "--leading-heading", type: "number", value: 1.2, description: "Interlineado de h1–h4." },
+  { path: "typography.measure.body", cssVar: "--container-measure", type: "dimension", value: "65ch", description: "Medida recomendada de 60–75 caracteres por línea." },
+  { path: "typography.size.body", cssVar: "--text-body", type: "dimension", value: "1rem" },
+  { path: "typography.size.display", cssVar: "--text-display", type: "dimension", value: "3rem" },
+  { path: "typography.size.h1", cssVar: "--text-h1", type: "dimension", value: "2.25rem" },
+  { path: "typography.size.h2", cssVar: "--text-h2", type: "dimension", value: "1.875rem" },
+  { path: "typography.size.h3", cssVar: "--text-h3", type: "dimension", value: "1.5rem" },
+  { path: "typography.size.h4", cssVar: "--text-h4", type: "dimension", value: "1.25rem" },
+  { path: "typography.size.lead", cssVar: "--text-lead", type: "dimension", value: "1.125rem" },
+  { path: "typography.tracking.heading", cssVar: "--tracking-heading", type: "dimension", value: "-0.01em", description: "Títulos y display." },
+  { path: "typography.tracking.normal", cssVar: "--tracking-normal", type: "dimension", value: "0", description: "Texto de cuerpo." },
+  { path: "typography.weight.black", cssVar: "--font-weight-black", type: "fontWeight", value: 900, description: "Títulos de impacto. Lato." },
+  { path: "typography.weight.bold", cssVar: "--font-weight-bold", type: "fontWeight", value: 700, description: "Títulos. Lato." },
+  { path: "typography.weight.regular", cssVar: "--font-weight-normal", type: "fontWeight", value: 400, description: "Texto de cuerpo. Source Sans 3." },
+  { path: "typography.weight.semibold", cssVar: "--font-weight-semibold", type: "fontWeight", value: 600, description: "Énfasis y etiquetas. Source Sans 3." },
+  { path: "spacing.0", cssVar: "--spacing-0", type: "dimension", value: "0" },
+  { path: "spacing.1", cssVar: "--spacing-1", type: "dimension", value: "0.25rem" },
+  { path: "spacing.10", cssVar: "--spacing-10", type: "dimension", value: "2.5rem" },
+  { path: "spacing.12", cssVar: "--spacing-12", type: "dimension", value: "3rem" },
+  { path: "spacing.16", cssVar: "--spacing-16", type: "dimension", value: "4rem" },
+  { path: "spacing.2", cssVar: "--spacing-2", type: "dimension", value: "0.5rem" },
+  { path: "spacing.20", cssVar: "--spacing-20", type: "dimension", value: "5rem" },
+  { path: "spacing.24", cssVar: "--spacing-24", type: "dimension", value: "6rem" },
+  { path: "spacing.3", cssVar: "--spacing-3", type: "dimension", value: "0.75rem" },
+  { path: "spacing.4", cssVar: "--spacing-4", type: "dimension", value: "1rem" },
+  { path: "spacing.5", cssVar: "--spacing-5", type: "dimension", value: "1.25rem" },
+  { path: "spacing.6", cssVar: "--spacing-6", type: "dimension", value: "1.5rem" },
+  { path: "spacing.8", cssVar: "--spacing-8", type: "dimension", value: "2rem" },
+  { path: "radius.full", cssVar: "--radius-full", type: "dimension", value: "624.9375rem" },
+  { path: "radius.lg", cssVar: "--radius-lg", type: "dimension", value: "0.5rem" },
+  { path: "radius.md", cssVar: "--radius-md", type: "dimension", value: "0.25rem" },
+  { path: "radius.none", cssVar: "--radius-none", type: "dimension", value: "0" },
+  { path: "radius.sm", cssVar: "--radius-sm", type: "dimension", value: "0.125rem" },
+  { path: "radius.xl", cssVar: "--radius-xl", type: "dimension", value: "0.75rem" },
+  { path: "shadow.md", cssVar: "--shadow-md", type: "shadow", value: "0 4px 12px rgba(0, 0, 0, 0.12)", description: "Sombra de elevación media; usar con moderación." },
+  { path: "shadow.sm", cssVar: "--shadow-sm", type: "shadow", value: "0 1px 2px rgba(0, 0, 0, 0.08)", description: "Sombra sutil para tarjetas y controles." },
+  { path: "breakpoint.2xl", cssVar: "--breakpoint-2xl", type: "dimension", value: "1440px" },
+  { path: "breakpoint.lg", cssVar: "--breakpoint-lg", type: "dimension", value: "1024px" },
+  { path: "breakpoint.md", cssVar: "--breakpoint-md", type: "dimension", value: "768px" },
+  { path: "breakpoint.sm", cssVar: "--breakpoint-sm", type: "dimension", value: "480px" },
+  { path: "breakpoint.xl", cssVar: "--breakpoint-xl", type: "dimension", value: "1280px" },
+  { path: "breakpoint.xs", cssVar: "--breakpoint-xs", type: "dimension", value: "320px" },
+  { path: "motion.duration.fast", cssVar: "--motion-duration-fast", type: "duration", value: "150ms", description: "Microinteracciones y cambios de estado." },
+  { path: "motion.duration.normal", cssVar: "--motion-duration-normal", type: "duration", value: "200ms", description: "Entrada y salida de notificaciones." },
+  { path: "motion.duration.slow", cssVar: "--motion-duration-slow", type: "duration", value: "300ms", description: "Superficies y transiciones amplias." },
+  { path: "motion.easing.entrance", cssVar: "--ease-entrance", type: "cubicBezier", value: "cubic-bezier(0, 0, 0.2, 1)", description: "Curva de entrada de elementos." },
+  { path: "motion.easing.exit", cssVar: "--ease-exit", type: "cubicBezier", value: "cubic-bezier(0.4, 0, 1, 1)", description: "Curva de salida de elementos." },
+  { path: "motion.easing.standard", cssVar: "--ease-standard", type: "cubicBezier", value: "cubic-bezier(0.2, 0, 0, 1)", description: "Curva estándar para cambios de estado." },
+  { path: "focus.color", cssVar: "--focus-color", type: "color", value: "#004884", description: "Foco sobre fondos claros." },
+  { path: "focus.color-inverse", cssVar: "--focus-color-inverse", type: "color", value: "#FFFFFF", description: "Foco sobre fondos verdes u oscuros." },
+  { path: "focus.offset", cssVar: "--focus-offset", type: "dimension", value: "2px", description: "Separación entre el control y el anillo." },
+  { path: "focus.style", cssVar: "--focus-style", type: "string", value: "solid", description: "Estilo del anillo." },
+  { path: "focus.width", cssVar: "--focus-width", type: "dimension", value: "2px", description: "Grosor del anillo de foco." },
+]
+
+export const MOTION_DURATION: Record<'fast' | 'normal' | 'slow', number> = {
+  fast: 0.15,
+  normal: 0.2,
+  slow: 0.3,
+}
+
+export const MOTION_EASING: Record<
+  'standard' | 'entrance' | 'exit',
+  [number, number, number, number]
+> = {
+  standard: [0.2,0,0,1],
+  entrance: [0,0,0.2,1],
+  exit: [0.4,0,1,1],
+}

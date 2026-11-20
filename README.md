@@ -7,6 +7,7 @@ Monorepo del portal público y del panel administrativo de la Corporación Centr
 - Node.js 24 LTS.
 - pnpm 12.
 - Git.
+- Docker Desktop o Docker Engine con Docker Compose v2.20 o superior para el PostgreSQL local.
 
 ## Instalación
 
@@ -15,22 +16,62 @@ corepack enable
 pnpm install
 ```
 
-Las pruebas no requieren variables de entorno. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
+Las pruebas de las aplicaciones no requieren PostgreSQL ni variables de entorno. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
+
+## Entorno local con PostgreSQL
+
+El entorno local usa PostgreSQL 18 en Docker y no requiere PostgreSQL instalado en el host.
+
+```bash
+pnpm db:up
+```
+
+El primer arranque crea `.env` desde `.env.example`, inicia el contenedor y espera a que esté saludable. Valores por defecto:
+
+| Dato               | Valor                      |
+| :----------------- | :------------------------- |
+| Puerto             | `5434` (solo `localhost`)  |
+| Usuario            | `cpgmae`                   |
+| Contraseña         | `cpgmae` (solo desarrollo) |
+| Base de desarrollo | `cpgmae_dev`               |
+| Base de pruebas    | `cpgmae_test`              |
+
+Comandos:
+
+| Comando          | Descripción                                                      |
+| :--------------- | :--------------------------------------------------------------- |
+| `pnpm db:up`     | Crea `.env` si falta, inicia PostgreSQL y espera el healthcheck. |
+| `pnpm db:down`   | Detiene el servicio y conserva los datos.                        |
+| `pnpm db:reset`  | Elimina el volumen y recrea las bases; pide confirmación.        |
+| `pnpm db:logs`   | Muestra los logs del servicio en seguimiento.                    |
+| `pnpm db:status` | Informa si el servicio está saludable, iniciando o detenido.     |
+
+Advertencias:
+
+- `pnpm db:reset` borra todos los datos locales. También es necesario después de cambiar los scripts de inicialización, porque solo se ejecutan con un volumen vacío.
+- Si el puerto `5434` está ocupado, cambia `POSTGRES_PORT` y las dos URL en `.env`.
+- Si Docker no responde, inicia Docker Desktop o el daemon de Docker.
+- Las credenciales de `.env.example` son exclusivamente de desarrollo y no deben usarse en producción.
+- `apps/api` y `apps/web` todavía no consumen la base de datos; la conexión se implementa en T2.1 y T2.2.
 
 ## Comandos
 
-| Comando                  | Descripción                                                                         |
-| :----------------------- | :---------------------------------------------------------------------------------- |
-| `pnpm dev`               | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`. |
-| `pnpm lint`              | Ejecuta ESLint en todos los paquetes.                                               |
-| `pnpm typecheck`         | Ejecuta TypeScript en modo estricto.                                                |
-| `pnpm test`              | Ejecuta las pruebas unitarias con Vitest.                                           |
-| `pnpm build`             | Compila las aplicaciones y paquetes.                                                |
-| `pnpm test:e2e`          | Ejecuta la prueba E2E de humo con Playwright.                                       |
-| `pnpm format`            | Formatea el código con Prettier.                                                    |
-| `pnpm format:check`      | Verifica el formato sin modificar archivos.                                         |
-| `pnpm validate`          | Ejecuta lint, typecheck, pruebas, build y E2E.                                      |
-| `pnpm validate:affected` | Valida los paquetes afectados desde el último commit.                               |
+| Comando                  | Descripción                                                                                   |
+| :----------------------- | :-------------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
+| `pnpm lint`              | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
+| `pnpm typecheck`         | Ejecuta TypeScript en modo estricto.                                                          |
+| `pnpm test`              | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
+| `pnpm test:coverage`     | Ejecuta todas las pruebas, genera cobertura y muestra el resumen por paquete.                 |
+| `pnpm test:a11y`         | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
+| `pnpm test:e2e`          | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
+| `pnpm build`             | Compila las aplicaciones y paquetes.                                                          |
+| `pnpm tokens:generate`   | Regenera los tokens CSS y TypeScript desde la fuente única.                                   |
+| `pnpm tokens:check`      | Verifica que los tokens generados no tengan deriva.                                           |
+| `pnpm format`            | Formatea el código con Prettier.                                                              |
+| `pnpm format:check`      | Verifica el formato sin modificar archivos.                                                   |
+| `pnpm validate`          | Ejecuta tokens:check, lint, typecheck, cobertura, build y E2E; no ejecuta axe.                |
+| `pnpm validate:affected` | Valida los paquetes afectados desde el último commit; no exige cobertura global ni axe.       |
 
 ### Playwright
 
@@ -40,12 +81,15 @@ La primera vez hay que instalar el navegador:
 pnpm exec playwright install chromium
 ```
 
+Las pruebas E2E se ejecutan en Chromium de escritorio y en un viewport móvil de 360 × 800. `pnpm test:e2e` ejecuta el humo y `pnpm test:a11y` ejecuta las pruebas de accesibilidad. Detén un servidor de producción en el puerto 3000 antes de ejecutar E2E; el catálogo solo existe en desarrollo.
+
 ## Estructura
 
 ```text
 apps/
   api/        API Express
   web/        Frontend Next.js
+    src/components/ui/  Componentes base del sistema de diseño
 packages/
   config/       Configuraciones compartidas de TypeScript, ESLint y Prettier
   contracts/    Esquemas compartidos, errores, paginación y tipos
@@ -60,6 +104,25 @@ e2e/          Pruebas E2E de Playwright
 - El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
 - No se genera OpenAPI en esta fase; se difiere a T2.1.
 
+## Sistema de diseño
+
+- La fuente única de tokens es `.specs/fase-0/T0.3-identidad/tokens.json`, versión 1.1.0.
+- Los componentes base viven en `apps/web/src/components/ui` y se construyen con HTML semántico y Tailwind.
+- `pnpm tokens:generate` regenera `apps/web/src/styles/tokens.generated.css` y `apps/web/src/lib/design-tokens/tokens.generated.ts`.
+- `pnpm tokens:check` falla si los archivos generados no coinciden con la fuente única y se ejecuta dentro de `pnpm validate`.
+- El catálogo interno está disponible en `http://localhost:3000/diseno`. No se enlaza desde la navegación pública ni se indexa.
+- En producción el catálogo responde 404 salvo que se configure `DESIGN_SYSTEM_CATALOG=enabled`.
+- Source Sans 3 y Lato se autoalojan en `apps/web/src/assets/fonts` con licencias OFL 1.1.
+- Las pruebas de componentes usan Vitest, Testing Library y jest-dom; la accesibilidad usa axe en componentes y en E2E. Las convenciones están en [`docs/pruebas.md`](./docs/pruebas.md).
+
+## Pruebas y calidad
+
+- La estrategia completa está en [`docs/pruebas.md`](./docs/pruebas.md).
+- `pnpm test:coverage` exige 80 % global en líneas, funciones, ramas y sentencias.
+- `pnpm test:a11y` es un gate separado: analiza componentes, portada y catálogo con axe.
+- Las pruebas enfocadas o deshabilitadas (`.only`, `.skip`, `.fixme`) se rechazan en lint y en ejecución.
+- Las pruebas de integración con `cpgmae_test` y transacción revertida se implementan en T2.1 y T2.2.
+
 ## Ramas
 
 - `main` es la rama estable.
@@ -69,7 +132,7 @@ e2e/          Pruebas E2E de Playwright
 
 ## CI
 
-El CI lo administra el usuario directamente. El repositorio no incluye workflows y entrega los scripts locales de lint, typecheck, pruebas y build para que el CI los invoque.
+El CI lo administra el usuario directamente. El repositorio no incluye workflows y entrega los scripts locales de lint, typecheck, pruebas, cobertura y E2E. El pipeline debe ejecutar `pnpm validate` y `pnpm test:a11y` como gates separados.
 
 ## Nota
 

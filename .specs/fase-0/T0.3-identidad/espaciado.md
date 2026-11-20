@@ -82,6 +82,6 @@ Los breakpoints son de ancho mínimo. El diseño debe funcionar a 320 px y con z
 
 - Solo existe tema claro.
 - No se definen tokens de tema oscuro.
-- Los tokens de movimiento, animación y transiciones se difieren a T1.3.
+- Los tokens de movimiento, animación y transiciones se definieron en T1.3 y forman parte de `tokens.json` desde la versión 1.1.0.
 - No se permite movimiento automático sin control del usuario.
-- Se respeta `prefers-reduced-motion` en T1.3.
+- Se respeta `prefers-reduced-motion` en todos los componentes.

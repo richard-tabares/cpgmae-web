@@ -1,5 +1,13 @@
 # Changelog — Identidad CPGMAE
 
+## 1.1.0 — 2026-11-19
+
+- Se incorporaron los tokens de movimiento `motion.duration.*` y `motion.easing.*`.
+- Se agregaron los tokens de acción destructiva `danger`, `danger-hover` y `danger-active`.
+- Se agregaron los pares de contraste C-28, C-29 y C-30 con texto inverso blanco.
+- Se actualizó la documentación de tokens, espaciado, versión y validación.
+- La identidad sigue limitada al tema claro y conserva las restricciones del amarillo.
+
 ## 1.0.0 — 2026-11-18
 
 - Se extrajo la paleta del logo PNG `Logo-Centro-Minero.png` (187×212).
@@ -26,4 +34,3 @@
 - Definir umbrales numéricos editoriales con la entidad.
 - Definir reglas de favicon e imagen social.
 - Evaluar alcance impreso y CMYK si la entidad lo autoriza.
-- Incorporar tokens de movimiento en T1.3.

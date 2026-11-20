@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@eslint/js": "catalog:",
+    "@vitest/eslint-plugin": "catalog:",
     "eslint-config-next": "catalog:",
     "eslint-config-prettier": "catalog:",
     "globals": "catalog:",

@@ -13,3 +13,5 @@ TASKS.md
 Sitio Web.md
 next-env.d.ts
 *.tsbuildinfo
+apps/web/src/styles/tokens.generated.css
+apps/web/src/lib/design-tokens/tokens.generated.ts

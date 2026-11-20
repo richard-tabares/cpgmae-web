@@ -2,6 +2,7 @@
   "name": "cpgmae",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {
     "node": ">=24 <25",
@@ -10,21 +11,37 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && eslint e2e playwright.config.ts vitest.config.ts",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:e2e": "playwright test",
+    "test:coverage": "vitest run --coverage && node scripts/coverage-by-package.mjs",
+    "test:a11y": "pnpm --filter @cpgmae/web test:a11y && playwright test --grep @a11y",
+    "test:e2e": "playwright test --grep-invert @a11y",
+    "tokens:generate": "pnpm --filter @cpgmae/web tokens:generate",
+    "tokens:check": "pnpm --filter @cpgmae/web tokens:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "turbo run lint typecheck test build && pnpm test:e2e",
-    "validate:affected": "turbo run lint typecheck test build --filter=\"...[HEAD^1]\""
+    "validate": "pnpm tokens:check && pnpm lint && turbo run typecheck && pnpm test:coverage && turbo run build && pnpm test:e2e",
+    "validate:affected": "pnpm tokens:check && turbo run lint typecheck test build --filter=\"...[HEAD^1]\"",
+    "db:up": "node scripts/db/up.mjs",
+    "db:down": "node scripts/db/down.mjs",
+    "db:reset": "node scripts/db/reset.mjs",
+    "db:logs": "node scripts/db/logs.mjs",
+    "db:status": "node scripts/db/status.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@cpgmae/config": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-playwright": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

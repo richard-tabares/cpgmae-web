@@ -12,6 +12,7 @@
     "radius",
     "shadow",
     "focus",
+    "motion",
     "breakpoint"
   ],
   "properties": {
@@ -64,6 +65,15 @@
     "radius": {"type": "object", "minProperties": 1},
     "shadow": {"type": "object", "minProperties": 1},
     "focus": {"type": "object", "minProperties": 1},
+    "motion": {
+      "type": "object",
+      "required": ["duration", "easing"],
+      "properties": {
+        "duration": {"type": "object", "minProperties": 1},
+        "easing": {"type": "object", "minProperties": 1}
+      },
+      "additionalProperties": true
+    },
     "breakpoint": {"type": "object", "minProperties": 1}
   },
   "additionalProperties": true

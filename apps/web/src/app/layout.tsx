@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { ToastProvider } from '@/components/ui/toast'
+import { lato, sourceSans } from './fonts'
+import '@/styles/globals.css'
 
 export const metadata: Metadata = {
   title: 'CPGMAE',
@@ -9,8 +12,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="es">
-      <body>{children}</body>
+    <html lang="es" className={`${sourceSans.variable} ${lato.variable}`}>
+      <body>
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   )
 }

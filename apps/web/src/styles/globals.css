@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+@import './tokens.generated.css';
+
+@theme {
+  --font-body: var(--font-source-sans), var(--font-body-family);
+  --font-heading: var(--font-lato), var(--font-heading-family);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline-width: var(--focus-width);
+    outline-offset: var(--focus-offset);
+    outline-style: var(--focus-style);
+    outline-color: var(--color-focus);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility focus-ring {
+  outline-width: var(--focus-width);
+  outline-offset: var(--focus-offset);
+  outline-style: var(--focus-style);
+  outline-color: var(--color-focus);
+}
+
+@utility focus-ring-inverse {
+  outline-width: var(--focus-width);
+  outline-offset: var(--focus-offset);
+  outline-style: var(--focus-style);
+  outline-color: var(--color-focus-inverse);
+}
+
+@utility duration-fast {
+  transition-duration: var(--motion-duration-fast);
+}
+
+@utility duration-normal {
+  transition-duration: var(--motion-duration-normal);
+}
+
+@utility duration-slow {
+  transition-duration: var(--motion-duration-slow);
+}

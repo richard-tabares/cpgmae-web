@@ -1,7 +1,7 @@
 # Tokens de identidad CPGMAE
 
-**Versión:** 1.0.0
-**Fecha:** 2026-11-18
+**Versión:** 1.1.0
+**Fecha:** 2026-11-19
 **Fuente única:** `tokens.json`
 **Esquema estructural:** `tokens.schema.json`
 **Estado:** Aprobada por decisión del usuario; sin acta formal de la entidad.
@@ -73,6 +73,9 @@ El valor se verificó en los estilos y activos oficiales de GOV.CO. No se modifi
 | `color.semantic.action.primary` | `#007A2B` | Acción primaria |
 | `color.semantic.action.primary-hover` | `#006B25` | Hover de acción primaria |
 | `color.semantic.action.primary-active` | `#005A2B` | Pressed de acción primaria |
+| `color.semantic.action.danger` | `#B00020` | Acción destructiva; 7.33:1 con texto blanco |
+| `color.semantic.action.danger-hover` | `#8F001A` | Hover de acción destructiva; 9.62:1 con texto blanco |
+| `color.semantic.action.danger-active` | `#730015` | Pressed de acción destructiva; 12.07:1 con texto blanco |
 | `color.semantic.focus` | `#004884` | Foco sobre fondos claros |
 | `color.semantic.focus-inverse` | `#FFFFFF` | Foco sobre fondos verdes u oscuros |
 
@@ -136,8 +139,27 @@ Base de 4 px. Valores en px y rem:
 | Foco | Anillo de 2 px, offset de 2 px, `#004884` sobre fondos claros y `#FFFFFF` sobre verdes u oscuros |
 | Breakpoints | `xs` 320, `sm` 480, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1440 px |
 
-## 10. Consumo por T1.3
+## 10. Movimiento
+
+Los tokens de movimiento se incorporan en la versión 1.1.0 y forman parte de la fuente única.
+
+| Token | Valor | Uso |
+| :--- | :--- | :--- |
+| `motion.duration.fast` | 150 ms | Microinteracciones y cambios de estado |
+| `motion.duration.normal` | 200 ms | Entrada y salida de notificaciones |
+| `motion.duration.slow` | 300 ms | Superficies y transiciones amplias |
+| `motion.easing.standard` | `cubic-bezier(0.2, 0, 0, 1)` | Cambios de estado |
+| `motion.easing.entrance` | `cubic-bezier(0, 0, 0.2, 1)` | Entrada de elementos |
+| `motion.easing.exit` | `cubic-bezier(0.4, 0, 1, 1)` | Salida de elementos |
+
+Reglas:
+
+- Con `prefers-reduced-motion: reduce`, las transiciones no esenciales se reducen a 0 ms.
+- No se permite movimiento automático sin control del usuario.
+- Las animaciones no sustituyen la retroalimentación textual ni el color.
+
+## 11. Consumo por T1.3
 
 T1.3 debe leer `tokens.json` como fuente única y generar sus variables CSS o configuración de Tailwind. No debe duplicar valores ni crear un token semántico nuevo sin actualizar este archivo y `contrastes.csv`.
 
-Los tokens de movimiento no forman parte de T0.3; se definen en T1.3.
+Los tokens de movimiento forman parte de la identidad desde la versión 1.1.0.

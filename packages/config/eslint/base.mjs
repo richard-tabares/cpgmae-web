@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import vitest from '@vitest/eslint-plugin'
 import nextConfig from 'eslint-config-next'
 import prettierConfig from 'eslint-config-prettier'
 import globals from 'globals'
@@ -50,6 +51,16 @@ export function createEslintConfig({ tsconfigRootDir, next = false }) {
         '@typescript-eslint/no-explicit-any': 'error',
         '@typescript-eslint/no-floating-promises': 'error',
         '@typescript-eslint/consistent-type-imports': 'error',
+      },
+    },
+    {
+      files: ['**/*.test.{ts,tsx}'],
+      plugins: {
+        vitest,
+      },
+      rules: {
+        'vitest/no-focused-tests': ['error', { fixable: false }],
+        'vitest/no-disabled-tests': 'error',
       },
     },
     prettierConfig,

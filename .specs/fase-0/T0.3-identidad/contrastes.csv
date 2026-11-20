@@ -26,3 +26,6 @@ C-24,gov.blue,#004884,background,#FFFFFF,9.29,normal,Azul GOV.CO como texto sobr
 C-25,gov.blue,#004884,surface,#F7F7F7,8.67,normal,Azul GOV.CO como texto sobre superficie,cumple 4.5:1,
 C-26,brand.yellow.400,#FEF834,background,#FFFFFF,1.12,decorativo,Amarillo sobre blanco: solo decoración,no aplica: prohibido como texto o fondo de texto,No usar para texto; solo formas decorativas
 C-27,text.primary,#111111,brand.yellow.400,#FEF834,16.81,decorativo,Texto negro sobre amarillo: prohibido,no aplica: prohibido como fondo de texto,No usar amarillo como fondo de texto
+C-28,text.inverse,#FFFFFF,action.danger,#B00020,7.33,normal,Texto blanco sobre acción destructiva,cumple 4.5:1,
+C-29,text.inverse,#FFFFFF,action.danger-hover,#8F001A,9.62,normal,Texto blanco sobre acción destructiva hover,cumple 4.5:1,
+C-30,text.inverse,#FFFFFF,action.danger-active,#730015,12.07,normal,Texto blanco sobre acción destructiva pressed,cumple 4.5:1,

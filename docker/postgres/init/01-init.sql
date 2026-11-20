@@ -1,0 +1,9 @@
+CREATE DATABASE cpgmae_test;
+
+\connect cpgmae_dev
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS unaccent;
+
+\connect cpgmae_test
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS unaccent;
