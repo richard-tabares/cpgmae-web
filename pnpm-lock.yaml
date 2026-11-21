@@ -506,6 +506,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@cpgmae/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
+      '@cpgmae/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       lucide-react:
         specifier: 'catalog:'
         version: 1.76.0(@types/react@19.3.0)(react@19.3.1)

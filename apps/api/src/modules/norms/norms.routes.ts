@@ -54,6 +54,7 @@ export function createPublicNormCommentsRouter(service: NormsService): Router {
   const router = Router()
   const controller = createNormsController(service)
 
+  router.get('/', controller.listPublicProjects)
   router.post('/', controller.createPublicComment)
 
   return router

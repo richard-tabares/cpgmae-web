@@ -11,6 +11,10 @@ export const SETTING_VALUE_SCHEMAS = {
   'site.name': z.string().trim().min(1).max(200),
   'site.contact.email': z.union([z.literal(''), z.email()]),
   'site.contact.phone': z.string().trim().max(50),
+  'site.contact.phoneSecondary': z.string().trim().max(50),
+  'site.contact.judicialEmail': z.union([z.literal(''), z.email()]),
+  'site.contact.schedule': z.string().trim().max(200),
+  'site.contact.corruptionLine': z.string().trim().max(100),
   'site.contact.address': z.string().trim().max(500),
   'site.social.links': z.array(
     z.url().refine((value) => /^https?:\/\//i.test(value), 'Usa una URL HTTP o HTTPS.'),

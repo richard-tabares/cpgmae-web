@@ -12,7 +12,10 @@ export type ApiClientOptions = {
 }
 
 type RequestExtras<T> = Omit<RequestOptions<T>, 'method' | 'path' | 'schema'>
-type BodyRequestExtras<T> = Omit<RequestOptions<T>, 'method' | 'path' | 'schema' | 'json'>
+type BodyRequestExtras<T> = Omit<
+  RequestOptions<T>,
+  'method' | 'path' | 'schema' | 'json' | 'formData'
+>
 
 export type ApiClient = {
   request: <T>(options: RequestOptions<T>) => Promise<T | null>
@@ -20,6 +23,12 @@ export type ApiClient = {
   post: <T>(
     path: string,
     json: unknown,
+    schema: z.ZodType<T>,
+    options?: BodyRequestExtras<T>,
+  ) => Promise<T | null>
+  postForm: <T>(
+    path: string,
+    formData: FormData,
     schema: z.ZodType<T>,
     options?: BodyRequestExtras<T>,
   ) => Promise<T | null>
@@ -60,6 +69,8 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       request(config, { ...requestOptions, method: 'GET', path, schema }),
     post: (path, json, schema, requestOptions) =>
       request(config, { ...requestOptions, method: 'POST', path, schema, json }),
+    postForm: (path, formData, schema, requestOptions) =>
+      request(config, { ...requestOptions, method: 'POST', path, schema, formData }),
     put: (path, json, schema, requestOptions) =>
       request(config, { ...requestOptions, method: 'PUT', path, schema, json }),
     patch: (path, json, schema, requestOptions) =>

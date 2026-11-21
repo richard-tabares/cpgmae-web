@@ -132,3 +132,19 @@ describe('servicio de redirecciones — ramas adicionales', () => {
     await expect(service.delete(REDIRECT_ID, actor)).rejects.toThrow('No se encontró')
   })
 })
+
+describe('resolución pública de redirecciones', () => {
+  it('devuelve la redirección activa normalizada', async () => {
+    const { service } = setup()
+    await expect(service.resolve('/b/')).resolves.toMatchObject({
+      fromPath: '/b',
+      toPath: '/a',
+      statusCode: 301,
+    })
+  })
+
+  it('responde 404 cuando no hay redirección', async () => {
+    const { service } = setup()
+    await expect(service.resolve('/no-existe')).rejects.toThrow('No se encontró una redirección')
+  })
+})

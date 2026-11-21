@@ -3,6 +3,7 @@ import {
   mediaListResponseSchema,
   mediaResponseSchema,
   mediaUploadFieldsSchema,
+  publicMediaMetaResponseSchema,
   thumbnailSizeSchema,
 } from '@cpgmae/contracts/media'
 import type { Request, Response } from 'express'
@@ -47,6 +48,10 @@ export function createMediaController(service: MediaService) {
     get: async (request: Request, response: Response): Promise<void> => {
       const media = await service.getById(String(request.params.id))
       response.status(200).json(mediaResponseSchema.parse({ data: media, meta: {} }))
+    },
+    meta: async (request: Request, response: Response): Promise<void> => {
+      const media = await service.getPublicMeta(String(request.params.id))
+      response.status(200).json(publicMediaMetaResponseSchema.parse({ data: media, meta: {} }))
     },
     delete: async (request: Request, response: Response): Promise<void> => {
       await service.delete(String(request.params.id), requestActor(request))

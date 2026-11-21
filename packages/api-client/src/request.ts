@@ -20,6 +20,7 @@ export type RequestOptions<T> = {
   schema: z.ZodType<T>
   query?: QueryParams
   json?: unknown
+  formData?: FormData
   headers?: Record<string, string>
   signal?: AbortSignal
 }
@@ -177,7 +178,7 @@ export async function request<T>(
   config: ResolvedClientConfig,
   options: RequestOptions<T>,
 ): Promise<T | null> {
-  const { method, path, schema, query, json, headers: requestHeaders, signal } = options
+  const { method, path, schema, query, json, formData, headers: requestHeaders, signal } = options
 
   if (signal?.aborted === true) {
     throw new AbortApiError()
@@ -185,8 +186,9 @@ export async function request<T>(
 
   const url = buildUrl(config.baseUrl, path, query)
   const hasJson = json !== undefined
+  const hasForm = formData !== undefined
   const headers = buildHeaders(config.defaultHeaders, requestHeaders, hasJson)
-  const body = hasJson ? JSON.stringify(json) : undefined
+  const body = hasForm ? formData : hasJson ? JSON.stringify(json) : undefined
   const controller = new AbortController()
   let timedOut = false
   let externallyAborted = false

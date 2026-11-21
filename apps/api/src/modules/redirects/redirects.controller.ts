@@ -1,5 +1,7 @@
 import {
   createRedirectSchema,
+  publicRedirectQuerySchema,
+  publicRedirectResponseSchema,
   redirectListQuerySchema,
   redirectListResponseSchema,
   redirectResponseSchema,
@@ -12,6 +14,11 @@ import type { RedirectsService } from './redirects.service.js'
 
 export function createRedirectsController(service: RedirectsService) {
   return {
+    resolve: async (request: Request, response: Response): Promise<void> => {
+      const query = parseInput(publicRedirectQuerySchema, request.query)
+      const redirect = await service.resolve(query.path)
+      response.status(200).json(publicRedirectResponseSchema.parse({ data: redirect, meta: {} }))
+    },
     list: async (request: Request, response: Response): Promise<void> => {
       const query = parseInput(redirectListQuerySchema, request.query)
       const result = await service.list(query)

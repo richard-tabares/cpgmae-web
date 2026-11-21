@@ -58,11 +58,23 @@ export const updateRedirectSchema = z
   })
   .strict()
 
+export const publicRedirectQuerySchema = z
+  .object({ path: redirectSourceSchema })
+  .strict()
+
+export const publicRedirectSchema = z.object({
+  fromPath: z.string().min(1),
+  toPath: z.string().min(1),
+  statusCode: redirectStatusCodeSchema,
+})
+
 export const redirectResponseSchema = createItemEnvelopeSchema(redirectSchema)
 export const redirectListResponseSchema = createListEnvelopeSchema(redirectSchema)
+export const publicRedirectResponseSchema = createItemEnvelopeSchema(publicRedirectSchema)
 
 export type RedirectStatusCode = z.infer<typeof redirectStatusCodeSchema>
 export type Redirect = z.infer<typeof redirectSchema>
+export type PublicRedirect = z.infer<typeof publicRedirectSchema>
 export type RedirectListQuery = z.infer<typeof redirectListQuerySchema>
 export type CreateRedirectInput = z.infer<typeof createRedirectSchema>
 export type UpdateRedirectInput = z.infer<typeof updateRedirectSchema>

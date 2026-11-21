@@ -6,6 +6,7 @@ import {
   documentResponseSchema,
   documentVersionListResponseSchema,
   documentVersionResponseSchema,
+  publicDocumentVersionListResponseSchema,
   updateDocumentSchema,
 } from '@cpgmae/contracts/content'
 import type { Request, Response } from 'express'
@@ -57,6 +58,15 @@ export function createDocumentsController(service: DocumentsService) {
       const versions = await service.versions(String(request.params.id))
       response.status(200).json(
         documentVersionListResponseSchema.parse({
+          data: versions,
+          meta: paginationMeta({ page: 1, pageSize: 100 }, versions.length),
+        }),
+      )
+    },
+    publicVersions: async (request: Request, response: Response): Promise<void> => {
+      const versions = await service.publicVersions(String(request.params.slug))
+      response.status(200).json(
+        publicDocumentVersionListResponseSchema.parse({
           data: versions,
           meta: paginationMeta({ page: 1, pageSize: 100 }, versions.length),
         }),

@@ -27,6 +27,30 @@ export const INITIAL_SETTINGS = [
     description: 'Teléfono de contacto institucional.',
   },
   {
+    key: 'site.contact.phoneSecondary',
+    value: '',
+    scope: 'public',
+    description: 'Segundo teléfono o línea de servicio institucional.',
+  },
+  {
+    key: 'site.contact.judicialEmail',
+    value: '',
+    scope: 'public',
+    description: 'Correo de notificaciones judiciales.',
+  },
+  {
+    key: 'site.contact.schedule',
+    value: '',
+    scope: 'public',
+    description: 'Horario de atención al público.',
+  },
+  {
+    key: 'site.contact.corruptionLine',
+    value: '',
+    scope: 'public',
+    description: 'Línea anticorrupción o denuncias.',
+  },
+  {
     key: 'site.contact.address',
     value: '',
     scope: 'public',

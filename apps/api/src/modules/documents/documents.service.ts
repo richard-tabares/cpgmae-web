@@ -281,6 +281,25 @@ export function createDocumentsService({
       const rows = await repository.findVersions(id)
       return rows.map(toVersion)
     },
+    publicVersions: async (slug: string) => {
+      const document = await repository.findBySlug(slug)
+      if (document === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró el documento.')
+      }
+      const rows = await repository.findVersions(document.id)
+      return Promise.all(
+        rows.map(async (row) => {
+          const media = await mediaService.findById(row.mediaId)
+          return {
+            id: row.id,
+            version: row.version,
+            publishedAt: row.publishedAt.toISOString(),
+            notes: row.notes,
+            mediaOriginalName: media?.originalName ?? null,
+          }
+        }),
+      )
+    },
     addVersion: async (id: string, input: CreateDocumentVersionInput, actor: Actor) => {
       if (!input.accessibilityChecked) {
         throw new AppError('VALIDATION_ERROR', 'El checklist de accesibilidad es obligatorio.')

@@ -78,6 +78,18 @@ export function createRedirectsService({
   }
 
   return {
+    resolve: async (path: string) => {
+      const fromPath = normalizeInternalPath(path)
+      const row = await repository.findActiveByFromPath(fromPath)
+      if (row === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró una redirección activa.')
+      }
+      return {
+        fromPath: row.fromPath,
+        toPath: normalizedDestination(row.toPath),
+        statusCode: row.statusCode as Redirect['statusCode'],
+      }
+    },
     list: async (query: RedirectListQuery) => {
       const { rows, total } = await repository.list({
         q: query.q,

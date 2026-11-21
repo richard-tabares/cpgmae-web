@@ -9839,6 +9839,96 @@
         ],
         "type": "object"
       },
+      "publicDocumentVersionListResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/publicDocumentVersionSchemaOutput"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "publicDocumentVersionSchema": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mediaOriginalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "publishedAt",
+          "notes",
+          "mediaOriginalName"
+        ],
+        "type": "object"
+      },
+      "publicDocumentVersionSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mediaOriginalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "publishedAt",
+          "notes",
+          "mediaOriginalName"
+        ],
+        "type": "object"
+      },
       "publicEventListQuerySchema": {
         "additionalProperties": false,
         "properties": {
@@ -9937,6 +10027,149 @@
         "required": [
           "page",
           "pageSize"
+        ],
+        "type": "object"
+      },
+      "publicMediaMetaResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/publicMediaMetaSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "publicMediaMetaSchema": {
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mimeType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mimeType",
+          "width",
+          "height",
+          "altText",
+          "caption",
+          "credit"
+        ],
+        "type": "object"
+      },
+      "publicMediaMetaSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mimeType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mimeType",
+          "width",
+          "height",
+          "altText",
+          "caption",
+          "credit"
         ],
         "type": "object"
       },
@@ -10295,6 +10528,25 @@
         ],
         "type": "object"
       },
+      "publicNormProjectListResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/publicNormProjectSummarySchemaOutput"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "publicNormProjectSchema": {
         "properties": {
           "body": {
@@ -10389,6 +10641,161 @@
           "body",
           "commentPeriodStart",
           "commentPeriodEnd"
+        ],
+        "type": "object"
+      },
+      "publicNormProjectSummarySchema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "commentPeriodEnd": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commentPeriodStart": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "isOpen": {
+            "type": "boolean"
+          },
+          "normId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "normSlug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "commentPeriodStart",
+          "commentPeriodEnd",
+          "normId",
+          "normSlug",
+          "normTitle",
+          "isOpen"
+        ],
+        "type": "object"
+      },
+      "publicNormProjectSummarySchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "commentPeriodEnd": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commentPeriodStart": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "isOpen": {
+            "type": "boolean"
+          },
+          "normId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "normSlug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "normTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "commentPeriodStart",
+          "commentPeriodEnd",
+          "normId",
+          "normSlug",
+          "normTitle",
+          "isOpen"
         ],
         "type": "object"
       },
@@ -10506,6 +10913,77 @@
         "required": [
           "page",
           "pageSize"
+        ],
+        "type": "object"
+      },
+      "publicRedirectQuerySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "$ref": "#/components/schemas/redirectSourceSchema"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "publicRedirectResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/publicRedirectSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "publicRedirectSchema": {
+        "properties": {
+          "fromPath": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "statusCode": {
+            "$ref": "#/components/schemas/redirectStatusCodeSchema"
+          },
+          "toPath": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromPath",
+          "toPath",
+          "statusCode"
+        ],
+        "type": "object"
+      },
+      "publicRedirectSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "fromPath": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "statusCode": {
+            "$ref": "#/components/schemas/redirectStatusCodeSchema"
+          },
+          "toPath": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromPath",
+          "toPath",
+          "statusCode"
         ],
         "type": "object"
       },
@@ -11841,6 +12319,10 @@
           "site.name",
           "site.contact.email",
           "site.contact.phone",
+          "site.contact.phoneSecondary",
+          "site.contact.judicialEmail",
+          "site.contact.schedule",
+          "site.contact.corruptionLine",
           "site.contact.address",
           "site.social.links",
           "site.footer.text",
@@ -11967,6 +12449,98 @@
           "private"
         ],
         "type": "string"
+      },
+      "sitemapDataSchema": {
+        "properties": {
+          "urls": {
+            "items": {
+              "$ref": "#/components/schemas/sitemapEntrySchema"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "type": "object"
+      },
+      "sitemapDataSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "urls": {
+            "items": {
+              "$ref": "#/components/schemas/sitemapEntrySchemaOutput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "type": "object"
+      },
+      "sitemapEntrySchema": {
+        "properties": {
+          "lastmod": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loc": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "lastmod"
+        ],
+        "type": "object"
+      },
+      "sitemapEntrySchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "lastmod": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loc": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "lastmod"
+        ],
+        "type": "object"
+      },
+      "sitemapResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/sitemapDataSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
       },
       "thumbnailSizeSchema": {
         "maximum": 9007199254740991,

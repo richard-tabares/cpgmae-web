@@ -121,6 +121,21 @@ export function createMediaService({
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
       return toMedia(row)
     },
+    getPublicMeta: async (id: string) => {
+      const row = await repository.findById(id)
+      if (row === undefined || row.visibility !== 'public') {
+        throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      }
+      return {
+        id: row.id,
+        mimeType: row.mimeType,
+        width: row.width,
+        height: row.height,
+        altText: row.altText,
+        caption: row.caption,
+        credit: row.credit,
+      }
+    },
     delete: async (id: string, actor: Actor) => {
       const row = await repository.findById(id)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')

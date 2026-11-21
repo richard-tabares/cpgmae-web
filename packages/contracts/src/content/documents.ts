@@ -43,6 +43,14 @@ export const documentVersionSchema = z.object({
   updatedAt: isoDateTimeSchema,
 })
 
+export const publicDocumentVersionSchema = z.object({
+  id: uuidSchema,
+  version: z.number().int().positive(),
+  publishedAt: isoDateTimeSchema,
+  notes: z.string().nullable(),
+  mediaOriginalName: z.string().nullable(),
+})
+
 export const documentListQuerySchema = paginationQuerySchema
   .extend({
     q: z.string().trim().min(1).max(120).optional(),
@@ -95,9 +103,13 @@ export const documentResponseSchema = createItemEnvelopeSchema(documentSchema)
 export const documentListResponseSchema = createListEnvelopeSchema(documentSchema)
 export const documentVersionResponseSchema = createItemEnvelopeSchema(documentVersionSchema)
 export const documentVersionListResponseSchema = createListEnvelopeSchema(documentVersionSchema)
+export const publicDocumentVersionListResponseSchema = createListEnvelopeSchema(
+  publicDocumentVersionSchema,
+)
 
 export type Document = z.infer<typeof documentSchema>
 export type DocumentVersion = z.infer<typeof documentVersionSchema>
+export type PublicDocumentVersion = z.infer<typeof publicDocumentVersionSchema>
 export type DocumentListQuery = z.infer<typeof documentListQuerySchema>
 export type CreateDocumentInput = z.infer<typeof createDocumentSchema>
 export type UpdateDocumentInput = z.infer<typeof updateDocumentSchema>

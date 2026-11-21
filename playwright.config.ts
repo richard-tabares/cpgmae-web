@@ -20,10 +20,23 @@ export default defineConfig({
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } },
     },
   ],
-  webServer: {
-    command: 'pnpm --filter @cpgmae/web dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm --filter @cpgmae/api dev',
+      url: 'http://localhost:3001/api/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'pnpm --filter @cpgmae/web dev',
+      url: 'http://localhost:3000',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        API_INTERNAL_URL: 'http://localhost:3001/api/v1',
+        SITE_URL: 'http://localhost:3000',
+        REVALIDATE_SECRET: 'dev-only-cambia-esta-clave-de-al-menos-32-caracteres',
+      },
+    },
+  ],
 })

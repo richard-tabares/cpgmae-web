@@ -77,6 +77,24 @@ describe('createApiClient', () => {
     expect(init?.body).toBe(JSON.stringify({ ok: true }))
   })
 
+  it('ejecuta POST con FormData sin content-type manual', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    fetchMock.mockResolvedValue(jsonResponse({ data: { ok: true }, meta: {} }))
+    const client = createApiClient({
+      baseUrl: 'http://localhost:3001/api/v1',
+      fetch: fetchMock,
+    })
+    const formData = new FormData()
+    formData.set('name', 'Prueba')
+
+    await client.postForm('/items', formData, envelope)
+
+    const [, init] = fetchMock.mock.calls[0] ?? []
+    expect(init?.method).toBe('POST')
+    expect(init?.body).toBe(formData)
+    expect(new Headers(init?.headers).get('content-type')).toBeNull()
+  })
+
   it('ejecuta PUT con cuerpo', async () => {
     const fetchMock = vi.fn<typeof fetch>()
     fetchMock.mockResolvedValue(jsonResponse({ data: { ok: true }, meta: {} }))

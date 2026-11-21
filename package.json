@@ -36,7 +36,8 @@
     "storage:init": "pnpm --filter @cpgmae/api storage:init",
     "test:integration": "pnpm --filter @cpgmae/api test:integration",
     "openapi:check": "pnpm --filter @cpgmae/api openapi:check",
-    "openapi:generate": "pnpm --filter @cpgmae/api openapi:generate"
+    "openapi:generate": "pnpm --filter @cpgmae/api openapi:generate",
+    "check:links": "node scripts/check-links.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

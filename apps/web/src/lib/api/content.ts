@@ -1,0 +1,277 @@
+import {
+  documentResponseSchema,
+  documentListResponseSchema,
+  pageResponseSchema,
+  pageListResponseSchema,
+  newsResponseSchema,
+  newsListResponseSchema,
+  newsCategoryListResponseSchema,
+  newsTagListResponseSchema,
+  galleryResponseSchema,
+  galleryListResponseSchema,
+  eventResponseSchema,
+  eventListResponseSchema,
+  faqListResponseSchema,
+  publicDocumentVersionListResponseSchema,
+  sitemapResponseSchema,
+} from '@cpgmae/contracts/content'
+import {
+  publicNormCommentsResponseSchema,
+  publicNormProjectListResponseSchema,
+  normResponseSchema,
+  normListResponseSchema,
+  contractResponseSchema,
+  contractListResponseSchema,
+  planResponseSchema,
+  planListResponseSchema,
+  budgetResponseSchema,
+  budgetListResponseSchema,
+  reportResponseSchema,
+  reportListResponseSchema,
+  projectResponseSchema,
+  projectListResponseSchema,
+  datasetResponseSchema,
+  datasetListResponseSchema,
+  transparencyLandingResponseSchema,
+  transparencySectionResponseSchema,
+} from '@cpgmae/contracts/mission'
+import { publicMediaMetaResponseSchema } from '@cpgmae/contracts/media'
+import { searchResponseSchema } from '@cpgmae/contracts/search'
+import type { z } from 'zod'
+import { createServerApi } from './server'
+
+export type Query = Record<string, string | number | boolean | undefined>
+
+async function read<T>(
+  tags: string[],
+  path: string,
+  schema: z.ZodType<T>,
+  query?: Query,
+): Promise<T | null> {
+  const api = await createServerApi({ tags })
+  return api.get(path, schema, query === undefined ? undefined : { query })
+}
+
+export async function getPage(slug: string) {
+  const response = await read(['pages', `page:${slug}`], `/pages/${slug}`, pageResponseSchema)
+  return response?.data ?? null
+}
+
+export async function getPages(query: Query = {}) {
+  const response = await read(['pages'], '/pages', pageListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getNewsList(query: Query = {}) {
+  const response = await read(['news'], '/news', newsListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getNews(slug: string) {
+  const response = await read(['news', `news:${slug}`], `/news/${slug}`, newsResponseSchema)
+  return response?.data ?? null
+}
+
+export async function getNewsCategories() {
+  const response = await read(['news'], '/news/categories', newsCategoryListResponseSchema)
+  return response?.data ?? []
+}
+
+export async function getNewsTags() {
+  const response = await read(['news'], '/news/tags', newsTagListResponseSchema)
+  return response?.data ?? []
+}
+
+export async function getDocuments(query: Query = {}) {
+  const response = await read(['documents'], '/documents', documentListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getDocument(slug: string) {
+  const response = await read(
+    ['documents', `document:${slug}`],
+    `/documents/${slug}`,
+    documentResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getDocumentVersions(slug: string) {
+  const response = await read(
+    ['documents', `document:${slug}`],
+    `/documents/${slug}/versions`,
+    publicDocumentVersionListResponseSchema,
+  )
+  return response?.data ?? []
+}
+
+export async function getGalleries(query: Query = {}) {
+  const response = await read(['galleries'], '/galleries', galleryListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getGallery(slug: string) {
+  const response = await read(
+    ['galleries', `gallery:${slug}`],
+    `/galleries/${slug}`,
+    galleryResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getEvents(query: Query = {}) {
+  const response = await read(['events'], '/events', eventListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getEvent(slug: string) {
+  const response = await read(['events', `event:${slug}`], `/events/${slug}`, eventResponseSchema)
+  return response?.data ?? null
+}
+
+export async function getFaqs(query: Query = {}) {
+  const response = await read(['faqs'], '/faqs', faqListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 } }
+}
+
+export async function getTransparency() {
+  const response = await read(['transparency'], '/transparency', transparencyLandingResponseSchema)
+  return response?.data.sections ?? []
+}
+
+export async function getTransparencySection(code: string) {
+  const response = await read(
+    ['transparency', `transparency:${code}`],
+    `/transparency/${code}`,
+    transparencySectionResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getNorms(query: Query = {}) {
+  const response = await read(['norms'], '/norms', normListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getNorm(slug: string) {
+  const response = await read(['norms', `norm:${slug}`], `/norms/${slug}`, normResponseSchema)
+  return response?.data ?? null
+}
+
+export async function getNormComments(slug: string) {
+  const response = await read(
+    ['norms', `norm:${slug}`],
+    `/norms/${slug}/comments`,
+    publicNormCommentsResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getNormProjects(query: Query = {}) {
+  const response = await read(
+    ['norms'],
+    '/norm-comments',
+    publicNormProjectListResponseSchema,
+    query,
+  )
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getContracts(query: Query = {}) {
+  const response = await read(['contracts'], '/contracts', contractListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getContract(slug: string) {
+  const response = await read(
+    ['contracts', `contract:${slug}`],
+    `/contracts/${slug}`,
+    contractResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getPlans(query: Query = {}) {
+  const response = await read(['plans'], '/plans', planListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getPlan(slug: string) {
+  const response = await read(['plans', `plan:${slug}`], `/plans/${slug}`, planResponseSchema)
+  return response?.data ?? null
+}
+
+export async function getBudgets(query: Query = {}) {
+  const response = await read(['budgets'], '/budgets', budgetListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getBudget(year: number) {
+  const response = await read(
+    ['budgets', `budget:${year}`],
+    `/budgets/${year}`,
+    budgetResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getReports(query: Query = {}) {
+  const response = await read(['reports'], '/reports', reportListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getReport(slug: string) {
+  const response = await read(
+    ['reports', `report:${slug}`],
+    `/reports/${slug}`,
+    reportResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getProjects(query: Query = {}) {
+  const response = await read(['projects'], '/projects', projectListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getProject(slug: string) {
+  const response = await read(
+    ['projects', `project:${slug}`],
+    `/projects/${slug}`,
+    projectResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function getDatasets(query: Query = {}) {
+  const response = await read(['datasets'], '/datasets', datasetListResponseSchema, query)
+  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getDataset(slug: string) {
+  const response = await read(
+    ['datasets', `dataset:${slug}`],
+    `/datasets/${slug}`,
+    datasetResponseSchema,
+  )
+  return response?.data ?? null
+}
+
+export async function searchContent(query: Query) {
+  const response = await read(['search'], '/search', searchResponseSchema, query)
+  return response
+}
+
+export async function getSitemap() {
+  const response = await read(['sitemap'], '/sitemap', sitemapResponseSchema)
+  return response?.data.urls ?? []
+}
+
+export async function getMediaMeta(id: string) {
+  const response = await read(
+    ['media', `media:${id}`],
+    `/media/${id}/meta`,
+    publicMediaMetaResponseSchema,
+  )
+  return response?.data ?? null
+}

@@ -80,6 +80,9 @@ import type { PqrsdAdminService } from './modules/pqrsd/pqrsd-admin.service.js'
 import { createSearchRepository } from './modules/search/search.repository.js'
 import { createSearchService } from './modules/search/search.service.js'
 import type { SearchService } from './modules/search/search.service.js'
+import { createSitemapRepository } from './modules/sitemap/sitemap.repository.js'
+import { createSitemapService } from './modules/sitemap/sitemap.service.js'
+import type { SitemapService } from './modules/sitemap/sitemap.service.js'
 import { createMediaRepository } from './modules/media/media.repository.js'
 import { createMediaService } from './modules/media/media.service.js'
 import type { MediaService } from './modules/media/media.service.js'
@@ -119,6 +122,7 @@ export type Container = {
   projectsService: ProjectsService
   datasetsService: DatasetsService
   searchService: SearchService
+  sitemapService: SitemapService
   pqrsdService: PqrsdService
   pqrsdAdminService: PqrsdAdminService
   csrfService: CsrfService
@@ -158,6 +162,7 @@ export type ContainerDependencies = {
   projectsService?: ProjectsService
   datasetsService?: DatasetsService
   searchService?: SearchService
+  sitemapService?: SitemapService
   pqrsdService?: PqrsdService
   pqrsdAdminService?: PqrsdAdminService
   csrfService?: CsrfService
@@ -305,6 +310,9 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
   const searchService =
     dependencies.searchService ??
     createSearchService({ repository: createSearchRepository(database.db) })
+  const sitemapService =
+    dependencies.sitemapService ??
+    createSitemapService({ repository: createSitemapRepository(database.db) })
   const pqrsdRepository = createPqrsdRepository(database.db)
   const pqrsdService =
     dependencies.pqrsdService ??
@@ -393,6 +401,7 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     projectsService,
     datasetsService,
     searchService,
+    sitemapService,
     pqrsdService,
     pqrsdAdminService,
     csrfService,

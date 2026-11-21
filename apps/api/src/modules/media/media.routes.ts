@@ -31,6 +31,7 @@ export function createPublicMediaRouter(service: MediaService): Router {
   const router = Router()
   const controller = createMediaController(service)
 
+  router.get('/:id/meta', controller.meta)
   router.get('/:id', controller.serve)
   router.get('/:id/thumbnail/:size', controller.serveThumbnail)
 

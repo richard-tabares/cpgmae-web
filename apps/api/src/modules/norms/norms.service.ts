@@ -9,6 +9,8 @@ import type {
   NormListQuery,
   PublicNormComments,
   PublicNormListQuery,
+  PublicNormProjectListQuery,
+  PublicNormProjectSummary,
   UpdateNormInput,
 } from '@cpgmae/contracts/mission'
 import type { AuditService } from '../auth/audit.js'
@@ -362,6 +364,31 @@ export function createNormsService({
         requestId: actor.requestId,
       })
       return toComment(row)
+    },
+    publicProjects: async (
+      query: PublicNormProjectListQuery,
+    ): Promise<{ items: PublicNormProjectSummary[]; meta: ReturnType<typeof paginationMeta> }> => {
+      const { rows, total } = await repository.listPublicProjects({
+        offset: paginationOffset(query),
+        limit: query.pageSize,
+      })
+      const current = today()
+      return {
+        items: rows.map((row) => ({
+          id: row.id,
+          normId: row.normId,
+          normSlug: row.normSlug,
+          normTitle: row.normTitle,
+          title: row.title,
+          body: row.body,
+          commentPeriodStart: row.commentPeriodStart,
+          commentPeriodEnd: row.commentPeriodEnd,
+          isOpen:
+            (row.commentPeriodStart === null || row.commentPeriodStart <= current) &&
+            (row.commentPeriodEnd === null || row.commentPeriodEnd >= current),
+        })),
+        meta: paginationMeta(query, total),
+      }
     },
     publicComments: async (slug: string): Promise<PublicNormComments> => {
       const norm = await repository.findBySlug(slug)

@@ -16,7 +16,7 @@ corepack enable
 pnpm install
 ```
 
-Las pruebas de las aplicaciones no requieren PostgreSQL ni variables de entorno. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
+Las pruebas unitarias y de componentes no requieren PostgreSQL ni variables de entorno; las pruebas de integración y E2E sí. El cliente API, cuando se use en servidor, requiere `API_INTERNAL_URL` con la URL base de la API, por ejemplo `https://centroprovincialnordeste.com.co/api/v1` en producción o `http://localhost:3001/api/v1` en local.
 
 ## Dependencias del stack
 
@@ -180,34 +180,66 @@ Comandos:
 - `db:setup:test`, `db:migrate --test` y `db:seed --test` operan sobre `cpgmae_test`.
 - Las pruebas de integración requieren `pnpm db:up` y usan transacciones revertidas.
 
+## Portal público local
+
+El frontend arranca en `http://localhost:3000` y consume la API en `/api/v1`. En desarrollo, Next reescribe `/api` hacia `http://localhost:3001` para conservar cookies first-party.
+
+```bash
+pnpm dev
+```
+
+Variables del frontend (crear `apps/web/.env.local` a partir de `apps/web/.env.example`):
+
+| Variable            | Valor por defecto              | Descripción                                                 |
+| :------------------ | :----------------------------- | :---------------------------------------------------------- |
+| `API_INTERNAL_URL`  | `http://localhost:3001/api/v1` | URL absoluta que usan Server Components y el middleware.    |
+| `API_PROXY_URL`     | `http://localhost:3001`        | Solo desarrollo; habilita el rewrite de `/api` en Next.     |
+| `SITE_URL`          | `http://localhost:3000`        | Origen público para canónicas, sitemap, robots y JSON-LD.   |
+| `REVALIDATE_SECRET` | —                              | Mismo secreto configurado en la API para `/bff/revalidate`. |
+
+Rutas principales del portal:
+
+- `/` portada con noticias, proyectos, datasets y calendario.
+- `/institucional` y `/galeria`.
+- `/transparencia` y las 10 secciones de la Resolución 1519.
+- `/normatividad`, `/contratacion`, `/planes-y-proyectos`, `/presupuesto` y `/datos-abiertos`.
+- `/noticias`, `/buscar` y `/documentos/[slug]`.
+- `/atencion-y-servicios`, `/participa` y `/pqrsd`.
+- `/politicas/*`, `/mapa-del-sitio`, `/sitemap.xml` y `/robots.txt`.
+
+La API revalida el portal mediante `POST /bff/revalidate` con `{ paths }` y `x-revalidate-secret`. El middleware resuelve redirecciones activas con `GET /api/v1/redirects/resolve` y el sitemap se alimenta de `GET /api/v1/sitemap`.
+
 ## Comandos
 
-| Comando                                          | Descripción                                                                                   |
-| :----------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                       | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
-| `pnpm dev:worker`                                | Levanta el worker de jobs y correo en modo desarrollo.                                        |
-| `pnpm lint`                                      | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
-| `pnpm typecheck`                                 | Ejecuta TypeScript en modo estricto.                                                          |
-| `pnpm test`                                      | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
-| `pnpm test:coverage`                             | Ejecuta todas las pruebas, genera cobertura y muestra el resumen por paquete.                 |
-| `pnpm test:a11y`                                 | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
-| `pnpm test:e2e`                                  | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
-| `pnpm test:integration`                          | Ejecuta las pruebas de integración contra `cpgmae_test`; requiere `pnpm db:up`.               |
-| `pnpm openapi:check`                             | Verifica que el documento OpenAPI coincida con el snapshot versionado.                        |
-| `pnpm openapi:generate`                          | Regenera el snapshot OpenAPI después de un cambio de contrato intencional.                    |
-| `pnpm db:migrate`                                | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                         |
-| `pnpm db:seed`                                   | Siembra roles, permisos, catálogos y configuración inicial.                                   |
-| `pnpm db:seed:fixtures`                          | Siembra catálogos y fixtures de desarrollo; falla en producción.                              |
-| `pnpm db:setup`                                  | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                                |
-| `pnpm storage:init`                              | Crea y valida `UPLOAD_DIR` con permisos restringidos.                                         |
-| `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`.                           |
-| `pnpm build`                                     | Compila las aplicaciones y paquetes.                                                          |
-| `pnpm tokens:generate`                           | Regenera los tokens CSS y TypeScript desde la fuente única.                                   |
-| `pnpm tokens:check`                              | Verifica que los tokens generados no tengan deriva.                                           |
-| `pnpm format`                                    | Formatea el código con Prettier.                                                              |
-| `pnpm format:check`                              | Verifica el formato sin modificar archivos.                                                   |
-| `pnpm validate`                                  | Ejecuta tokens:check, lint, typecheck, cobertura, build y E2E; no ejecuta axe.                |
-| `pnpm validate:affected`                         | Valida los paquetes afectados desde el último commit; no exige cobertura global ni axe.       |
+| Comando              | Descripción                                                                                   |
+| :------------------- | :-------------------------------------------------------------------------------------------- |
+| `pnpm dev`           | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
+| `pnpm dev:worker`    | Levanta el worker de jobs y correo en modo desarrollo.                                        |
+| `pnpm lint`          | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
+| `pnpm typecheck`     | Ejecuta TypeScript en modo estricto.                                                          |
+| `pnpm test`          | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
+| `pnpm test:coverage` | Ejecuta todas las pruebas, genera cobertura y muestra el resumen por paquete.                 |
+| `pnpm test:a11y`     | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
+| `pnpm test:e2e`      | Ejecuta el humo E2E del portal en escritorio y móvil; excluye las pruebas `@a11y`.            |
+| `pnpm check:links`   | Recorre el sitemap y verifica enlaces internos contra `SITE_URL`; requiere el portal activo.  |
+
+> El verificador de enlaces hace muchas solicitudes. Para ejecutarlo contra una API local con rate limiting, usa `SECURITY_API_RATE_LIMIT_MAX=5000` al iniciar la API o ejecútalo contra staging.
+> | `pnpm test:integration` | Ejecuta las pruebas de integración contra `cpgmae_test`; requiere `pnpm db:up`. |
+> | `pnpm openapi:check` | Verifica que el documento OpenAPI coincida con el snapshot versionado. |
+> | `pnpm openapi:generate` | Regenera el snapshot OpenAPI después de un cambio de contrato intencional. |
+> | `pnpm db:migrate` | Aplica las migraciones pendientes sobre `cpgmae_dev`. |
+> | `pnpm db:seed` | Siembra roles, permisos, catálogos y configuración inicial. |
+> | `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción. |
+> | `pnpm db:setup` | Ejecuta migraciones y seed sobre `cpgmae_dev`. |
+> | `pnpm storage:init` | Crea y valida `UPLOAD_DIR` con permisos restringidos. |
+> | `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`. |
+> | `pnpm build` | Compila las aplicaciones y paquetes. |
+> | `pnpm tokens:generate` | Regenera los tokens CSS y TypeScript desde la fuente única. |
+> | `pnpm tokens:check` | Verifica que los tokens generados no tengan deriva. |
+> | `pnpm format` | Formatea el código con Prettier. |
+> | `pnpm format:check` | Verifica el formato sin modificar archivos. |
+> | `pnpm validate` | Ejecuta tokens:check, lint, typecheck, cobertura, build y E2E; no ejecuta axe. |
+> | `pnpm validate:affected` | Valida los paquetes afectados desde el último commit; no exige cobertura global ni axe. |
 
 ### Playwright
 
@@ -217,7 +249,7 @@ La primera vez hay que instalar el navegador:
 pnpm exec playwright install chromium
 ```
 
-Las pruebas E2E se ejecutan en Chromium de escritorio y en un viewport móvil de 360 × 800. `pnpm test:e2e` ejecuta el humo y `pnpm test:a11y` ejecuta las pruebas de accesibilidad. Detén un servidor de producción en el puerto 3000 antes de ejecutar E2E; el catálogo solo existe en desarrollo.
+Las pruebas E2E se ejecutan en Chromium de escritorio y en un viewport móvil de 360 × 800. `playwright.config.ts` inicia la API y el frontend, o reutiliza los servidores locales existentes. Requieren `pnpm db:up`, migraciones y fixtures (`pnpm db:seed:fixtures`). `pnpm test:e2e` ejecuta el humo y `pnpm test:a11y` ejecuta las pruebas de accesibilidad. Detén un servidor de producción en los puertos 3000 o 3001 antes de ejecutar E2E.
 
 ## Estructura
 

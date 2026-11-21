@@ -18,7 +18,10 @@ import {
   createAdminSettingsRouter,
   createPublicSettingsRouter,
 } from '../modules/settings/settings.routes.js'
-import { createAdminRedirectsRouter } from '../modules/redirects/redirects.routes.js'
+import {
+  createAdminRedirectsRouter,
+  createPublicRedirectsRouter,
+} from '../modules/redirects/redirects.routes.js'
 import {
   createAdminEventsRouter,
   createPublicEventsRouter,
@@ -60,6 +63,7 @@ import {
   createPublicDatasetsRouter,
 } from '../modules/datasets/datasets.routes.js'
 import { createPublicSearchRouter } from '../modules/search/search.routes.js'
+import { createPublicSitemapRouter } from '../modules/sitemap/sitemap.routes.js'
 import { createPublicPqrsdRouter } from '../modules/pqrsd/pqrsd-public.routes.js'
 import { createAdminPqrsdRouter } from '../modules/pqrsd/pqrsd-admin.routes.js'
 import { createSecurityRouter } from '../modules/security/security.routes.js'
@@ -88,6 +92,7 @@ export function createApiRouter(container: Container): Router {
   router.use('/v1/news', createPublicNewsRouter(container.newsService))
   router.use('/v1/menus', createPublicMenusRouter(container.menusService))
   router.use('/v1/settings', createPublicSettingsRouter(container.settingsService))
+  router.use('/v1/redirects', createPublicRedirectsRouter(container.redirectsService))
   router.use('/v1/events', createPublicEventsRouter(container.eventsService))
   router.use('/v1/faqs', createPublicFaqsRouter(container.faqsService))
   router.use('/v1/galleries', createPublicGalleriesRouter(container.galleriesService))
@@ -101,6 +106,7 @@ export function createApiRouter(container: Container): Router {
   router.use('/v1/projects', createPublicProjectsRouter(container.projectsService))
   router.use('/v1/datasets', createPublicDatasetsRouter(container.datasetsService))
   router.use('/v1/search', createPublicSearchRouter(container.searchService))
+  router.use('/v1/sitemap', createPublicSitemapRouter(container.sitemapService))
   router.use('/v1/pqrsd', createPublicPqrsdRouter(container.pqrsdService))
   router.use(
     '/v1/admin/pqrsd',

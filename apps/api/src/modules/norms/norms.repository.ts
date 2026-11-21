@@ -210,6 +210,39 @@ export function createNormsRepository(db: NodePgDatabase<typeof schema>) {
         .limit(1)
       return row
     },
+    listPublicProjects: async (filters: { offset: number; limit: number }) => {
+      const condition = and(
+        eq(schema.normComments.commentType, 'proyecto_normativo'),
+        ne(schema.normComments.status, 'rechazado'),
+        isNull(schema.normComments.deletedAt),
+        isNull(schema.norms.deletedAt),
+      )
+      const [rows, totals] = await Promise.all([
+        db
+          .select({
+            id: schema.normComments.id,
+            normId: schema.normComments.normId,
+            normSlug: schema.norms.slug,
+            normTitle: schema.norms.epigraph,
+            title: schema.normComments.title,
+            body: schema.normComments.body,
+            commentPeriodStart: schema.normComments.commentPeriodStart,
+            commentPeriodEnd: schema.normComments.commentPeriodEnd,
+          })
+          .from(schema.normComments)
+          .leftJoin(schema.norms, eq(schema.norms.id, schema.normComments.normId))
+          .where(condition)
+          .orderBy(desc(schema.normComments.createdAt))
+          .limit(filters.limit)
+          .offset(filters.offset),
+        db
+          .select({ total: count() })
+          .from(schema.normComments)
+          .leftJoin(schema.norms, eq(schema.norms.id, schema.normComments.normId))
+          .where(condition),
+      ])
+      return { rows, total: totals[0]?.total ?? 0 }
+    },
     approvedComments: async (normId: string) => {
       return db
         .select()

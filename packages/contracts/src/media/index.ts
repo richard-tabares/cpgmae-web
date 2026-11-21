@@ -47,8 +47,19 @@ export const mediaUploadFieldsSchema = z
   })
   .strict()
 
+export const publicMediaMetaSchema = z.object({
+  id: uuidSchema,
+  mimeType: z.string().min(1),
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+  altText: z.string().nullable(),
+  caption: z.string().nullable(),
+  credit: z.string().nullable(),
+})
+
 export const mediaResponseSchema = createItemEnvelopeSchema(mediaSchema)
 export const mediaListResponseSchema = createListEnvelopeSchema(mediaSchema)
+export const publicMediaMetaResponseSchema = createItemEnvelopeSchema(publicMediaMetaSchema)
 
 export type Media = z.infer<typeof mediaSchema>
 export type MediaKind = z.infer<typeof mediaKindSchema>

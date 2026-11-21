@@ -12,6 +12,8 @@ import {
   publicNormCommentResponseSchema,
   publicNormCommentsResponseSchema,
   publicNormListQuerySchema,
+  publicNormProjectListQuerySchema,
+  publicNormProjectListResponseSchema,
   updateNormSchema,
 } from '@cpgmae/contracts/mission'
 import type { Request, Response } from 'express'
@@ -92,6 +94,13 @@ export function createNormsController(service: NormsService) {
       const input = parseInput(createPublicNormCommentSchema, request.body)
       const comment = await service.createPublicComment(input)
       response.status(201).json(publicNormCommentResponseSchema.parse({ data: comment, meta: {} }))
+    },
+    listPublicProjects: async (request: Request, response: Response): Promise<void> => {
+      const query = parseInput(publicNormProjectListQuerySchema, request.query)
+      const result = await service.publicProjects(query)
+      response
+        .status(200)
+        .json(publicNormProjectListResponseSchema.parse({ data: result.items, meta: result.meta }))
     },
   }
 }

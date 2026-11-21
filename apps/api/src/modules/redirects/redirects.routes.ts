@@ -21,3 +21,12 @@ export function createAdminRedirectsRouter(
 
   return router
 }
+
+export function createPublicRedirectsRouter(service: RedirectsService): Router {
+  const router = Router()
+  const controller = createRedirectsController(service)
+
+  router.get('/resolve', controller.resolve)
+
+  return router
+}

@@ -128,12 +128,21 @@ export const publicNormProjectSchema = z.object({
   commentPeriodEnd: dateOnlySchema.nullable(),
 })
 
+export const publicNormProjectSummarySchema = publicNormProjectSchema.extend({
+  normId: uuidSchema.nullable(),
+  normSlug: z.string().nullable(),
+  normTitle: z.string().nullable(),
+  isOpen: z.boolean(),
+})
+
 export const normCommentListQuerySchema = paginationQuerySchema
   .extend({
     normId: uuidSchema.optional(),
     status: normCommentStatusSchema.optional(),
   })
   .strict()
+
+export const publicNormProjectListQuerySchema = paginationQuerySchema
 
 export const createNormProjectSchema = z
   .object({
@@ -170,6 +179,9 @@ export const normCommentResponseSchema = createItemEnvelopeSchema(normCommentSch
 export const normCommentListResponseSchema = createListEnvelopeSchema(normCommentSchema)
 export const publicNormCommentResponseSchema = createItemEnvelopeSchema(publicNormCommentSchema)
 export const publicNormCommentsResponseSchema = createItemEnvelopeSchema(publicNormCommentsSchema)
+export const publicNormProjectListResponseSchema = createListEnvelopeSchema(
+  publicNormProjectSummarySchema,
+)
 
 export type Norm = z.infer<typeof normSchema>
 export type NormType = z.infer<typeof normTypeSchema>
@@ -180,7 +192,9 @@ export type CreateNormInput = z.infer<typeof createNormSchema>
 export type UpdateNormInput = z.infer<typeof updateNormSchema>
 export type NormComment = z.infer<typeof normCommentSchema>
 export type NormCommentListQuery = z.infer<typeof normCommentListQuerySchema>
+export type PublicNormProjectListQuery = z.infer<typeof publicNormProjectListQuerySchema>
 export type CreateNormProjectInput = z.infer<typeof createNormProjectSchema>
 export type CreatePublicNormCommentInput = z.infer<typeof createPublicNormCommentSchema>
 export type ModerateNormCommentInput = z.infer<typeof moderateNormCommentSchema>
 export type PublicNormComments = z.infer<typeof publicNormCommentsSchema>
+export type PublicNormProjectSummary = z.infer<typeof publicNormProjectSummarySchema>

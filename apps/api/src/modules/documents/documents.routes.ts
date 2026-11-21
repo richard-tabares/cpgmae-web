@@ -31,8 +31,8 @@ export function createPublicDocumentsRouter(service: DocumentsService): Router {
 
   router.get('/', controller.list)
   router.get('/:slug/download', controller.download)
-  router.get(
-    '/:slug/versions/:version/download',
+  router.get('/:slug/versions', controller.publicVersions)
+  router.get('/:slug/versions/:version/download',
     (request, _response, next) => {
       try {
         const version =
