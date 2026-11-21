@@ -116,6 +116,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - PostgreSQL 16 o superior.
 - Better Auth para autenticación, sesiones, roles y MFA.
 - pg-boss para colas de correo y trabajos programados.
+- Resend para correo transaccional; sin SMTP ni Nodemailer.
 - pg como driver de PostgreSQL.
 - helmet para cabeceras de seguridad.
 - express-rate-limit para limitar intentos y solicitudes.
@@ -134,7 +135,7 @@ Rediseñar el sitio web de CPGMAE como un portal público accesible, seguro, usa
 - Volumen persistente para documentos e imágenes, configurable con `UPLOAD_DIR`.
 - Migraciones con Drizzle Kit y comando documentado.
 - GitHub Actions para lint, typecheck, pruebas y build.
-- SMTP institucional para notificaciones de PQRSD.
+- Resend para notificaciones de PQRSD.
 - El despliegue inicial se acompaña; la operación continua, backups y monitoreo de infraestructura quedan a cargo de la entidad.
 
 ### Decisiones de implementación
@@ -838,7 +839,7 @@ La inyección de dependencias se resuelve manualmente en `src/container.ts`. Los
 
 ### 14.8 Correo y jobs
 
-- SMTP institucional.
+- Resend para correo transaccional.
 - pg-boss sobre PostgreSQL para cola, reintentos y programación.
 - Worker separado con la misma imagen de la API.
 - Notificaciones de acuse, radicación, respuesta y alertas internas.

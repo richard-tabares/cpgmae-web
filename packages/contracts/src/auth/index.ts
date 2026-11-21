@@ -23,6 +23,7 @@ export const authMeDataSchema = z.object({
   roles: z.array(z.string().min(1)),
   permissions: z.array(z.string().min(1)),
   mfaRequired: z.boolean(),
+  mustChangePassword: z.boolean(),
 })
 
 export const authMeResponseSchema = createItemEnvelopeSchema(authMeDataSchema)

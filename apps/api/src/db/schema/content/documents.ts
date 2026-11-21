@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   date,
   index,
   integer,
@@ -28,6 +29,8 @@ export const documents = pgTable(
       .references(() => media.id, { onDelete: 'restrict' }),
     checksumSha256: text('checksum_sha256').notNull(),
     currentVersion: integer('current_version').notNull().default(1),
+    accessibilityChecked: boolean('accessibility_checked').notNull().default(false),
+    accessibilityNotes: text('accessibility_notes'),
     ...timestamps(),
     ...softDeleteTimestamp(),
   },

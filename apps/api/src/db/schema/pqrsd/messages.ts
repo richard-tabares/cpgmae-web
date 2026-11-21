@@ -12,6 +12,7 @@ export const pqrsdMessages = pgTable(
       .notNull()
       .references(() => pqrsdRequests.id, { onDelete: 'cascade' }),
     direction: text('direction').notNull(),
+    visibility: text('visibility').notNull().default('public'),
     authorUserId: uuid('author_user_id').references(() => users.id, { onDelete: 'set null' }),
     authorName: text('author_name'),
     body: text('body').notNull(),
@@ -20,5 +21,6 @@ export const pqrsdMessages = pgTable(
   (table) => [
     index('pqrsd_messages_request_created_at_idx').on(table.requestId, table.createdAt),
     check('pqrsd_messages_direction_allowed', sql`${table.direction} in ('inbound', 'outbound')`),
+    check('pqrsd_messages_visibility_allowed', sql`${table.visibility} in ('public', 'internal')`),
   ],
 )

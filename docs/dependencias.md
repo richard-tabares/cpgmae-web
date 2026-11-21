@@ -15,7 +15,7 @@ Todas las dependencias del stack se fijan en el catálogo de pnpm con una versi�
 | `helmet`               | 8.3.0   | `apps/api`                                   | Cabeceras de seguridad                 | T3.12             |
 | `express-rate-limit`   | 8.7.5   | `apps/api`                                   | Límites de solicitudes                 | T3.12             |
 | `sanitize-html`        | 2.18.2  | `apps/api`                                   | Sanitización de HTML enriquecido       | T3.12             |
-| `nodemailer`           | 10.6.1  | `apps/api`                                   | Envío de correo                        | T3.9              |
+| `resend`               | 6.39.0  | `apps/api`                                   | Correo transaccional                   | T3.9              |
 | `sharp`                | 0.35.5  | `apps/api`                                   | Procesamiento y miniaturas de imágenes | T3.3              |
 | `file-type`            | 22.3.0  | `apps/api`                                   | Detección de firma binaria             | T3.3              |
 | `cookie-parser`        | 1.4.7   | `apps/api`                                   | Lectura de cookies                     | T3.12             |
@@ -24,8 +24,14 @@ Todas las dependencias del stack se fijan en el catálogo de pnpm con una versi�
 | `@types/sanitize-html` | 2.16.2  | `apps/api`                                   | Tipos de Sanitize HTML                 | T3.12             |
 | `zustand`              | 5.1.0   | `apps/web`                                   | Estado de interfaz en cliente          | T4 y T5           |
 | `zod`                  | 4.6.7   | `apps/web`, `apps/api`, `packages/contracts` | Validación y contratos compartidos     | Transversal       |
+| `zod-openapi`          | 6.0.2   | `apps/api`                                   | Generación de OpenAPI desde Zod        | T3.13             |
+| `redoc`                | 3.2.0   | `apps/api`                                   | Documentación visual del contrato      | T3.13             |
 
-No se agregan `@types/sharp`, `@types/file-type` ni `@types/nodemailer`: Sharp y File-Type publican stubs obsoletos, y Nodemailer incluye sus propios tipos.
+No se agregan `@types/sharp`, `@types/file-type` ni `@types/resend`: Sharp y File-Type publican stubs obsoletos, y Resend incluye sus propios tipos.
+
+Resend reemplazó a Nodemailer en T3.9 para el correo transaccional; no se usa SMTP.
+
+Redoc 3.2.0 se usa únicamente por su bundle estático `redoc.standalone.js`; la API no importa el componente React. pnpm resuelve automáticamente sus peers, que no se declaran como dependencias directas de `apps/api`.
 
 ## 3. Reglas
 

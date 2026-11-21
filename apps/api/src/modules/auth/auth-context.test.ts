@@ -22,6 +22,13 @@ function permissionQuery(rows: Array<{ permission: string }>) {
   return { from }
 }
 
+function userQuery(isActive = true, mustChangePassword = false) {
+  const limit = vi.fn(() => Promise.resolve([{ isActive, mustChangePassword }]))
+  const where = vi.fn(() => ({ limit }))
+  const from = vi.fn(() => ({ where }))
+  return { from }
+}
+
 const session = {
   user: {
     id: '123e4567-e89b-42d3-a456-426614174000',
@@ -38,12 +45,13 @@ const session = {
   },
 }
 
-function createService(sessionValue: typeof session | null) {
+function createService(sessionValue: typeof session | null, isActive = true) {
+  const select = vi.fn(() => userQuery(isActive))
   const selectDistinct = vi
     .fn()
     .mockReturnValueOnce(roleQuery([{ role: 'admin' }]))
     .mockReturnValueOnce(permissionQuery([{ permission: 'system:all' }]))
-  const db = { selectDistinct } as unknown as NodePgDatabase<typeof schema>
+  const db = { select, selectDistinct } as unknown as NodePgDatabase<typeof schema>
   const auth = {
     api: { getSession: vi.fn(() => Promise.resolve(sessionValue)) },
   } as unknown as Auth
@@ -72,11 +80,16 @@ describe('createAuthContextService', () => {
       roles: ['admin'],
       permissions: ['system:all'],
       mfaRequired: true,
+      mustChangePassword: false,
     })
   })
 
   it('devuelve null sin sesión', async () => {
     await expect(createService(null).fromHeaders(new Headers())).resolves.toBeNull()
+  })
+
+  it('devuelve null para un usuario inactivo', async () => {
+    await expect(createService(session, false).fromHeaders(new Headers())).resolves.toBeNull()
   })
 
   it('convierte los encabezados de Express', async () => {

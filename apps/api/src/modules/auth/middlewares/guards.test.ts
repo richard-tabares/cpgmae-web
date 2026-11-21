@@ -24,6 +24,7 @@ function createContext(overrides: Partial<AuthContext> = {}): AuthContext {
     roles: ['admin'],
     permissions: ['system:all'],
     mfaRequired: false,
+    mustChangePassword: false,
     ...overrides,
   }
 }

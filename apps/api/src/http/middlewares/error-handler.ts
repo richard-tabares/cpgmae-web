@@ -3,13 +3,25 @@ import type { Logger } from 'pino'
 import { AppError } from '../errors/app-error.js'
 
 type BodyParserError = Error & { type?: string; status?: number }
+type MulterLikeError = Error & { name: string; code?: string }
 
 function isBodyParserError(error: unknown): error is BodyParserError {
   return error instanceof Error && ('type' in error || 'status' in error)
 }
 
+function isMulterError(error: unknown): error is MulterLikeError {
+  return error instanceof Error && error.name === 'MulterError'
+}
+
 function toAppError(error: unknown): AppError | undefined {
   if (error instanceof AppError) return error
+
+  if (isMulterError(error)) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return new AppError('PAYLOAD_TOO_LARGE', 'El archivo excede el tamaño permitido.')
+    }
+    return new AppError('VALIDATION_ERROR', 'No se pudo procesar el archivo.')
+  }
 
   if (isBodyParserError(error)) {
     if (error.type === 'entity.too.large') {

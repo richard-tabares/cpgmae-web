@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { booleanQuerySchema, slugSchema } from './shared.js'
+import { createPageSchema, pageSectionSchema } from './pages.js'
+import { createNewsSchema } from './news.js'
+import { createMenuItemSchema, menuLocationSchema, reorderMenuItemsSchema } from './menus.js'
+import { SETTING_KEYS, updateSettingSchema } from './settings.js'
+import { createRedirectSchema } from './redirects.js'
+import { createEventSchema } from './events.js'
+import { createFaqSchema } from './faqs.js'
+import { createGalleryItemSchema } from './galleries.js'
+
+const categoryId = '223e4567-e89b-42d3-a456-426614174000'
+
+describe('contratos de contenido', () => {
+  it('normaliza booleanos de query y valida slugs', () => {
+    expect(booleanQuerySchema.parse('true')).toBe(true)
+    expect(booleanQuerySchema.parse('false')).toBe(false)
+    expect(booleanQuerySchema.parse(undefined)).toBeUndefined()
+    expect(slugSchema.parse('noticia-2026')).toBe('noticia-2026')
+    expect(() => slugSchema.parse('Noticia 2026')).toThrow()
+  })
+
+  it('valida secciones y páginas', () => {
+    expect(pageSectionSchema.parse('transparencia')).toBe('transparencia')
+    expect(() => pageSectionSchema.parse('otra-seccion')).toThrow()
+    expect(
+      createPageSchema.parse({
+        title: 'Página',
+        slug: 'pagina',
+        section: 'otra',
+        bodyHtml: '<p>Contenido</p>',
+      }),
+    ).toMatchObject({ section: 'otra' })
+  })
+
+  it('exige al menos una categoría en noticias', () => {
+    expect(
+      createNewsSchema.parse({
+        title: 'Noticia',
+        slug: 'noticia',
+        bodyHtml: '<p>Contenido</p>',
+        categoryIds: [categoryId],
+      }),
+    ).toMatchObject({ categoryIds: [categoryId] })
+    expect(() =>
+      createNewsSchema.parse({
+        title: 'Noticia',
+        slug: 'noticia',
+        bodyHtml: '<p>Contenido</p>',
+        categoryIds: [],
+      }),
+    ).toThrow()
+  })
+
+  it('valida menús, orden y configuración conocida', () => {
+    expect(menuLocationSchema.parse('header')).toBe('header')
+    expect(() => menuLocationSchema.parse('top')).toThrow()
+    expect(
+      createMenuItemSchema.parse({
+        label: 'Inicio',
+        linkType: 'internal',
+        url: '/',
+      }),
+    ).toMatchObject({ target: '_self', position: 0, visible: true })
+    expect(
+      reorderMenuItemsSchema.parse({ items: [{ id: categoryId, position: 1 }] }),
+    ).toMatchObject({ items: [{ position: 1 }] })
+    expect(SETTING_KEYS).toContain('site.name')
+    expect(updateSettingSchema.parse({ value: true })).toEqual({ value: true })
+    expect(() => updateSettingSchema.parse({})).toThrow()
+  })
+
+  it('valida redirecciones, eventos, FAQ y galerías auxiliares', () => {
+    expect(createRedirectSchema.parse({ fromPath: '/inicio', toPath: '/' })).toMatchObject({
+      statusCode: 301,
+    })
+    expect(() => createRedirectSchema.parse({ fromPath: 'inicio', toPath: '/' })).toThrow()
+    expect(() =>
+      createRedirectSchema.parse({ fromPath: '/inicio', toPath: 'ftp://example.test' }),
+    ).toThrow()
+    expect(
+      createEventSchema.parse({
+        title: 'Evento',
+        slug: 'evento',
+        startAt: '2099-01-01T12:00:00.000Z',
+      }),
+    ).toMatchObject({ allDay: false })
+    expect(() =>
+      createEventSchema.parse({
+        title: 'Evento',
+        slug: 'evento',
+        startAt: '2099-01-01T12:00:00.000Z',
+        virtualUrl: 'javascript:alert(1)',
+      }),
+    ).toThrow()
+    expect(
+      createFaqSchema.parse({ question: '¿?', answerHtml: '<p>R</p>', category: 'General' }),
+    ).toMatchObject({ category: 'General' })
+    expect(() =>
+      createGalleryItemSchema.parse({
+        mediaId: categoryId,
+        altText: ' ',
+      }),
+    ).toThrow()
+  })
+})

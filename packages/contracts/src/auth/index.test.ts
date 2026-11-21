@@ -31,6 +31,7 @@ describe('authMeDataSchema', () => {
     roles: ['admin'],
     permissions: ['system:all'],
     mfaRequired: false,
+    mustChangePassword: false,
   }
 
   it('acepta el contexto de autenticación', () => {

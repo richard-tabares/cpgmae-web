@@ -1,13 +1,5 @@
 import { sql } from 'drizzle-orm'
-import {
-  customType,
-  index,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from 'drizzle-orm/pg-core'
+import { customType, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { primaryId, timestamps } from '../common.js'
 
 const tsvector = customType<{ data: string; driverData: string }>({

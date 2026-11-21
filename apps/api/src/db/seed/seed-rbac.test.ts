@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BasePermission, SystemRole } from './rbac-catalog.js'
 import type { RbacSeedStore } from './seed-rbac.js'
+import { BASE_PERMISSIONS } from './rbac-catalog.js'
 import { seedRbac } from './seed-rbac.js'
 
 function createMemoryStore() {
@@ -53,9 +54,13 @@ describe('seedRbac', () => {
 
     const result = await seedRbac(store)
 
-    expect(result).toEqual({ roles: 1, permissions: 1, assignments: 1 })
+    expect(result).toEqual({
+      roles: 1,
+      permissions: BASE_PERMISSIONS.length,
+      assignments: 1,
+    })
     expect([...roles.keys()]).toEqual(['admin'])
-    expect([...permissions.keys()]).toEqual(['system:all'])
+    expect(permissions.has('system:all')).toBe(true)
     expect(assignments.get('admin')).toEqual(['system:all'])
   })
 
@@ -66,7 +71,7 @@ describe('seedRbac', () => {
     await seedRbac(store)
 
     expect(roles.size).toBe(1)
-    expect(permissions.size).toBe(1)
+    expect(permissions.size).toBe(BASE_PERMISSIONS.length)
     expect(assignments.get('admin')).toEqual(['system:all'])
   })
 

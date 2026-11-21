@@ -25,7 +25,8 @@ async function main(): Promise<void> {
     const fixtureResult = fixtures ? await seedFixturesWithDrizzle(database) : null
 
     const target = test ? 'cpgmae_test' : 'cpgmae_dev'
-    const fixturesSummary = fixtureResult === null ? '' : `, ${fixtureResult.rows} filas de fixtures`
+    const fixturesSummary =
+      fixtureResult === null ? '' : `, ${fixtureResult.rows} filas de fixtures`
     console.log(
       `Seed aplicado en ${target}: ${rbac.roles} roles, ${rbac.permissions} permisos, ${rbac.assignments} asignaciones, ${catalogs.transparencySections} secciones de Transparencia y ${catalogs.settings} configuraciones${fixturesSummary}.`,
     )

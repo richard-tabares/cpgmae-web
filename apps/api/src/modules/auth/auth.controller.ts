@@ -29,5 +29,6 @@ function toAuthMeData(context: AuthContext) {
     roles: context.roles,
     permissions: context.permissions,
     mfaRequired: context.mfaRequired,
+    mustChangePassword: context.mustChangePassword,
   }
 }

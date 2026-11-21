@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:worker": "pnpm --filter @cpgmae/api dev:worker",
     "build": "turbo run build",
     "lint": "turbo run lint && eslint e2e playwright.config.ts vitest.config.ts",
     "typecheck": "turbo run typecheck",
@@ -21,7 +22,7 @@
     "tokens:check": "pnpm --filter @cpgmae/web tokens:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "pnpm tokens:check && pnpm lint && turbo run typecheck && pnpm test:coverage && turbo run build && pnpm test:e2e",
+    "validate": "pnpm tokens:check && pnpm openapi:check && pnpm lint && turbo run typecheck && pnpm test:coverage && turbo run build && pnpm test:e2e",
     "validate:affected": "pnpm tokens:check && turbo run lint typecheck test build --filter=\"...[HEAD^1]\"",
     "db:up": "node scripts/db/up.mjs",
     "db:down": "node scripts/db/down.mjs",
@@ -33,7 +34,9 @@
     "db:seed:fixtures": "pnpm --filter @cpgmae/api db:seed:fixtures",
     "db:setup": "pnpm --filter @cpgmae/api db:setup",
     "storage:init": "pnpm --filter @cpgmae/api storage:init",
-    "test:integration": "pnpm --filter @cpgmae/api test:integration"
+    "test:integration": "pnpm --filter @cpgmae/api test:integration",
+    "openapi:check": "pnpm --filter @cpgmae/api openapi:check",
+    "openapi:generate": "pnpm --filter @cpgmae/api openapi:generate"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

@@ -50,6 +50,48 @@
       "when": 1795202467927,
       "tag": "0006_search_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795212154986,
+      "tag": "0007_phase3_adjustments",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795213000000,
+      "tag": "0008_galleries_search_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795214000000,
+      "tag": "0009_norm_comment_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795215000000,
+      "tag": "0010_norm_comment_restore_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795215600000,
+      "tag": "0011_budgets_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795216200000,
+      "tag": "0012_search_restore_galleries",
+      "breakpoints": true
     }
   ]
 }

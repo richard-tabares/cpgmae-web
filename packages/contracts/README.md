@@ -195,4 +195,4 @@ listEnvelope.parse({
 - El catálogo y los esquemas se versionan con el SemVer del paquete.
 - Un código de error nuevo o un cambio incompatible exige actualizar frontend y API en el mismo cambio.
 - Un cambio de contrato debe reflejarse primero en la especificación y luego en este paquete.
-- No se genera OpenAPI en T1.2; se difiere a T3.13.
+- El documento OpenAPI se publica en `/api/openapi.json` desde T3.13 y se genera a partir de estos esquemas.

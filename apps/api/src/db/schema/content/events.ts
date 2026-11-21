@@ -34,6 +34,9 @@ export const events = pgTable(
       .on(table.slug)
       .where(sql`${table.deletedAt} is null`),
     index('events_start_at_idx').on(table.startAt),
-    check('events_end_after_start', sql`${table.endAt} is null or ${table.endAt} >= ${table.startAt}`),
+    check(
+      'events_end_after_start',
+      sql`${table.endAt} is null or ${table.endAt} >= ${table.startAt}`,
+    ),
   ],
 )

@@ -14,12 +14,16 @@
     "db:setup:test": "tsx scripts/db/migrate.ts --test && tsx scripts/db/seed.ts --test",
     "db:studio": "drizzle-kit studio",
     "dev": "tsx watch src/server.ts",
+    "dev:worker": "tsx watch src/worker.ts",
     "lint": "eslint .",
     "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
     "storage:init": "tsx scripts/storage/init.ts",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "openapi:check": "tsx scripts/openapi/check.ts",
+    "openapi:generate": "tsx scripts/openapi/generate.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
@@ -33,13 +37,15 @@
     "file-type": "catalog:",
     "helmet": "catalog:",
     "multer": "catalog:",
-    "nodemailer": "catalog:",
     "pg": "catalog:",
     "pg-boss": "catalog:",
     "pino": "catalog:",
+    "redoc": "catalog:",
+    "resend": "catalog:",
     "sanitize-html": "catalog:",
     "sharp": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zod-openapi": "catalog:"
   },
   "devDependencies": {
     "@cpgmae/config": "workspace:*",

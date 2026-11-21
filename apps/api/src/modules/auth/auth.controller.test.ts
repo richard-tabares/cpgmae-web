@@ -23,6 +23,7 @@ function createContext(): AuthContext {
     roles: ['admin'],
     permissions: ['system:all'],
     mfaRequired: false,
+    mustChangePassword: false,
   }
 }
 

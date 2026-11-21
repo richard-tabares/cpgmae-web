@@ -23,6 +23,7 @@ export type AuthContext = {
   roles: string[]
   permissions: string[]
   mfaRequired: boolean
+  mustChangePassword: boolean
 }
 
 export type AuthContextService = {
@@ -44,7 +45,15 @@ export function createAuthContextService({
     if (session === null) return null
 
     const userId = session.user.id
-    const [roleRows, permissionRows] = await Promise.all([
+    const [userRow, roleRows, permissionRows] = await Promise.all([
+      db
+        .select({
+          isActive: schema.users.isActive,
+          mustChangePassword: schema.users.mustChangePassword,
+        })
+        .from(schema.users)
+        .where(eq(schema.users.id, userId))
+        .limit(1),
       db
         .selectDistinct({ role: schema.roles.slug })
         .from(schema.userRoles)
@@ -65,6 +74,9 @@ export function createAuthContextService({
         .where(eq(schema.userRoles.userId, userId))
         .orderBy(schema.permissions.key),
     ])
+
+    const account = userRow[0]
+    if (account === undefined || !account.isActive) return null
 
     const roles = roleRows.map((row) => row.role)
     const twoFactorEnabled = Boolean(
@@ -88,6 +100,7 @@ export function createAuthContextService({
       roles,
       permissions: permissionRows.map((row) => row.permission),
       mfaRequired: isMfaRequired(roles, twoFactorEnabled),
+      mustChangePassword: account.mustChangePassword,
     }
   }
 

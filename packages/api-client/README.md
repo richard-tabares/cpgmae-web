@@ -117,5 +117,5 @@ try {
 
 - No implementa autenticación, sesión, CSRF ni reglas de negocio.
 - No valida cuerpos de solicitud; esa validación vive en `@cpgmae/contracts`.
-- No genera OpenAPI; se difiere a T3.13.
+- El documento OpenAPI lo publica la API en `/api/openapi.json`; este paquete consume los contratos compartidos.
 - No incluye endpoints específicos; los módulos de dominio se agregan en sus tareas.

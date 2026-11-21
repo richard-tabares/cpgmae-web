@@ -1,6 +1,15 @@
 import { sql } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
-import { boolean, check, index, integer, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
 import { primaryId, softDeleteTimestamp, timestamps } from '../common.js'
 
 export const menus = pgTable(
@@ -48,6 +57,9 @@ export const menuItems = pgTable(
     index('menu_items_menu_parent_position_idx').on(table.menuId, table.parentId, table.position),
     check('menu_items_link_type_allowed', sql`${table.linkType} in ('internal', 'external')`),
     check('menu_items_target_allowed', sql`${table.target} in ('_self', '_blank')`),
-    check('menu_items_parent_not_self', sql`${table.parentId} is null or ${table.parentId} <> ${table.id}`),
+    check(
+      'menu_items_parent_not_self',
+      sql`${table.parentId} is null or ${table.parentId} <> ${table.id}`,
+    ),
   ],
 )

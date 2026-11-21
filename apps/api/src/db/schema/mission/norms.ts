@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import {
   check,
   date,
@@ -6,11 +7,13 @@ import {
   integer,
   pgTable,
   text,
+  timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 import { primaryId, softDeleteTimestamp, timestamps } from '../common.js'
 import { media } from '../content/media.js'
+import { users } from '../users.js'
 
 export const norms = pgTable(
   'norms',
@@ -49,11 +52,17 @@ export const normComments = pgTable(
   {
     id: primaryId(),
     normId: uuid('norm_id').references(() => norms.id, { onDelete: 'restrict' }),
+    parentId: uuid('parent_id').references((): AnyPgColumn => normComments.id, {
+      onDelete: 'restrict',
+    }),
     commentType: text('comment_type').notNull(),
     title: text('title'),
     authorName: text('author_name'),
     authorEmail: text('author_email'),
     body: text('body').notNull(),
+    status: text('status').notNull().default('pendiente'),
+    moderatedBy: uuid('moderated_by').references(() => users.id, { onDelete: 'set null' }),
+    moderatedAt: timestamp('moderated_at', { withTimezone: true }),
     commentPeriodStart: date('comment_period_start'),
     commentPeriodEnd: date('comment_period_end'),
     mediaId: uuid('media_id').references(() => media.id, { onDelete: 'restrict' }),
@@ -62,9 +71,19 @@ export const normComments = pgTable(
   },
   (table) => [
     index('norm_comments_norm_created_at_idx').on(table.normId, table.createdAt),
+    index('norm_comments_parent_status_idx').on(table.parentId, table.status),
+    index('norm_comments_status_idx').on(table.status),
     check(
       'norm_comments_type_allowed',
       sql`${table.commentType} in ('proyecto_normativo', 'comentario')`,
+    ),
+    check(
+      'norm_comments_status_allowed',
+      sql`${table.status} in ('pendiente', 'aprobado', 'rechazado')`,
+    ),
+    check(
+      'norm_comments_comment_parent',
+      sql`${table.commentType} <> 'comentario' or ${table.parentId} is not null`,
     ),
   ],
 )

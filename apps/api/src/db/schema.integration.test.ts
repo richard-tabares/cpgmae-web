@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { count, eq, sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import * as schema from './schema/index.js'
+import { BASE_PERMISSIONS } from './seed/rbac-catalog.js'
 import { withRollbackTransaction } from './test/helpers.js'
 
 const EXPECTED_TABLES = [
@@ -15,6 +16,7 @@ const EXPECTED_TABLES = [
   'datasets',
   'document_versions',
   'documents',
+  'email_deliveries',
   'events',
   'faqs',
   'galleries',
@@ -58,7 +60,7 @@ const EXPECTED_TABLES = [
 ]
 
 describe('esquema base', () => {
-  it('crea las cincuenta tablas esperadas', async () => {
+  it('crea las cincuenta y una tablas esperadas', async () => {
     await withRollbackTransaction(async (db) => {
       const result = await db.execute<{ table_name: string }>(
         sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
@@ -111,7 +113,7 @@ describe('esquema base', () => {
         .where(eq(schema.roles.slug, 'admin'))
 
       expect(roleCount?.value).toBe(1)
-      expect(permissionCount?.value).toBe(1)
+      expect(permissionCount?.value).toBe(BASE_PERMISSIONS.length)
       expect(adminRole).toBeDefined()
     })
   })

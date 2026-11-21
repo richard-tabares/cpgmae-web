@@ -47,9 +47,21 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 - T2.2 a T2.6 implementan el modelo de contenido, misional, PQRSD, búsqueda, integridad y catálogos, con pruebas de integración sobre `cpgmae_test`.
 - T3.1 implementa pruebas de autenticación, sesión, RBAC, MFA y auditoría con Better Auth sobre `cpgmae_test`.
 - Las pruebas de autenticación cubren sign-in, `/api/v1/auth/me`, sesión vencida, bootstrap del administrador, MFA y auditoría.
-- Las pruebas de contrato de endpoints de negocio se implementarán cuando existan endpoints reales.
+- T3.9 implementa pruebas de plantillas, cola de correo, revalidación, vencimiento PQRSD y limpiezas programadas; ver evidencia en [T3.9-validacion](../.specs/fase-3/T3.9-validacion.md).
+- T3.2 implementa pruebas de usuarios, roles, permisos, protecciones y auditoría; ver evidencia en [T3.2-validacion](../.specs/fase-3/T3.2-validacion.md).
+- T3.3 implementa pruebas de archivos, medios, miniaturas, documentos, versiones y descargas; ver evidencia en [T3.3-validacion](../.specs/fase-3/T3.3-validacion.md).
+- T3.4 implementa pruebas de páginas, noticias, categorías, etiquetas, programación, redirecciones, RSS y búsqueda; ver evidencia en [T3.4-validacion](../.specs/fase-3/T3.4-validacion.md).
+- T3.5 implementa pruebas de menús, configuración, redirecciones, eventos, FAQ y galerías; ver evidencia en [T3.5-validacion](../.specs/fase-3/T3.5-validacion.md).
+- T3.6 implementa pruebas de Transparencia, normas, comentarios moderados, contratos y documentos contractuales; ver evidencia en [T3.6-validacion](../.specs/fase-3/T3.6-validacion.md).
+- T3.7 implementa pruebas de planes, presupuestos y rubros, informes, proyectos, datasets y recursos; ver evidencia en [T3.7-validacion](../.specs/fase-3/T3.7-validacion.md).
+- T3.8 implementa pruebas de contratos, relevancia, filtros, facetas, exclusiones, resaltado y rate limit de búsqueda; ver evidencia en [T3.8-validacion](../.specs/fase-3/T3.8-validacion.md).
+- T3.10 implementa pruebas de radicación, anonimato, plazos, secuencia, consulta, adjuntos, respuesta pública y rate limit; ver evidencia en [T3.10-validacion](../.specs/fase-3/T3.10-validacion.md).
+- T3.11 implementa pruebas de bandeja, asignación, respuesta, notas internas, cierre, prórroga, reportes, snapshot, CSV y permisos administrativos; ver evidencia en [T3.11-validacion](../.specs/fase-3/T3.11-validacion.md).
+- T3.12 implementa pruebas de cabeceras, origen, CSRF, rate limiting, bloqueo de login por intentos, IP confiable y sanitización XSS; ver evidencia en [T3.12-validacion](../.specs/fase-3/T3.12-validacion.md).
+- T3.13 implementa pruebas de esquema, publicación de `/api/openapi.json`, cobertura de rutas, errores uniformes, ausencia de secretos, snapshot y detección de campos faltantes; ver evidencia en [T3.13-validacion](../.specs/fase-3/T3.13-validacion.md).
+- T3.13-UI implementa pruebas de `/api/docs`, tema oscuro, CSP específica, assets locales, ausencia de CDN, descarga y estados de carga, vacío y error; ver evidencia en [T3.13-validacion](../.specs/fase-3/T3.13-validacion.md).
+- La Fase 3 cuenta con [spec](../.specs/fase-3/fase-3-api-backend.spec.md) y [plan](../.specs/fase-3/fase-3-api-backend.plan.md) maestros para T3.2 a T3.13; las pruebas de contrato e integración se incorporan con cada tarea y se consolidan en T3.13.
 - Los contratos compartidos de `@cpgmae/contracts` son la fuente única de tipos y validaciones.
-- Mientras no existan endpoints de negocio, esas suites permanecen documentadas como pendientes y no se declaran aprobadas.
 
 ## 6. Comandos
 
@@ -76,20 +88,41 @@ Toda tarea debe poder verificarse con los mismos tipos de prueba, los mismos com
 
 Exclusiones registradas:
 
-| Ruta                                                                 | Motivo                                                                       |
-| :------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| `apps/web/src/app/**`                                                | Puntos de entrada de Next.js y catálogo interno; se verifican con E2E y axe. |
-| `apps/api/src/server.ts`                                             | Punto de entrada del proceso; su arranque se verifica al ejecutar la API.    |
-| `apps/api/src/db/schema/**`                                          | Definiciones declarativas de tablas; se verifican con integración.           |
-| `apps/api/src/db/migrations/**`                                      | SQL versionado; no es código TypeScript ejecutable.                          |
-| `apps/api/src/db/seed/drizzle-rbac-store.ts`                         | Adaptador de persistencia; se verifica con la suite de integración.          |
-| `apps/api/src/db/seed/fixtures/**`                                   | Datos de desarrollo; se verifican con la suite de integración y el seed.     |
-| `apps/api/src/db/seed/seed-catalogs.ts`                              | Adaptador de catálogos; se verifica con la suite de integración.             |
-| `apps/api/src/db/seed/seed-fixtures.ts`                              | Adaptador de fixtures; se verifica con la suite de integración.              |
-| `apps/api/src/db/test/**`                                            | Helpers exclusivos de pruebas de integración.                                |
-| `apps/web/src/lib/design-tokens/tokens.generated.ts`                 | Generado desde `tokens.json`.                                                |
-| `apps/web/src/lib/design-tokens/types.ts`                            | Solo tipos.                                                                  |
-| `**/*.d.ts`, `**/*.test.*`, `**/*.a11y.test.*`, `**/vitest.setup.ts` | Tipos y pruebas.                                                             |
+| Ruta                                                                 | Motivo                                                                        |
+| :------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| `apps/web/src/app/**`                                                | Puntos de entrada de Next.js y catálogo interno; se verifican con E2E y axe.  |
+| `apps/api/src/server.ts`                                             | Punto de entrada del proceso; su arranque se verifica al ejecutar la API.     |
+| `apps/api/src/worker.ts`                                             | Punto de entrada del worker; su arranque se verifica con smoke del proceso.   |
+| `apps/api/src/jobs/boss.ts`                                          | Configuración de pg-boss; se verifica con el arranque del worker.             |
+| `apps/api/src/jobs/queue.ts`                                         | Adaptador de encolado; se verifica con el worker y la integración.            |
+| `apps/api/src/jobs/worker.ts`                                        | Registro de handlers; se verifica con el arranque del worker.                 |
+| `apps/api/src/jobs/handlers/cleanup.ts`                              | Limpiezas con base de datos; se verifican con la suite de integración.        |
+| `apps/api/src/jobs/handlers/pqrsd-due-check.ts`                      | Vencimiento PQRSD; se verifica con la suite de integración.                   |
+| `apps/api/src/core/email/email-service.ts`                           | Adaptador de persistencia y proveedor; se verifica con integración.           |
+| `apps/api/src/modules/users/users.repository.ts`                     | Acceso a datos; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/users/users.controller.ts`                     | Adaptador HTTP; se verifica con la suite de integración y las guardas.        |
+| `apps/api/src/modules/users/users.routes.ts`                         | Montaje HTTP; se verifica con la suite de integración.                        |
+| `apps/api/src/modules/roles/rbac.repository.ts`                      | Acceso a datos; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/roles/roles.controller.ts`                     | Adaptador HTTP; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/roles/permissions.controller.ts`               | Adaptador HTTP; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/roles/roles.routes.ts`                         | Montaje HTTP; se verifica con la suite de integración.                        |
+| `apps/api/src/modules/roles/permissions.routes.ts`                   | Montaje HTTP; se verifica con la suite de integración.                        |
+| `apps/api/src/modules/audit/audit.repository.ts`                     | Acceso a datos; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/audit/audit.controller.ts`                     | Adaptador HTTP; se verifica con la suite de integración.                      |
+| `apps/api/src/modules/audit/audit.routes.ts`                         | Montaje HTTP; se verifica con la suite de integración.                        |
+| `apps/api/src/http/validation.ts`                                    | Adaptador de validación HTTP; se verifica con la suite de integración.        |
+| `apps/api/src/modules/openapi/registry.ts`                           | Registro declarativo de rutas y esquemas; se verifica con OpenAPI y snapshot. |
+| `apps/api/src/http/request-actor.ts`                                 | Adaptador de contexto HTTP; se verifica con la suite de integración.          |
+| `apps/api/src/db/schema/**`                                          | Definiciones declarativas de tablas; se verifican con integración.            |
+| `apps/api/src/db/migrations/**`                                      | SQL versionado; no es código TypeScript ejecutable.                           |
+| `apps/api/src/db/seed/drizzle-rbac-store.ts`                         | Adaptador de persistencia; se verifica con la suite de integración.           |
+| `apps/api/src/db/seed/fixtures/**`                                   | Datos de desarrollo; se verifican con la suite de integración y el seed.      |
+| `apps/api/src/db/seed/seed-catalogs.ts`                              | Adaptador de catálogos; se verifica con la suite de integración.              |
+| `apps/api/src/db/seed/seed-fixtures.ts`                              | Adaptador de fixtures; se verifica con la suite de integración.               |
+| `apps/api/src/db/test/**`                                            | Helpers exclusivos de pruebas de integración.                                 |
+| `apps/web/src/lib/design-tokens/tokens.generated.ts`                 | Generado desde `tokens.json`.                                                 |
+| `apps/web/src/lib/design-tokens/types.ts`                            | Solo tipos.                                                                   |
+| `**/*.d.ts`, `**/*.test.*`, `**/*.a11y.test.*`, `**/vitest.setup.ts` | Tipos y pruebas.                                                              |
 
 Cualquier exclusión nueva debe registrarse aquí con su motivo y alcance.
 

@@ -11,10 +11,12 @@ describe('catálogo RBAC', () => {
     expect(SYSTEM_ROLES.map((role) => role.slug)).toEqual(['admin'])
   })
 
-  it('contiene el permiso global', () => {
-    expect(BASE_PERMISSIONS).toHaveLength(1)
+  it('contiene el permiso global y los permisos atómicos', () => {
     expect(BASE_PERMISSIONS[0]?.key).toBe('system:all')
-    expect(PERMISSION_KEYS.size).toBe(1)
+    expect(PERMISSION_KEYS.has('system:all')).toBe(true)
+    expect(PERMISSION_KEYS.has('users:write')).toBe(true)
+    expect(PERMISSION_KEYS.has('pqrsd:export')).toBe(true)
+    expect(PERMISSION_KEYS.size).toBe(BASE_PERMISSIONS.length)
   })
 
   it('asigna el permiso global al administrador', () => {

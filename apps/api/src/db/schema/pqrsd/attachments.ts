@@ -1,4 +1,5 @@
-import { index, pgTable, uuid } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core'
 import { primaryId, timestamps } from '../common.js'
 import { media } from '../content/media.js'
 import { pqrsdMessages } from './messages.js'
@@ -15,10 +16,15 @@ export const pqrsdAttachments = pgTable(
     mediaId: uuid('media_id')
       .notNull()
       .references(() => media.id, { onDelete: 'restrict' }),
+    visibility: text('visibility').notNull().default('public'),
     ...timestamps(),
   },
   (table) => [
     index('pqrsd_attachments_request_id_idx').on(table.requestId),
     index('pqrsd_attachments_message_id_idx').on(table.messageId),
+    check(
+      'pqrsd_attachments_visibility_allowed',
+      sql`${table.visibility} in ('public', 'internal')`,
+    ),
   ],
 )

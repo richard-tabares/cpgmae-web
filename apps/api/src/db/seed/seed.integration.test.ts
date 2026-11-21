@@ -2,6 +2,7 @@ import { count, eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import * as schema from '../schema/index.js'
 import { withRollbackTransaction } from '../test/helpers.js'
+import { BASE_PERMISSIONS } from './rbac-catalog.js'
 import { createDrizzleRbacStore } from './drizzle-rbac-store.js'
 import { seedRbac } from './seed-rbac.js'
 
@@ -17,10 +18,14 @@ describe('seed RBAC', () => {
       const [permissionCount] = await db.select({ value: count() }).from(schema.permissions)
       const [assignmentCount] = await db.select({ value: count() }).from(schema.rolePermissions)
 
-      expect(first).toEqual({ roles: 1, permissions: 1, assignments: 1 })
+      expect(first).toEqual({
+        roles: 1,
+        permissions: BASE_PERMISSIONS.length,
+        assignments: 1,
+      })
       expect(second).toEqual(first)
       expect(roleCount?.value).toBe(1)
-      expect(permissionCount?.value).toBe(1)
+      expect(permissionCount?.value).toBe(BASE_PERMISSIONS.length)
       expect(assignmentCount?.value).toBe(1)
     })
   })

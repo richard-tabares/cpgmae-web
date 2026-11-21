@@ -84,19 +84,31 @@ pnpm --filter @cpgmae/api dev
 
 Variables de la API:
 
-| Variable                      | Valor por defecto       | Descripción                                                                   |
-| :---------------------------- | :---------------------- | :---------------------------------------------------------------------------- |
-| `NODE_ENV`                    | `development`           | Entorno de ejecución: `development`, `test` o `production`.                   |
-| `PORT`                        | `3001`                  | Puerto HTTP; entero entre 1 y 65535.                                          |
-| `LOG_LEVEL`                   | `info`                  | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`. |
-| `APP_VERSION`                 | `0.0.0`                 | Versión reportada por el healthcheck y los logs.                              |
-| `TRUST_PROXY`                 | `false`                 | `true`, `false`, un número o una lista de direcciones de confianza.           |
-| `UPLOAD_DIR`                  | `./var/uploads`         | Raíz de uploads; en producción debe ser absoluta.                             |
-| `DATABASE_URL`                | —                       | Cadena de conexión PostgreSQL; obligatoria.                                   |
-| `BETTER_AUTH_SECRET`          | —                       | Secreto de Better Auth; obligatorio y de al menos 32 caracteres.              |
-| `BETTER_AUTH_URL`             | `http://localhost:3001` | Origen de la API para Better Auth; en producción, el dominio público.         |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | `http://localhost:3000` | Orígenes permitidos, separados por comas.                                     |
-| `ENV_FILE`                    | —                       | Ruta explícita al archivo de variables; si se declara, debe existir.          |
+| Variable                              | Valor por defecto       | Descripción                                                                                |
+| :------------------------------------ | :---------------------- | :----------------------------------------------------------------------------------------- |
+| `NODE_ENV`                            | `development`           | Entorno de ejecución: `development`, `test` o `production`.                                |
+| `PORT`                                | `3001`                  | Puerto HTTP; entero entre 1 y 65535.                                                       |
+| `LOG_LEVEL`                           | `info`                  | Nivel de pino: `fatal`, `error`, `warn`, `info`, `debug`, `trace` o `silent`.              |
+| `APP_VERSION`                         | `0.0.0`                 | Versión reportada por el healthcheck y los logs.                                           |
+| `TRUST_PROXY`                         | `false`                 | `true`, `false`, un número o una lista de direcciones de confianza.                        |
+| `UPLOAD_DIR`                          | `./var/uploads`         | Raíz de uploads; en producción debe ser absoluta.                                          |
+| `DATABASE_URL`                        | —                       | Cadena de conexión PostgreSQL; obligatoria.                                                |
+| `BETTER_AUTH_SECRET`                  | —                       | Secreto de Better Auth; obligatorio y de al menos 32 caracteres.                           |
+| `BETTER_AUTH_URL`                     | `http://localhost:3001` | Origen de la API para Better Auth; en producción, el dominio público.                      |
+| `BETTER_AUTH_TRUSTED_ORIGINS`         | `http://localhost:3000` | Orígenes permitidos, separados por comas.                                                  |
+| `RESEND_API_KEY`                      | —                       | Clave de Resend; obligatoria en producción. En desarrollo sin clave se registra el correo. |
+| `RESEND_FROM`                         | —                       | Remitente verificado de Resend; obligatorio en producción.                                 |
+| `ADMIN_ALERT_EMAIL`                   | —                       | Correo para alertas internas de jobs y PQRSD vencidas.                                     |
+| `APP_PUBLIC_URL`                      | `BETTER_AUTH_URL`       | URL pública usada en enlaces de correo.                                                    |
+| `REVALIDATE_URL`                      | —                       | URL del BFF de revalidación; opcional.                                                     |
+| `REVALIDATE_SECRET`                   | —                       | Secreto de revalidación; obligatorio si `REVALIDATE_URL` existe.                           |
+| `SECURITY_API_RATE_LIMIT_WINDOW_MS`   | `60000`                 | Ventana del límite general de la API en milisegundos.                                      |
+| `SECURITY_API_RATE_LIMIT_MAX`         | `100`                   | Máximo de solicitudes generales por IP y ventana.                                          |
+| `SECURITY_AUTH_RATE_LIMIT_WINDOW_MS`  | `900000`                | Ventana del límite de mutaciones de autenticación.                                         |
+| `SECURITY_AUTH_RATE_LIMIT_MAX`        | `20`                    | Máximo de mutaciones de autenticación por IP y ventana.                                    |
+| `SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS` | `900000`                | Ventana para bloquear inicios de sesión fallidos.                                          |
+| `SECURITY_LOGIN_RATE_LIMIT_MAX`       | `5`                     | Máximo de fallos por correo e IP antes del bloqueo.                                        |
+| `ENV_FILE`                            | —                       | Ruta explícita al archivo de variables; si se declara, debe existir.                       |
 
 - En desarrollo la API carga el `.env` de la raíz con `dotenv`; las variables del sistema tienen prioridad.
 - `GET /api/health` responde `{ data: { status, service, version, uptimeSeconds, timestamp }, meta: {} }` sin consultar PostgreSQL.
@@ -105,7 +117,23 @@ Variables de la API:
 - Los errores usan `{ error: { code, message, details, requestId } }` y el catálogo de `@cpgmae/contracts`.
 - Los logs son JSON con request ID, método, ruta sin query, estado y duración; no incluyen cuerpos, cookies ni secretos.
 - El límite de cuerpo JSON es 1 MB. Un cuerpo mayor responde 413 con `PAYLOAD_TOO_LARGE`.
-- La API no publica OpenAPI todavía; corresponde a T3.13.
+- `GET /api/openapi.json` publica OpenAPI 3.1 generado desde los contratos compartidos, sin secretos ni datos personales y con `Cache-Control: no-store`. Se verifica con `pnpm openapi:check`.
+- `GET /api/docs` publica una vista Redoc en tema oscuro con búsqueda, navegación por etiquetas, ejemplos, descarga del JSON y estados de carga, vacío y error.
+
+### Seguridad de la API
+
+- Todas las respuestas incluyen CSP estricta, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP y CORP. La API no emite HSTS; HSTS se configura en el proxy.
+- No se habilita CORS y no se emite `X-Powered-By`.
+- El límite general es de 100 solicitudes por IP cada 60 segundos; `/api/health` y `/api/health/ready` están exentos.
+- Las mutaciones de `/api/auth/*` tienen un límite de 20 por IP cada 15 minutos. Better Auth mantiene su propio formato de error.
+- El inicio de sesión se bloquea tras 5 fallos por correo e IP en 15 minutos; un login exitoso reinicia el contador y cada intento se registra en `login_attempts` sin contraseñas ni tokens.
+- Las mutaciones de `/api/v1` exigen un `Origin` o `Referer` permitido y un token CSRF de doble cookie.
+- `GET /api/v1/security/csrf` emite o reutiliza un token firmado por 8 horas, lo devuelve en el cuerpo y en la cookie `cpgmae.csrf` (`HttpOnly`, `SameSite=Lax`, `path=/`, `Secure` en producción).
+- Las mutaciones deben enviar la cookie y la cabecera `x-csrf-token` con el mismo token. Los rechazos responden 403 con `details.reason` `origin_not_allowed` o `csrf_failed`.
+- Las rutas de autenticación y CSRF usan `Cache-Control: no-store`.
+- Las mutaciones servidor-servidor también deben enviar un `Origin` permitido; no existe bypass interno.
+- Con `TRUST_PROXY=false` la API usa la IP de la conexión directa. Con proxy habilitado usa la IP reenviada por el proxy.
+- El HTML enriquecido se sanea con una allowlist antes de almacenarse y al renderizarse. Se eliminan scripts, estilos, iframes, formularios, manejadores de eventos y esquemas peligrosos.
 
 ### Autenticación
 
@@ -139,14 +167,14 @@ pnpm db:setup
 
 Comandos:
 
-| Comando                 | Descripción                                                |
-| :---------------------- | :--------------------------------------------------------- |
-| `pnpm db:up`            | Inicia PostgreSQL 18 local.                                |
-| `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.      |
+| Comando                 | Descripción                                                                      |
+| :---------------------- | :------------------------------------------------------------------------------- |
+| `pnpm db:up`            | Inicia PostgreSQL 18 local.                                                      |
+| `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.                            |
 | `pnpm db:seed`          | Siembra roles, permisos, catálogos y configuración inicial de forma idempotente. |
-| `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción. |
-| `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.             |
-| `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.      |
+| `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción.                 |
+| `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                   |
+| `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.                            |
 
 - La API no aplica migraciones ni seed al arrancar.
 - `db:setup:test`, `db:migrate --test` y `db:seed --test` operan sobre `cpgmae_test`.
@@ -157,6 +185,7 @@ Comandos:
 | Comando                                          | Descripción                                                                                   |
 | :----------------------------------------------- | :-------------------------------------------------------------------------------------------- |
 | `pnpm dev`                                       | Levanta el frontend en `http://localhost:3000` y la API en `http://localhost:3001`.           |
+| `pnpm dev:worker`                                | Levanta el worker de jobs y correo en modo desarrollo.                                        |
 | `pnpm lint`                                      | Ejecuta ESLint en todos los paquetes y en `e2e/`; rechaza pruebas enfocadas o deshabilitadas. |
 | `pnpm typecheck`                                 | Ejecuta TypeScript en modo estricto.                                                          |
 | `pnpm test`                                      | Ejecuta las pruebas unitarias y de componentes con Vitest.                                    |
@@ -164,9 +193,11 @@ Comandos:
 | `pnpm test:a11y`                                 | Ejecuta axe en componentes y en la portada y el catálogo; es un gate separado.                |
 | `pnpm test:e2e`                                  | Ejecuta el humo E2E en escritorio y móvil; excluye las pruebas `@a11y`.                       |
 | `pnpm test:integration`                          | Ejecuta las pruebas de integración contra `cpgmae_test`; requiere `pnpm db:up`.               |
+| `pnpm openapi:check`                             | Verifica que el documento OpenAPI coincida con el snapshot versionado.                        |
+| `pnpm openapi:generate`                          | Regenera el snapshot OpenAPI después de un cambio de contrato intencional.                    |
 | `pnpm db:migrate`                                | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                         |
-| `pnpm db:seed`                                   | Siembra roles, permisos, catálogos y configuración inicial.                                  |
-| `pnpm db:seed:fixtures`                          | Siembra catálogos y fixtures de desarrollo; falla en producción.                             |
+| `pnpm db:seed`                                   | Siembra roles, permisos, catálogos y configuración inicial.                                   |
+| `pnpm db:seed:fixtures`                          | Siembra catálogos y fixtures de desarrollo; falla en producción.                              |
 | `pnpm db:setup`                                  | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                                |
 | `pnpm storage:init`                              | Crea y valida `UPLOAD_DIR` con permisos restringidos.                                         |
 | `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`.                           |
@@ -208,7 +239,8 @@ e2e/          Pruebas E2E de Playwright
 - `@cpgmae/contracts` es la fuente única de esquemas, tipos, errores, paginación, UUID, fechas y autenticación.
 - `@cpgmae/api-client` consume esos contratos, valida respuestas y normaliza errores.
 - El navegador usa `/api/v1` por defecto; el servidor requiere una URL base absoluta.
-- No se genera OpenAPI en esta fase; se difiere a T3.13.
+- `GET /api/openapi.json` documenta las rutas públicas, administrativas, de autenticación y de salud; el snapshot versionado detecta cambios incompatibles.
+- `GET /api/docs` ofrece la misma documentación en una interfaz Redoc de solo lectura, servida desde la API y sin recursos externos.
 
 ## Sistema de diseño
 

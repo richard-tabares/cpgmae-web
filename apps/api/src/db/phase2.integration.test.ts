@@ -89,9 +89,7 @@ describe('modelo de datos de fase 2', () => {
         .where(eq(schema.urlRegistry.contentId, page.id))
       expect(registry?.url).toBe(`/institucional/${slug}`)
 
-      await expect(
-        db.insert(schema.pages).values(pageValues(slug)),
-      ).rejects.toThrow()
+      await expect(db.insert(schema.pages).values(pageValues(slug))).rejects.toThrow()
     })
   })
 

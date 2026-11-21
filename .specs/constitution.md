@@ -47,6 +47,7 @@
 - PostgreSQL 16 o superior.
 - Better Auth.
 - pg-boss.
+- Resend para correo transaccional; sin SMTP ni Nodemailer.
 - pg como driver de PostgreSQL.
 - helmet.
 - express-rate-limit.

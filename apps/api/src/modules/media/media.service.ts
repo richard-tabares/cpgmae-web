@@ -1,0 +1,213 @@
+import { unlink } from 'node:fs/promises'
+import type { Media, MediaListQuery, ThumbnailSize } from '@cpgmae/contracts/media'
+import type { AuditService } from '../auth/audit.js'
+import type { Actor } from '../users/users.service.js'
+import { AppError } from '../../http/errors/app-error.js'
+import { paginationMeta, paginationOffset } from '../../http/pagination.js'
+import { sha256 } from '../../core/files/checksum.js'
+import { validateUploadedFile } from '../../core/files/file-validation.js'
+import { processImage } from '../../core/files/image-processing.js'
+import {
+  resolveMediaFile,
+  storeMediaFile,
+  thumbnailStorageKey,
+} from '../../core/files/media-storage.js'
+import type { createMediaRepository } from './media.repository.js'
+
+type MediaRepository = ReturnType<typeof createMediaRepository>
+
+export function createMediaService({
+  repository,
+  audit,
+  uploadDir,
+}: {
+  repository: MediaRepository
+  audit: AuditService
+  uploadDir: string
+}) {
+  return {
+    upload: async (
+      input: {
+        buffer: Buffer
+        originalName: string
+        mimeType: string
+        altText?: string
+        caption?: string
+        credit?: string
+      },
+      actor: Actor,
+    ) => {
+      const validated = await validateUploadedFile({
+        buffer: input.buffer,
+        originalName: input.originalName,
+        declaredMimeType: input.mimeType,
+      })
+      const isImage = validated.kind === 'image'
+
+      if (isImage && (input.altText === undefined || input.altText.trim().length === 0)) {
+        throw new AppError('VALIDATION_ERROR', 'El texto alternativo es obligatorio.')
+      }
+
+      const processed = isImage ? await processImage(input.buffer) : null
+      const buffer = processed?.buffer ?? input.buffer
+      const checksumSha256 = sha256(buffer)
+      const warnings =
+        (await repository.countByChecksum(checksumSha256)) > 0 ? ['duplicate_checksum'] : []
+
+      const stored = await storeMediaFile({
+        uploadDir,
+        buffer,
+        kind: validated.kind,
+        extension: validated.extension,
+        thumbnails: processed?.thumbnails,
+      })
+
+      try {
+        const row = await repository.create({
+          storageKey: stored.storageKey,
+          originalName: input.originalName,
+          mimeType: validated.mimeType,
+          extension: validated.extension,
+          sizeBytes: buffer.byteLength,
+          checksumSha256,
+          kind: validated.kind,
+          visibility: 'private',
+          width: processed?.width ?? null,
+          height: processed?.height ?? null,
+          thumbnailKey: stored.thumbnailKey,
+          altText: input.altText?.trim() ?? null,
+          caption: input.caption?.trim() ?? null,
+          credit: input.credit?.trim() ?? null,
+        })
+
+        if (row === undefined) {
+          throw new AppError('INTERNAL_ERROR', 'No se pudo registrar el medio.')
+        }
+
+        await audit.record({
+          actorUserId: actor.userId,
+          action: 'media.uploaded',
+          entityType: 'media',
+          entityId: row.id,
+          after: { kind: row.kind, originalName: row.originalName },
+          ipAddress: actor.ipAddress,
+          userAgent: actor.userAgent,
+          requestId: actor.requestId,
+        })
+
+        return { media: toMedia(row), warnings }
+      } catch (error) {
+        await Promise.allSettled([
+          unlink(stored.absolutePath),
+          ...(stored.absoluteThumbnailPath === null ? [] : [unlink(stored.absoluteThumbnailPath)]),
+        ])
+        throw error
+      }
+    },
+    list: async (query: MediaListQuery) => {
+      const { rows, total } = await repository.list({
+        kind: query.kind,
+        visibility: query.visibility,
+        offset: paginationOffset(query),
+        limit: query.pageSize,
+      })
+      return {
+        items: rows.map(toMedia),
+        meta: paginationMeta(query, total),
+      }
+    },
+    getById: async (id: string) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      return toMedia(row)
+    },
+    delete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      const references = await repository.countDocumentReferences(id)
+      if (references > 0) {
+        throw new AppError('CONFLICT', 'El medio está asociado a un documento.')
+      }
+      await repository.softDelete(id)
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'media.deleted',
+        entityType: 'media',
+        entityId: id,
+        after: { deleted: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
+    resolvePublicFile: async (id: string, size?: ThumbnailSize) => {
+      const row = await repository.findById(id)
+      if (row === undefined || row.visibility !== 'public') {
+        throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      }
+
+      if (size !== undefined && row.kind !== 'image') {
+        throw new AppError('NOT_FOUND', 'No se encontró la miniatura.')
+      }
+
+      if (size === undefined) {
+        return {
+          path: resolveMediaFile(uploadDir, row.storageKey),
+          mimeType: row.mimeType,
+          downloadName: row.originalName,
+        }
+      }
+
+      return {
+        path: resolveMediaFile(uploadDir, thumbnailStorageKey(row.storageKey, size)),
+        mimeType: 'image/webp',
+        downloadName: `${row.originalName}-${size}.webp`,
+      }
+    },
+    setVisibility: (id: string, visibility: 'public' | 'private') =>
+      repository.setVisibility(id, visibility),
+    findById: (id: string) => repository.findById(id),
+  }
+}
+
+function toMedia(row: {
+  id: string
+  storageKey: string
+  originalName: string
+  mimeType: string
+  extension: string
+  sizeBytes: number
+  checksumSha256: string
+  kind: string
+  visibility: string
+  width: number | null
+  height: number | null
+  thumbnailKey: string | null
+  altText: string | null
+  caption: string | null
+  credit: string | null
+  createdAt: Date
+  updatedAt: Date
+}): Media {
+  return {
+    id: row.id,
+    storageKey: row.storageKey,
+    originalName: row.originalName,
+    mimeType: row.mimeType,
+    extension: row.extension,
+    sizeBytes: row.sizeBytes,
+    checksumSha256: row.checksumSha256,
+    kind: row.kind === 'image' ? 'image' : 'document',
+    visibility: row.visibility === 'public' ? 'public' : 'private',
+    width: row.width,
+    height: row.height,
+    thumbnailKey: row.thumbnailKey,
+    altText: row.altText,
+    caption: row.caption,
+    credit: row.credit,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
+
+export type MediaService = ReturnType<typeof createMediaService>

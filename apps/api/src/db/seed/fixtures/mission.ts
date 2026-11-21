@@ -22,8 +22,8 @@ export const NORM_COMMENT_FIXTURES: (typeof schema.normComments.$inferInsert)[] 
   {
     id: ids.normComment,
     normId: ids.norm,
-    commentType: 'comentario',
-    title: 'Comentario de ejemplo',
+    commentType: 'proyecto_normativo',
+    title: 'Proyecto normativo de ejemplo',
     authorName: 'Ciudadanía',
     authorEmail: 'ciudadania@example.test',
     body: 'Comentario de prueba sobre la norma.',

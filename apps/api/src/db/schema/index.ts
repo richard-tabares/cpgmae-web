@@ -1,6 +1,7 @@
 export * from './audit.js'
 export * from './auth.js'
 export * from './content/index.js'
+export * from './email.js'
 export * from './mission/index.js'
 export * from './pqrsd/index.js'
 export * from './rbac.js'

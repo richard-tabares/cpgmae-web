@@ -1,0 +1,165 @@
+/* eslint-disable @typescript-eslint/require-await */
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import sharp from 'sharp'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { AuditService } from '../auth/audit.js'
+import { resolveMediaFile } from '../../core/files/media-storage.js'
+import { createMediaService } from './media.service.js'
+
+const actor = { userId: '123e4567-e89b-42d3-a456-426614174000' }
+let tempDir: string | null = null
+
+async function uploadDir(): Promise<string> {
+  tempDir ??= await mkdtemp(join(tmpdir(), 'cpgmae-media-'))
+  return tempDir
+}
+
+async function png(): Promise<Buffer> {
+  return sharp({ create: { width: 4, height: 4, channels: 3, background: '#ffffff' } })
+    .png()
+    .toBuffer()
+}
+
+function pdf(): Buffer {
+  return Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n')
+}
+
+function setup() {
+  let created: Record<string, unknown> | undefined
+  const repository = {
+    create: vi.fn(async (values: Record<string, unknown>) => {
+      created = {
+        id: '223e4567-e89b-42d3-a456-426614174000',
+        ...values,
+        createdAt: new Date('2026-11-20T12:00:00.000Z'),
+        updatedAt: new Date('2026-11-20T12:00:00.000Z'),
+        deletedAt: null,
+      }
+      return created
+    }),
+    list: vi.fn(async () => ({ rows: created === undefined ? [] : [created], total: 1 })),
+    findById: vi.fn(async () => created),
+    softDelete: vi.fn(async () => created),
+    setVisibility: vi.fn(async (_id: string, visibility: string) => {
+      if (created !== undefined) created.visibility = visibility
+    }),
+    countByChecksum: vi.fn(async () => 0),
+    countDocumentReferences: vi.fn(async () => 0),
+  }
+  const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
+  const service = createMediaService({
+    repository: repository as never,
+    audit,
+    uploadDir: tempDir ?? '',
+  })
+  return { service, repository, audit }
+}
+
+afterEach(async () => {
+  if (tempDir !== null) await rm(tempDir, { recursive: true, force: true })
+  tempDir = null
+})
+
+describe('servicio de medios', () => {
+  it('sube una imagen, genera miniaturas y registra el medio', async () => {
+    const dir = await uploadDir()
+    const { service, audit } = setup()
+
+    const result = await service.upload(
+      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+      actor,
+    )
+
+    expect(result.media.kind).toBe('image')
+    expect(result.media.width).toBe(4)
+    expect(result.media.thumbnailKey).not.toBeNull()
+    expect(result.warnings).toEqual([])
+    await expect(readFile(resolveMediaFile(dir, result.media.storageKey))).resolves.toBeDefined()
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.uploaded' }))
+  })
+
+  it('exige texto alternativo en imágenes', async () => {
+    await uploadDir()
+    const { service } = setup()
+
+    await expect(
+      service.upload(
+        { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png' },
+        actor,
+      ),
+    ).rejects.toThrow('alternativo')
+  })
+
+  it('acepta PDF y advierte checksum duplicado', async () => {
+    await uploadDir()
+    const { service, repository } = setup()
+    repository.countByChecksum.mockResolvedValue(1)
+
+    const result = await service.upload(
+      {
+        buffer: pdf(),
+        originalName: 'informe.pdf',
+        mimeType: 'application/pdf',
+      },
+      actor,
+    )
+
+    expect(result.media.kind).toBe('document')
+    expect(result.warnings).toContain('duplicate_checksum')
+  })
+
+  it('rechaza archivos con tipo o extensión inválidos', async () => {
+    await uploadDir()
+    const { service } = setup()
+
+    await expect(
+      service.upload(
+        { buffer: Buffer.from('no es un archivo'), originalName: 'x.png', mimeType: 'image/png' },
+        actor,
+      ),
+    ).rejects.toThrow('no está permitido')
+
+    await expect(
+      service.upload(
+        { buffer: await png(), originalName: 'foto.pdf', mimeType: 'image/png' },
+        actor,
+      ),
+    ).rejects.toThrow('extensión')
+  })
+
+  it('sirve medios públicos y rechaza los privados', async () => {
+    await uploadDir()
+    const { service, repository } = setup()
+    const uploaded = await service.upload(
+      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+      actor,
+    )
+
+    await expect(service.resolvePublicFile(uploaded.media.id)).rejects.toThrow('No se encontró')
+
+    repository.setVisibility.mockImplementation(async () => undefined)
+    const created = await repository.findById()
+    if (created === null || created === undefined) throw new Error('Falta el medio')
+    created.visibility = 'public'
+
+    const file = await service.resolvePublicFile(uploaded.media.id, 320)
+    expect(file.mimeType).toBe('image/webp')
+  })
+
+  it('impide eliminar medios referenciados y lista medios', async () => {
+    await uploadDir()
+    const { service, repository } = setup()
+    const uploaded = await service.upload(
+      { buffer: pdf(), originalName: 'informe.pdf', mimeType: 'application/pdf' },
+      actor,
+    )
+
+    repository.countDocumentReferences.mockResolvedValue(1)
+    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('documento')
+
+    const list = await service.list({ page: 1, pageSize: 20 })
+    expect(list.meta.total).toBe(1)
+  })
+})

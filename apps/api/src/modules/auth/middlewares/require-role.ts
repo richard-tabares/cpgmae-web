@@ -31,6 +31,15 @@ export function createRequireRole(
         return
       }
 
+      if (context.mustChangePassword) {
+        next(
+          new AppError('FORBIDDEN', 'Debes cambiar la contraseña temporal.', {
+            details: { reason: 'password_change_required' },
+          }),
+        )
+        return
+      }
+
       if (!requiredRoles.some((role) => context.roles.includes(role))) {
         next(
           new AppError('FORBIDDEN', 'No tienes el rol requerido.', {

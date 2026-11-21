@@ -3,6 +3,8 @@ import { loadEnv } from './env.js'
 
 const DATABASE_URL = 'postgresql://cpgmae:cpgmae@localhost:5434/cpgmae_test'
 const BETTER_AUTH_SECRET = 'test-secret-with-at-least-thirty-two-characters'
+const RESEND_API_KEY = 're_test_key'
+const RESEND_FROM = 'CPGMAE <no-reply@example.com>'
 
 function environment(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return { DATABASE_URL, BETTER_AUTH_SECRET, ...overrides }
@@ -20,7 +22,14 @@ describe('loadEnv', () => {
       BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: 'http://localhost:3001',
       BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
+      SECURITY_API_RATE_LIMIT_WINDOW_MS: 60_000,
+      SECURITY_API_RATE_LIMIT_MAX: 100,
+      SECURITY_AUTH_RATE_LIMIT_WINDOW_MS: 900_000,
+      SECURITY_AUTH_RATE_LIMIT_MAX: 20,
+      SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS: 900_000,
+      SECURITY_LOGIN_RATE_LIMIT_MAX: 5,
       UPLOAD_DIR: './var/uploads',
+      APP_PUBLIC_URL: 'http://localhost:3001',
     })
   })
 
@@ -34,6 +43,8 @@ describe('loadEnv', () => {
           APP_VERSION: '1.2.3',
           TRUST_PROXY: 'loopback',
           UPLOAD_DIR: '/var/lib/cpgmae/uploads',
+          RESEND_API_KEY,
+          RESEND_FROM,
         }),
       ),
     ).toEqual({
@@ -46,7 +57,16 @@ describe('loadEnv', () => {
       BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: 'http://localhost:3001',
       BETTER_AUTH_TRUSTED_ORIGINS: 'http://localhost:3000',
+      SECURITY_API_RATE_LIMIT_WINDOW_MS: 60_000,
+      SECURITY_API_RATE_LIMIT_MAX: 100,
+      SECURITY_AUTH_RATE_LIMIT_WINDOW_MS: 900_000,
+      SECURITY_AUTH_RATE_LIMIT_MAX: 20,
+      SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS: 900_000,
+      SECURITY_LOGIN_RATE_LIMIT_MAX: 5,
       UPLOAD_DIR: '/var/lib/cpgmae/uploads',
+      RESEND_API_KEY,
+      RESEND_FROM,
+      APP_PUBLIC_URL: 'http://localhost:3001',
     })
   })
 
@@ -57,19 +77,56 @@ describe('loadEnv', () => {
   })
 
   it('exige UPLOAD_DIR en producción', () => {
-    expect(() => loadEnv(environment({ NODE_ENV: 'production' }))).toThrow(/UPLOAD_DIR/)
+    expect(() =>
+      loadEnv(environment({ NODE_ENV: 'production', RESEND_API_KEY, RESEND_FROM })),
+    ).toThrow(/UPLOAD_DIR/)
   })
 
   it('exige UPLOAD_DIR absoluto en producción', () => {
     expect(() =>
-      loadEnv(environment({ NODE_ENV: 'production', UPLOAD_DIR: 'var/uploads' })),
+      loadEnv(
+        environment({
+          NODE_ENV: 'production',
+          UPLOAD_DIR: 'var/uploads',
+          RESEND_API_KEY,
+          RESEND_FROM,
+        }),
+      ),
     ).toThrow(/UPLOAD_DIR.*absoluta/)
+  })
+
+  it('exige Resend en producción', () => {
+    expect(() => loadEnv(environment({ NODE_ENV: 'production' }))).toThrow(/RESEND_API_KEY/)
+    expect(() => loadEnv(environment({ NODE_ENV: 'production', RESEND_API_KEY }))).toThrow(
+      /RESEND_FROM/,
+    )
+  })
+
+  it('exige el secreto de revalidación cuando hay URL', () => {
+    expect(() =>
+      loadEnv(environment({ REVALIDATE_URL: 'https://example.com/bff/revalidate' })),
+    ).toThrow(/REVALIDATE_SECRET/)
   })
 
   it('interpreta la política de proxy booleana y numérica', () => {
     expect(loadEnv(environment({ TRUST_PROXY: 'true' })).TRUST_PROXY).toBe(true)
     expect(loadEnv(environment({ TRUST_PROXY: 'false' })).TRUST_PROXY).toBe(false)
     expect(loadEnv(environment({ TRUST_PROXY: '2' })).TRUST_PROXY).toBe(2)
+  })
+
+  it('rechaza límites de seguridad no positivos o no numéricos', () => {
+    for (const key of [
+      'SECURITY_API_RATE_LIMIT_WINDOW_MS',
+      'SECURITY_API_RATE_LIMIT_MAX',
+      'SECURITY_AUTH_RATE_LIMIT_WINDOW_MS',
+      'SECURITY_AUTH_RATE_LIMIT_MAX',
+      'SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS',
+      'SECURITY_LOGIN_RATE_LIMIT_MAX',
+    ]) {
+      expect(() => loadEnv(environment({ [key]: '0' }))).toThrow(new RegExp(key))
+      expect(() => loadEnv(environment({ [key]: '-1' }))).toThrow(new RegExp(key))
+      expect(() => loadEnv(environment({ [key]: 'abc' }))).toThrow(new RegExp(key))
+    }
   })
 
   it('ignora variables desconocidas', () => {

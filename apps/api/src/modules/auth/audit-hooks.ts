@@ -1,15 +1,24 @@
 import { createAuthMiddleware } from 'better-auth/api'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import type { Logger } from 'pino'
+import type { Env } from '../../config/env.js'
 import type * as schema from '../../db/schema/index.js'
+import { getClientIp } from '../../http/security/client-ip.js'
 import { createAuditService } from './audit.js'
 
 export type CreateAuthAuditHookOptions = {
   db: NodePgDatabase<typeof schema>
   logger: Logger
+  trustProxy?: Env['TRUST_PROXY']
+  nodeEnv?: Env['NODE_ENV']
 }
 
-export function createAuthAuditHook({ db, logger }: CreateAuthAuditHookOptions) {
+export function createAuthAuditHook({
+  db,
+  logger,
+  trustProxy = false,
+  nodeEnv = 'test',
+}: CreateAuthAuditHookOptions) {
   const audit = createAuditService({ db, logger })
 
   return createAuthMiddleware(async (ctx) => {
@@ -46,18 +55,9 @@ export function createAuthAuditHook({ db, logger }: CreateAuthAuditHookOptions) 
       entityType: 'users',
       entityId: user.id,
       after,
-      ipAddress: getClientIp(headers),
+      ipAddress: getClientIp(headers, trustProxy, nodeEnv),
       userAgent: headers.get('user-agent'),
       requestId: headers.get('x-request-id'),
     })
   })
-}
-
-function getClientIp(headers: Headers): string | null {
-  const forwarded = headers.get('x-forwarded-for')
-  if (forwarded !== null) {
-    return forwarded.split(',')[0]?.trim() ?? null
-  }
-
-  return headers.get('x-real-ip')
 }

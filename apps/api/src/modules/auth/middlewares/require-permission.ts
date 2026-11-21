@@ -32,6 +32,15 @@ export function createRequirePermission(
         return
       }
 
+      if (context.mustChangePassword) {
+        next(
+          new AppError('FORBIDDEN', 'Debes cambiar la contraseña temporal.', {
+            details: { reason: 'password_change_required' },
+          }),
+        )
+        return
+      }
+
       if (!hasPermission(context.permissions, requiredPermissions)) {
         next(
           new AppError('FORBIDDEN', 'No tienes permisos para esta acción.', {

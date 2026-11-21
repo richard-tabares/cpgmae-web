@@ -15,3 +15,7 @@ next-env.d.ts
 *.tsbuildinfo
 apps/web/src/styles/tokens.generated.css
 apps/web/src/lib/design-tokens/tokens.generated.ts
+
+apps/api/src/db/migrations/meta/*_snapshot.json
+
+apps/api/src/modules/openapi/openapi.snapshot.json
