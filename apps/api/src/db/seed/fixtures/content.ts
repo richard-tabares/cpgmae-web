@@ -1,4 +1,5 @@
 import type * as schema from '../../schema/index.js'
+import { NAVIGATION_MENUS, navigationItemsFor } from '../catalogs/navigation.js'
 import { fixtureIds as ids } from './ids.js'
 
 export const USER_FIXTURE: typeof schema.users.$inferInsert = {
@@ -212,34 +213,12 @@ export const GALLERY_ITEM_FIXTURES: (typeof schema.galleryItems.$inferInsert)[] 
   },
 ]
 
-export const MENU_FIXTURES: (typeof schema.menus.$inferInsert)[] = [
-  { id: ids.menu, name: 'Menú principal', slug: 'principal', location: 'header' },
-]
+export const MENU_FIXTURES: (typeof schema.menus.$inferInsert)[] = NAVIGATION_MENUS.map(
+  ({ id, name, slug, location }) => ({ id, name, slug, location }),
+)
 
-export const MENU_ITEM_FIXTURES: (typeof schema.menuItems.$inferInsert)[] = [
-  {
-    id: ids.menuItems[0],
-    menuId: ids.menu,
-    parentId: null,
-    label: 'Inicio',
-    linkType: 'internal',
-    url: '/',
-    target: '_self',
-    position: 0,
-    visible: true,
-  },
-  {
-    id: ids.menuItems[1],
-    menuId: ids.menu,
-    parentId: null,
-    label: 'Transparencia',
-    linkType: 'internal',
-    url: '/transparencia',
-    target: '_self',
-    position: 1,
-    visible: true,
-  },
-]
+export const MENU_ITEM_FIXTURES: (typeof schema.menuItems.$inferInsert)[] =
+  NAVIGATION_MENUS.flatMap(navigationItemsFor)
 
 export const REDIRECT_FIXTURES: (typeof schema.redirects.$inferInsert)[] = [
   {

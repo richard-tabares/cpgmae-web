@@ -19,8 +19,6 @@ export const fixtureIds = {
   documentVersions: [fixtureId(70), fixtureId(71)],
   gallery: fixtureId(80),
   galleryItems: [fixtureId(90), fixtureId(91)],
-  menu: fixtureId(100),
-  menuItems: [fixtureId(110), fixtureId(111)],
   redirect: fixtureId(120),
   event: fixtureId(130),
   faqs: [fixtureId(140), fixtureId(141)],

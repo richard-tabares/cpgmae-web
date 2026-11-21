@@ -12,7 +12,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
       { label: 'Quiénes Somos', href: '/institucional/quienes-somos' },
       { label: 'Misión y Visión', href: '/institucional/mision-vision' },
       { label: 'Objetivos específicos', href: '/institucional/objetivos' },
-      { label: 'Estructura Orgánica', href: '/transparencia/info-entidad' },
+      { label: 'Estructura Orgánica', href: '/institucional/estructura-organica' },
       { label: 'MIPG', href: '/institucional/mipg' },
       { label: 'Galería', href: '/galeria' },
     ],
@@ -77,6 +77,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
       { label: 'PQRSD', href: '/pqrsd' },
     ],
   },
+  { label: 'Noticias', href: '/noticias' },
 ]
 
 export const QUICK_LINKS: NavItem[] = [
@@ -144,5 +145,8 @@ export const SITE_MAP_GROUPS: { title: string; items: NavItem[] }[] = [
 ]
 
 export function flattenNav(items: NavItem[]): NavItem[] {
-  return items.flatMap((item) => [item, ...(item.children === undefined ? [] : flattenNav(item.children))])
+  return items.flatMap((item) => [
+    item,
+    ...(item.children === undefined ? [] : flattenNav(item.children)),
+  ])
 }

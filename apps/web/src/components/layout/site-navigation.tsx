@@ -19,7 +19,7 @@ function DesktopMenu({ items }: { items: NavItem[] }) {
 
   return (
     <nav aria-label="Menú principal" className="hidden lg:block">
-      <ul className="flex items-center gap-1">
+      <ul className="flex flex-wrap items-center justify-end gap-1">
         {items.map((item) => {
           const id = `submenu-${item.href.replaceAll('/', '-')}`
           const expanded = open === item.href

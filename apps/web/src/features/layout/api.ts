@@ -53,7 +53,9 @@ export async function getLayoutData(): Promise<{
         ? MAIN_NAVIGATION
         : menuToNavItems(headerMenu.tree),
     footerItems:
-      footerMenu === null || footerMenu.tree.length === 0 ? [] : menuToNavItems(footerMenu.tree),
+      footerMenu === null || footerMenu.tree.length === 0
+        ? MAIN_NAVIGATION
+        : menuToNavItems(footerMenu.tree),
     settings: settings.status === 'fulfilled' ? settings.value : {},
   }
 }

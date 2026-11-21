@@ -3,6 +3,7 @@ import { createDatabase } from '../../src/db/client.js'
 import { seedRbacWithDrizzle } from '../../src/db/seed/drizzle-rbac-store.js'
 import { seedCatalogsWithDrizzle } from '../../src/db/seed/seed-catalogs.js'
 import { seedFixturesWithDrizzle } from '../../src/db/seed/seed-fixtures.js'
+import { seedNavigationWithDrizzle } from '../../src/db/seed/seed-navigation.js'
 import { assertPostgres18 } from '../../src/db/postgres-version.js'
 import { resolveDatabaseUrl } from './database-url.js'
 
@@ -22,13 +23,16 @@ async function main(): Promise<void> {
     await assertPostgres18(database.pool)
     const rbac = await seedRbacWithDrizzle(database)
     const catalogs = await seedCatalogsWithDrizzle(database)
+    const navigation = test || fixtures ? null : await seedNavigationWithDrizzle(database)
     const fixtureResult = fixtures ? await seedFixturesWithDrizzle(database) : null
 
     const target = test ? 'cpgmae_test' : 'cpgmae_dev'
+    const navigationSummary =
+      navigation === null ? '' : `, ${navigation.menus} menús y ${navigation.items} ítems de menú`
     const fixturesSummary =
       fixtureResult === null ? '' : `, ${fixtureResult.rows} filas de fixtures`
     console.log(
-      `Seed aplicado en ${target}: ${rbac.roles} roles, ${rbac.permissions} permisos, ${rbac.assignments} asignaciones, ${catalogs.transparencySections} secciones de Transparencia y ${catalogs.settings} configuraciones${fixturesSummary}.`,
+      `Seed aplicado en ${target}: ${rbac.roles} roles, ${rbac.permissions} permisos, ${rbac.assignments} asignaciones, ${catalogs.transparencySections} secciones de Transparencia y ${catalogs.settings} configuraciones${navigationSummary}${fixturesSummary}.`,
     )
   } finally {
     await database.close()

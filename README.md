@@ -167,14 +167,14 @@ pnpm db:setup
 
 Comandos:
 
-| Comando                 | Descripción                                                                      |
-| :---------------------- | :------------------------------------------------------------------------------- |
-| `pnpm db:up`            | Inicia PostgreSQL 18 local.                                                      |
-| `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.                            |
-| `pnpm db:seed`          | Siembra roles, permisos, catálogos y configuración inicial de forma idempotente. |
-| `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción.                 |
-| `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                   |
-| `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.                            |
+| Comando                 | Descripción                                                                             |
+| :---------------------- | :-------------------------------------------------------------------------------------- |
+| `pnpm db:up`            | Inicia PostgreSQL 18 local.                                                             |
+| `pnpm db:migrate`       | Aplica las migraciones pendientes sobre `cpgmae_dev`.                                   |
+| `pnpm db:seed`          | Siembra roles, permisos, catálogos, menús y configuración inicial de forma idempotente. |
+| `pnpm db:seed:fixtures` | Siembra catálogos, menús y fixtures de desarrollo; falla en producción.                 |
+| `pnpm db:setup`         | Ejecuta migraciones y seed sobre `cpgmae_dev`.                                          |
+| `pnpm test:integration` | Ejecuta la suite de integración contra `cpgmae_test`.                                   |
 
 - La API no aplica migraciones ni seed al arrancar.
 - `db:setup:test`, `db:migrate --test` y `db:seed --test` operan sobre `cpgmae_test`.
@@ -228,8 +228,8 @@ La API revalida el portal mediante `POST /bff/revalidate` con `{ paths }` y `x-r
 > | `pnpm openapi:check` | Verifica que el documento OpenAPI coincida con el snapshot versionado. |
 > | `pnpm openapi:generate` | Regenera el snapshot OpenAPI después de un cambio de contrato intencional. |
 > | `pnpm db:migrate` | Aplica las migraciones pendientes sobre `cpgmae_dev`. |
-> | `pnpm db:seed` | Siembra roles, permisos, catálogos y configuración inicial. |
-> | `pnpm db:seed:fixtures` | Siembra catálogos y fixtures de desarrollo; falla en producción. |
+> | `pnpm db:seed` | Siembra roles, permisos, catálogos, menús y configuración inicial. |
+> | `pnpm db:seed:fixtures` | Siembra catálogos, menús y fixtures de desarrollo; falla en producción. |
 > | `pnpm db:setup` | Ejecuta migraciones y seed sobre `cpgmae_dev`. |
 > | `pnpm storage:init` | Crea y valida `UPLOAD_DIR` con permisos restringidos. |
 > | `pnpm --filter @cpgmae/api auth:bootstrap-admin` | Crea el primer administrador con las variables `BOOTSTRAP_ADMIN_*`. |
