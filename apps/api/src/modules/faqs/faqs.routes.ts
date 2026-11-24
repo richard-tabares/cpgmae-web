@@ -15,9 +15,11 @@ export function createAdminFaqsRouter(
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
+  router.put('/order', write, controller.reorder)
   router.get('/:id', read, controller.get)
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
+  router.post('/:id/restore', write, controller.restore)
 
   return router
 }

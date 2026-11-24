@@ -118,6 +118,19 @@ describe('rutas administrativas de usuarios', () => {
     expect(body.error.code).toBe('VALIDATION_ERROR')
   })
 
+  it('exige al menos un rol al crear un usuario', async () => {
+    const agent = request.agent(createAppWith({}))
+    const headers = await csrf(agent)
+    const response = await agent.post('/api/v1/admin/users').set(headers).send({
+      name: 'Nuevo',
+      email: 'nuevo@example.test',
+      password: 'temporal-12345',
+      roleIds: [],
+    })
+
+    expect(response.status).toBe(400)
+  })
+
   it('crea un usuario y devuelve la contraseña temporal', async () => {
     const create = vi.fn().mockResolvedValue({ user: user(), temporaryPassword: 'temporal-12345' })
     const agent = request.agent(createAppWith({ create }))
@@ -126,7 +139,7 @@ describe('rutas administrativas de usuarios', () => {
       name: 'Nuevo',
       email: 'nuevo@example.test',
       password: 'temporal-12345',
-      roleIds: [],
+      roleIds: ['323e4567-e89b-42d3-a456-426614174000'],
     })
 
     expect(response.status).toBe(201)

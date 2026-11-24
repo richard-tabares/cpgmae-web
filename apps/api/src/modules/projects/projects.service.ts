@@ -44,6 +44,7 @@ export function createProjectsService({
       url: projectPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 

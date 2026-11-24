@@ -39,6 +39,11 @@ function setup() {
       row = { ...row, deletedAt: new Date() }
       return row
     }),
+    restore: vi.fn(async () => {
+      row = { ...row, deletedAt: null }
+      return row
+    }),
+    reorder: vi.fn(async () => undefined),
   }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const service = createFaqsService({ repository: repository as never, audit })
@@ -88,6 +93,51 @@ describe('servicio de FAQ', () => {
     await expect(service.delete(FAQ_ID, actor)).resolves.toBeUndefined()
     repository.findById.mockResolvedValueOnce(undefined)
     await expect(service.delete(FAQ_ID, actor)).rejects.toThrow('No se encontró')
+  })
+})
+
+describe('servicio de FAQ — restauración y orden', () => {
+  it('restaura una FAQ eliminada', async () => {
+    const { service, repository, audit } = setup()
+    repository.findById.mockResolvedValueOnce(faqRow({ deletedAt: new Date() }))
+
+    const restored = await service.restore(FAQ_ID, actor)
+
+    expect(restored.deletedAt).toBeNull()
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'faq.restored' }),
+    )
+  })
+
+  it('reordena FAQs existentes', async () => {
+    const { service, repository, audit } = setup()
+
+    await service.reorderItems({ items: [{ id: FAQ_ID, position: 1 }] }, actor)
+
+    expect(repository.reorder).toHaveBeenCalledWith([{ id: FAQ_ID, position: 1 }])
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'faq.reordered' }),
+    )
+  })
+
+  it('rechaza reordenar FAQs eliminadas o repetidas', async () => {
+    const { service, repository } = setup()
+    repository.findById.mockResolvedValueOnce(faqRow({ deletedAt: new Date() }))
+    await expect(
+      service.reorderItems({ items: [{ id: FAQ_ID, position: 0 }] }, actor),
+    ).rejects.toThrow('eliminada')
+
+    await expect(
+      service.reorderItems(
+        {
+          items: [
+            { id: FAQ_ID, position: 0 },
+            { id: FAQ_ID, position: 1 },
+          ],
+        },
+        actor,
+      ),
+    ).rejects.toThrow('repetir')
   })
 })
 

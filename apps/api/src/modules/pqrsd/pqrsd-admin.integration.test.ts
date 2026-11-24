@@ -8,6 +8,7 @@ import request from 'supertest'
 import { afterEach, describe, expect, it } from 'vitest'
 import { errorResponseSchema } from '@cpgmae/contracts/common'
 import {
+  pqrsdAdminAssigneeListResponseSchema,
   pqrsdAdminDetailResponseSchema,
   pqrsdAdminListResponseSchema,
   pqrsdPublicResponseSchema,
@@ -307,6 +308,16 @@ describe('PQRSD administrativo', () => {
           .parse(byAssignee.body)
           .data.every((item) => item.assignedToId === target),
       ).toBe(true)
+
+      const assignees = await manager.agent.get('/api/v1/admin/pqrsd/assignees')
+      expect(assignees.status).toBe(200)
+      const candidates = pqrsdAdminAssigneeListResponseSchema.parse(assignees.body).data
+      expect(candidates).toContainEqual({
+        id: target,
+        name: 'Responsable Activo',
+        email: 'responsable@example.test',
+      })
+      expect(candidates.some((candidate) => candidate.id === inactive)).toBe(false)
 
       const assigned = await manager.agent
         .post(`/api/v1/admin/pqrsd/${pending.id}/assign`)

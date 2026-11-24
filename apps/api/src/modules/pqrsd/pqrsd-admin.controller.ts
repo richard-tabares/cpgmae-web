@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express'
 import {
+  pqrsdAdminAssigneeListResponseSchema,
   pqrsdAdminDetailResponseSchema,
   pqrsdAdminExportQuerySchema,
   pqrsdAdminListQuerySchema,
@@ -49,6 +50,12 @@ export function createPqrsdAdminController(service: PqrsdAdminService) {
     get: async (request: Request, response: Response): Promise<void> => {
       const detail = await service.getById(idParam(request))
       response.status(200).json(pqrsdAdminDetailResponseSchema.parse({ data: detail, meta: {} }))
+    },
+    assignees: async (_request: Request, response: Response): Promise<void> => {
+      const assignees = await service.assignees()
+      response
+        .status(200)
+        .json(pqrsdAdminAssigneeListResponseSchema.parse({ data: assignees, meta: {} }))
     },
     assign: async (request: Request, response: Response): Promise<void> => {
       const input = parseInput(pqrsdAssignInputSchema, request.body)

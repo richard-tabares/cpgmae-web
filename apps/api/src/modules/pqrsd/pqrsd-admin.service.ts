@@ -36,6 +36,7 @@ type PqrsdAdminRepository = Pick<
   ReturnType<typeof createPqrsdRepository>,
   | 'adminList'
   | 'adminFindById'
+  | 'adminAssignees'
   | 'findUserById'
   | 'userPermissionKeys'
   | 'adminMessages'
@@ -314,6 +315,7 @@ export function createPqrsdAdminService({
       }
     },
     getById: (id: string) => detail(id),
+    assignees: () => repository.adminAssignees(),
     assign: async (id: string, input: PqrsdAssignInput, actor: PqrsdAdminActor) => {
       const row = await repository.adminFindById(id)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la PQRSD.')

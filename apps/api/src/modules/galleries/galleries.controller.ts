@@ -2,10 +2,13 @@ import {
   createGalleryItemSchema,
   createGallerySchema,
   deleteGalleryItemSchema,
+  galleryItemResponseSchema,
   galleryListQuerySchema,
   galleryListResponseSchema,
   galleryResponseSchema,
   publicGalleryListQuerySchema,
+  reorderGalleryItemsSchema,
+  updateGalleryItemSchema,
   updateGallerySchema,
 } from '@cpgmae/contracts/content'
 import type { Request, Response } from 'express'
@@ -58,7 +61,26 @@ export function createGalleriesController(service: GalleriesService) {
     addItem: async (request: Request, response: Response): Promise<void> => {
       const input = parseInput(createGalleryItemSchema, request.body)
       const item = await service.addItem(String(request.params.id), input, requestActor(request))
-      response.status(201).json({ data: item, meta: {} })
+      response.status(201).json(galleryItemResponseSchema.parse({ data: item, meta: {} }))
+    },
+    updateItem: async (request: Request, response: Response): Promise<void> => {
+      const input = parseInput(updateGalleryItemSchema, request.body)
+      const item = await service.updateItem(
+        String(request.params.id),
+        String(request.params.itemId),
+        input,
+        requestActor(request),
+      )
+      response.status(200).json(galleryItemResponseSchema.parse({ data: item, meta: {} }))
+    },
+    reorderItems: async (request: Request, response: Response): Promise<void> => {
+      const input = parseInput(reorderGalleryItemsSchema, request.body)
+      const gallery = await service.reorderItems(
+        String(request.params.id),
+        input,
+        requestActor(request),
+      )
+      response.status(200).json(galleryResponseSchema.parse({ data: gallery, meta: {} }))
     },
     deleteItem: async (request: Request, response: Response): Promise<void> => {
       const itemId =

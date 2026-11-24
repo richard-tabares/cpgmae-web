@@ -5,7 +5,9 @@ import type {
   GalleryItem,
   GalleryListQuery,
   PublicGalleryListQuery,
+  ReorderGalleryItemsInput,
   UpdateGalleryInput,
+  UpdateGalleryItemInput,
 } from '@cpgmae/contracts/content'
 import type { AuditService } from '../auth/audit.js'
 import type { MediaService } from '../media/media.service.js'
@@ -55,6 +57,7 @@ export function createGalleriesService({
       items: items.filter((item) => item.galleryId === row.id).map(toItem),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
@@ -237,6 +240,76 @@ export function createGalleriesService({
         requestId: actor.requestId,
       })
       return toItem(row)
+    },
+    updateItem: async (
+      galleryId: string,
+      itemId: string,
+      input: UpdateGalleryItemInput,
+      actor: Actor,
+    ) => {
+      const gallery = await repository.findById(galleryId)
+      if (gallery === undefined || gallery.deletedAt !== null) {
+        throw new AppError('NOT_FOUND', 'No se encontró la galería.')
+      }
+      const item = await repository.findItemById(itemId)
+      if (item === undefined || item.galleryId !== galleryId) {
+        throw new AppError('NOT_FOUND', 'No se encontró el elemento de la galería.')
+      }
+      if (input.altText !== undefined && input.altText.trim().length === 0) {
+        throw new AppError('VALIDATION_ERROR', 'El texto alternativo es obligatorio.')
+      }
+
+      const row = await repository.updateItem(itemId, {
+        ...(input.altText === undefined ? {} : { altText: input.altText }),
+        ...(input.caption === undefined ? {} : { caption: input.caption }),
+        ...(input.credit === undefined ? {} : { credit: input.credit }),
+      })
+      if (row === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró el elemento de la galería.')
+      }
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'gallery.item_updated',
+        entityType: 'galleries',
+        entityId: galleryId,
+        after: { itemId },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+      return toItem(row)
+    },
+    reorderItems: async (
+      galleryId: string,
+      input: ReorderGalleryItemsInput,
+      actor: Actor,
+    ) => {
+      const gallery = await repository.findById(galleryId)
+      if (gallery === undefined || gallery.deletedAt !== null) {
+        throw new AppError('NOT_FOUND', 'No se encontró la galería.')
+      }
+      const current = await repository.itemsFor([galleryId])
+      const byId = new Set(current.map((item) => item.id))
+      if (new Set(input.items.map((item) => item.id)).size !== input.items.length) {
+        throw new AppError('VALIDATION_ERROR', 'No se pueden repetir elementos en el orden.')
+      }
+      for (const entry of input.items) {
+        if (!byId.has(entry.id)) {
+          throw new AppError('VALIDATION_ERROR', 'Un elemento no pertenece a la galería.')
+        }
+      }
+      await repository.reorder(input.items)
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'gallery.items_reordered',
+        entityType: 'galleries',
+        entityId: galleryId,
+        after: { items: input.items },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+      return hydrateOne(gallery)
     },
     removeItem: async (galleryId: string, itemId: string, actor: Actor) => {
       const item = await repository.findItemById(itemId)

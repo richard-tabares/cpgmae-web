@@ -25,6 +25,7 @@ export const gallerySchema = z.object({
   items: z.array(galleryItemSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const galleryListQuerySchema = paginationQuerySchema
@@ -68,10 +69,34 @@ export const createGalleryItemSchema = z
   })
   .strict()
 
+export const updateGalleryItemSchema = z
+  .object({
+    altText: z.string().trim().min(1).max(500).optional(),
+    caption: z.string().trim().max(500).nullable().optional(),
+    credit: z.string().trim().max(200).nullable().optional(),
+  })
+  .strict()
+
+export const reorderGalleryItemsSchema = z
+  .object({
+    items: z
+      .array(
+        z
+          .object({
+            id: uuidSchema,
+            position: z.number().int().min(0),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict()
+
 export const deleteGalleryItemSchema = z.object({ itemId: uuidSchema }).strict()
 
 export const galleryResponseSchema = createItemEnvelopeSchema(gallerySchema)
 export const galleryListResponseSchema = createListEnvelopeSchema(gallerySchema)
+export const galleryItemResponseSchema = createItemEnvelopeSchema(galleryItemSchema)
 
 export type GalleryItem = z.infer<typeof galleryItemSchema>
 export type Gallery = z.infer<typeof gallerySchema>
@@ -80,4 +105,6 @@ export type PublicGalleryListQuery = z.infer<typeof publicGalleryListQuerySchema
 export type CreateGalleryInput = z.infer<typeof createGallerySchema>
 export type UpdateGalleryInput = z.infer<typeof updateGallerySchema>
 export type CreateGalleryItemInput = z.infer<typeof createGalleryItemSchema>
+export type UpdateGalleryItemInput = z.infer<typeof updateGalleryItemSchema>
+export type ReorderGalleryItemsInput = z.infer<typeof reorderGalleryItemsSchema>
 export type DeleteGalleryItemInput = z.infer<typeof deleteGalleryItemSchema>

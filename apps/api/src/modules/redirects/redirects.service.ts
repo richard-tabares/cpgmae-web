@@ -34,6 +34,7 @@ export function createRedirectsService({
       reason: row.reason,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
@@ -176,6 +177,30 @@ export function createRedirectsService({
         userAgent: actor.userAgent,
         requestId: actor.requestId,
       })
+    },
+    restore: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la redirección.')
+      if (row.deletedAt === null) return toRedirect(row)
+
+      await assertAvailable(row.fromPath, id)
+      await assertNoCycle(row.fromPath, row.toPath)
+
+      const restored = await repository.restore(id)
+      if (restored === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró la redirección.')
+      }
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'redirect.restored',
+        entityType: 'redirects',
+        entityId: id,
+        after: { deleted: false },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+      return toRedirect(restored)
     },
   }
 }

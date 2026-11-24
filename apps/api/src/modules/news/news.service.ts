@@ -116,6 +116,7 @@ export function createNewsService({
       tags,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 

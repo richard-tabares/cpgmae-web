@@ -577,6 +577,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "executedTotal": {
             "type": [
               "string",
@@ -620,6 +630,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "items"
         ],
         "type": "object"
@@ -635,6 +646,16 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "executedTotal": {
             "type": [
@@ -679,6 +700,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "items"
         ],
         "type": "object"
@@ -894,6 +916,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "executedTotal": {
             "type": [
               "string",
@@ -930,7 +962,8 @@
           "notes",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -946,6 +979,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "executedTotal": {
             "type": [
               "string",
@@ -982,7 +1025,8 @@
           "notes",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -1003,6 +1047,16 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "documents": {
             "items": {
@@ -1092,6 +1146,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "documents"
         ],
         "type": "object"
@@ -1114,6 +1169,16 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "documents": {
             "items": {
@@ -1203,6 +1268,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "documents"
         ],
         "type": "object"
@@ -1429,6 +1495,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "endDate": {
             "anyOf": [
               {
@@ -1510,7 +1586,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -1533,6 +1610,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "endDate": {
             "anyOf": [
               {
@@ -1614,7 +1701,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -2813,6 +2901,7 @@
             "items": {
               "$ref": "#/components/schemas/uuidSchema"
             },
+            "minItems": 1,
             "type": "array"
           }
         },
@@ -2883,6 +2972,16 @@
               "null"
             ]
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -2948,6 +3047,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "resources"
         ],
         "type": "object"
@@ -2962,6 +3062,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "description": {
@@ -3029,6 +3139,7 @@
           "url",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "resources"
         ],
         "type": "object"
@@ -3296,6 +3407,16 @@
               "null"
             ]
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -3354,7 +3475,8 @@
           "publicationDate",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -3370,6 +3492,16 @@
               "null"
             ]
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -3428,7 +3560,8 @@
           "publicationDate",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -3480,6 +3613,34 @@
         ],
         "type": "object"
       },
+      "documentCreateResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/documentSchemaOutput"
+          },
+          "meta": {
+            "additionalProperties": false,
+            "properties": {
+              "warnings": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "warnings"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "documentListQuerySchema": {
         "additionalProperties": false,
         "properties": {
@@ -3491,6 +3652,9 @@
             "maxLength": 80,
             "minLength": 1,
             "type": "string"
+          },
+          "includeDeleted": {
+            "type": "boolean"
           },
           "page": {
             "default": 1,
@@ -3586,6 +3750,16 @@
             "maximum": 9007199254740991,
             "type": "integer"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "minLength": 1,
             "type": "string"
@@ -3646,7 +3820,8 @@
           "accessibilityNotes",
           "transparencySectionCodes",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -3681,6 +3856,16 @@
             "maximum": 9007199254740991,
             "type": "integer"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "minLength": 1,
             "type": "string"
@@ -3741,7 +3926,8 @@
           "accessibilityNotes",
           "transparencySectionCodes",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4014,6 +4200,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "descriptionHtml": {
             "type": [
               "string",
@@ -4088,7 +4284,8 @@
           "status",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4111,6 +4308,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "descriptionHtml": {
             "type": [
               "string",
@@ -4185,7 +4392,8 @@
           "status",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4286,6 +4494,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -4310,7 +4528,8 @@
           "category",
           "position",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4330,6 +4549,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -4354,7 +4583,24 @@
           "category",
           "position",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
+        ],
+        "type": "object"
+      },
+      "galleryItemResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/galleryItemSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ],
         "type": "object"
       },
@@ -4545,6 +4791,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -4580,7 +4836,8 @@
           "coverMediaId",
           "items",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4599,6 +4856,16 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "description": {
             "type": [
@@ -4635,7 +4902,8 @@
           "coverMediaId",
           "items",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4739,6 +5007,9 @@
             "minLength": 1,
             "type": "string"
           },
+          "includeDeleted": {
+            "type": "boolean"
+          },
           "kind": {
             "$ref": "#/components/schemas/mediaKindSchema"
           },
@@ -4753,6 +5024,11 @@
             "maximum": 100,
             "minimum": 1,
             "type": "integer"
+          },
+          "q": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
           },
           "visibility": {
             "enum": [
@@ -4831,6 +5107,16 @@
               "null"
             ]
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "extension": {
             "minLength": 1,
             "type": "string"
@@ -4916,7 +5202,8 @@
           "caption",
           "credit",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -4949,6 +5236,16 @@
               "null"
             ]
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "extension": {
             "minLength": 1,
             "type": "string"
@@ -5034,7 +5331,8 @@
           "caption",
           "credit",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5054,6 +5352,34 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "mediaUploadResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/mediaSchemaOutput"
+          },
+          "meta": {
+            "additionalProperties": false,
+            "properties": {
+              "warnings": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "warnings"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
         "type": "object"
       },
       "menuItemResponseSchema": {
@@ -5077,6 +5403,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -5137,7 +5473,8 @@
           "visible",
           "warnings",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5147,6 +5484,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -5207,7 +5554,8 @@
           "visible",
           "warnings",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5304,6 +5652,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -5335,7 +5693,8 @@
           "location",
           "items",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5344,6 +5703,16 @@
         "properties": {
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
@@ -5376,7 +5745,8 @@
           "location",
           "items",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5398,6 +5768,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -5459,6 +5839,7 @@
           "warnings",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "children"
         ],
         "type": "object"
@@ -5475,6 +5856,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -5536,6 +5927,7 @@
           "warnings",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "children"
         ],
         "type": "object"
@@ -5820,6 +6212,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "excerpt": {
             "type": [
               "string",
@@ -5887,7 +6289,8 @@
           "categories",
           "tags",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -5924,6 +6327,16 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "excerpt": {
             "type": [
@@ -5992,7 +6405,8 @@
           "categories",
           "tags",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -6544,6 +6958,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "epigraph": {
             "minLength": 1,
             "type": "string"
@@ -6624,7 +7048,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -6634,6 +7059,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "epigraph": {
             "minLength": 1,
             "type": "string"
@@ -6714,7 +7149,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -6822,6 +7258,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "excerpt": {
             "type": [
               "string",
@@ -6886,7 +7332,8 @@
           "status",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -6902,6 +7349,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "excerpt": {
             "type": [
               "string",
@@ -6966,7 +7423,8 @@
           "status",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -7336,6 +7794,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -7407,7 +7875,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -7417,6 +7886,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -7488,7 +7967,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -7500,6 +7980,70 @@
           "otro"
         ],
         "type": "string"
+      },
+      "pqrsdAdminAssigneeListResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/pqrsdAdminAssigneeSchemaOutput"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "pqrsdAdminAssigneeSchema": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "pqrsdAdminAssigneeSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "type": "object"
       },
       "pqrsdAdminAssignmentSchema": {
         "properties": {
@@ -9528,6 +10072,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "descriptionHtml": {
             "type": [
               "string",
@@ -9609,7 +10163,8 @@
           "mediaId",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -9625,6 +10180,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "descriptionHtml": {
             "type": [
               "string",
@@ -9706,7 +10271,8 @@
           "mediaId",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -10194,6 +10760,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -10232,6 +10808,7 @@
           "items",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "tree"
         ],
         "type": "object"
@@ -10241,6 +10818,16 @@
         "properties": {
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
@@ -10280,6 +10867,7 @@
           "items",
           "createdAt",
           "updatedAt",
+          "deletedAt",
           "tree"
         ],
         "type": "object"
@@ -11275,6 +11863,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fromPath": {
             "minLength": 1,
             "type": "string"
@@ -11306,7 +11904,8 @@
           "statusCode",
           "reason",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -11316,6 +11915,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fromPath": {
             "minLength": 1,
             "type": "string"
@@ -11347,7 +11956,8 @@
           "statusCode",
           "reason",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -11371,6 +11981,68 @@
             "type": "number"
           }
         ]
+      },
+      "reorderFaqsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/uuidSchema"
+                },
+                "position": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "position"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "reorderGalleryItemsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/uuidSchema"
+                },
+                "position": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "position"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
       },
       "reorderMenuItemsSchema": {
         "additionalProperties": false,
@@ -11531,6 +12203,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -11584,7 +12266,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -11594,6 +12277,16 @@
           "createdAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
@@ -11647,7 +12340,8 @@
           "slug",
           "url",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -13600,6 +14294,39 @@
         },
         "type": "object"
       },
+      "updateGalleryItemSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
       "updateGallerySchema": {
         "additionalProperties": false,
         "properties": {
@@ -13633,6 +14360,52 @@
           "title": {
             "maxLength": 300,
             "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "updateMediaSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "private"
+            ],
             "type": "string"
           }
         },
@@ -19859,6 +20632,13 @@
               "minLength": 1,
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "includeDeleted",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -21810,6 +22590,15 @@
           },
           {
             "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "kind",
             "schema": {
               "$ref": "#/components/schemas/mediaKindSchema"
@@ -21824,6 +22613,13 @@
                 "private"
               ],
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeDeleted",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -29997,6 +30793,13 @@
               "maxLength": 80,
               "minLength": 1,
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeDeleted",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],

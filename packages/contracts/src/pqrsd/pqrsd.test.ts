@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  pqrsdAdminAssigneeListResponseSchema,
   pqrsdAdminExportQuerySchema,
   pqrsdAdminListQuerySchema,
   pqrsdAssignInputSchema,
@@ -70,6 +71,26 @@ describe('contratos PQRSD público', () => {
     expect(list.to).toBe('2026-03-31T23:59:59.999Z')
     expect(() => pqrsdAdminListQuerySchema.parse({ status: 'otro' })).toThrow()
     expect(pqrsdAdminExportQuerySchema.parse({ type: 'peticion' }).type).toBe('peticion')
+  })
+
+  it('valida la lista de responsables asignables', () => {
+    const response = pqrsdAdminAssigneeListResponseSchema.parse({
+      data: [
+        {
+          id: '00000000-0000-4000-8000-000000000001',
+          name: 'Gestor PQRSD',
+          email: 'gestor@example.test',
+        },
+      ],
+      meta: {},
+    })
+    expect(response.data[0]?.email).toBe('gestor@example.test')
+    expect(() =>
+      pqrsdAdminAssigneeListResponseSchema.parse({
+        data: [{ id: '00000000-0000-4000-8000-000000000001', name: 'Gestor' }],
+        meta: {},
+      }),
+    ).toThrow()
   })
 
   it('exige un responsable y valida prórrogas', () => {

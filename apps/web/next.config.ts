@@ -8,6 +8,7 @@ const proxyUrl = (
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  transpilePackages: ['@cpgmae/api-client', '@cpgmae/contracts'],
   rewrites() {
     if (proxyUrl === undefined) return []
     return {

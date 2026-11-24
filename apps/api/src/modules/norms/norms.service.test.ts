@@ -153,6 +153,11 @@ describe('servicio de normas', () => {
     expect(mediaService.setVisibility).toHaveBeenCalledWith(MEDIA_ID, 'public')
   })
 
+  it('exige enlace oficial o archivo al crear', async () => {
+    const { service } = setup()
+    await expect(service.create(input, actor)).rejects.toThrow('enlace oficial')
+  })
+
   it('rechaza duplicados, URLs y medios inválidos', async () => {
     const { service, repository, mediaService } = setup()
     repository.normExists.mockResolvedValueOnce(true)

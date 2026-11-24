@@ -37,7 +37,10 @@ export const createUserSchema = z
     name: z.string().trim().min(1).max(120),
     email: z.email(),
     password: z.string().min(12).max(128),
-    roleIds: z.array(uuidSchema).default([]),
+    roleIds: z
+      .array(uuidSchema)
+      .min(1, 'Asigna al menos un rol.')
+      .default([]),
   })
   .strict()
 

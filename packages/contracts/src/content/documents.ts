@@ -1,7 +1,12 @@
 import { z } from 'zod'
-import { createItemEnvelopeSchema, createListEnvelopeSchema } from '../common/envelope.js'
+import {
+  createEnvelopeSchema,
+  createItemEnvelopeSchema,
+  createListEnvelopeSchema,
+} from '../common/envelope.js'
 import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
+import { booleanQuerySchema } from './shared.js'
 
 const slugSchema = z
   .string()
@@ -29,6 +34,7 @@ export const documentSchema = z.object({
   transparencySectionCodes: z.array(z.string().min(1)),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const documentVersionSchema = z.object({
@@ -56,6 +62,7 @@ export const documentListQuerySchema = paginationQuerySchema
     q: z.string().trim().min(1).max(120).optional(),
     documentType: z.string().trim().min(1).max(80).optional(),
     sectionCode: z.string().trim().min(1).max(80).optional(),
+    includeDeleted: booleanQuerySchema,
   })
   .strict()
 
@@ -101,6 +108,10 @@ export const createDocumentVersionSchema = z
 
 export const documentResponseSchema = createItemEnvelopeSchema(documentSchema)
 export const documentListResponseSchema = createListEnvelopeSchema(documentSchema)
+export const documentCreateResponseSchema = createEnvelopeSchema(
+  documentSchema,
+  z.object({ warnings: z.array(z.string()) }),
+)
 export const documentVersionResponseSchema = createItemEnvelopeSchema(documentVersionSchema)
 export const documentVersionListResponseSchema = createListEnvelopeSchema(documentVersionSchema)
 export const publicDocumentVersionListResponseSchema = createListEnvelopeSchema(

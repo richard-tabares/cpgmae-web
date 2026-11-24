@@ -75,6 +75,7 @@ export function createBudgetsService({
       url: budgetPath(row.year),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 

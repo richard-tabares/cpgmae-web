@@ -41,6 +41,20 @@ function setup() {
     }),
     list: vi.fn(async () => ({ rows: created === undefined ? [] : [created], total: 1 })),
     findById: vi.fn(async () => created),
+    findByIdIncludingDeleted: vi.fn(async () => created),
+    update: vi.fn(async (_id: string, patch: Record<string, unknown>) => {
+      if (created !== undefined) {
+        Object.assign(created, patch, { updatedAt: new Date('2026-11-21T12:00:00.000Z') })
+      }
+      return created
+    }),
+    restore: vi.fn(async () => {
+      if (created !== undefined) {
+        created.deletedAt = null
+        created.visibility = 'private'
+      }
+      return created
+    }),
     softDelete: vi.fn(async () => created),
     setVisibility: vi.fn(async (_id: string, visibility: string) => {
       if (created !== undefined) created.visibility = visibility
@@ -159,7 +173,59 @@ describe('servicio de medios', () => {
     repository.countDocumentReferences.mockResolvedValue(1)
     await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('documento')
 
-    const list = await service.list({ page: 1, pageSize: 20 })
+    const list = await service.list({ page: 1, pageSize: 20, includeDeleted: true })
     expect(list.meta.total).toBe(1)
+    expect(repository.list).toHaveBeenCalledWith(expect.objectContaining({ includeDeleted: true }))
+  })
+
+  it('actualiza metadatos y visibilidad del medio', async () => {
+    await uploadDir()
+    const { service, audit } = setup()
+    const uploaded = await service.upload(
+      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+      actor,
+    )
+
+    const updated = await service.update(
+      uploaded.media.id,
+      { altText: '  Nueva descripción  ', visibility: 'public' },
+      actor,
+    )
+
+    expect(updated.altText).toBe('Nueva descripción')
+    expect(updated.visibility).toBe('public')
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.updated' }))
+  })
+
+  it('impide publicar una imagen sin texto alternativo', async () => {
+    await uploadDir()
+    const { service } = setup()
+    const uploaded = await service.upload(
+      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+      actor,
+    )
+
+    await expect(
+      service.update(uploaded.media.id, { altText: '   ', visibility: 'public' }, actor),
+    ).rejects.toThrow('texto alternativo')
+  })
+
+  it('restaura un medio eliminado y lo deja privado', async () => {
+    await uploadDir()
+    const { service, repository, audit } = setup()
+    const uploaded = await service.upload(
+      { buffer: pdf(), originalName: 'informe.pdf', mimeType: 'application/pdf' },
+      actor,
+    )
+
+    const row = await repository.findById()
+    if (row === undefined) throw new Error('Falta el medio')
+    row.deletedAt = new Date('2026-11-21T12:00:00.000Z')
+
+    const restored = await service.restore(uploaded.media.id, actor)
+
+    expect(restored.deletedAt).toBeNull()
+    expect(restored.visibility).toBe('private')
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.restored' }))
   })
 })

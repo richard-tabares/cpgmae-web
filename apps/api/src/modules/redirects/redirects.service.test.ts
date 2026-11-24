@@ -131,6 +131,24 @@ describe('servicio de redirecciones — ramas adicionales', () => {
     repository.findById.mockResolvedValueOnce(undefined)
     await expect(service.delete(REDIRECT_ID, actor)).rejects.toThrow('No se encontró')
   })
+
+  it('restaura una redirección eliminada', async () => {
+    const { service, repository } = setup()
+    repository.findById.mockResolvedValueOnce(redirectRow({ deletedAt: new Date() }))
+    repository.restore.mockImplementationOnce(async () => redirectRow())
+
+    const restored = await service.restore(REDIRECT_ID, actor)
+
+    expect(restored.deletedAt).toBeNull()
+    expect(repository.restore).toHaveBeenCalled()
+  })
+
+  it('no repite la restauración si ya está activa', async () => {
+    const { service, repository } = setup()
+    const restored = await service.restore(REDIRECT_ID, actor)
+    expect(restored.deletedAt).toBeNull()
+    expect(repository.restore).not.toHaveBeenCalled()
+  })
 })
 
 describe('resolución pública de redirecciones', () => {

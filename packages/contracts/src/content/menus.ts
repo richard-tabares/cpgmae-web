@@ -25,6 +25,7 @@ export const menuItemSchema = z.object({
   warnings: z.array(z.string()),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const menuSchema = z.object({
@@ -35,6 +36,7 @@ export const menuSchema = z.object({
   items: z.array(menuItemSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export type MenuTreeNode = z.infer<typeof menuItemSchema> & { children: MenuTreeNode[] }

@@ -135,6 +135,28 @@ describe('request exitoso', () => {
   })
 })
 
+describe('invocación de fetch', () => {
+  it('no invoca fetch como método del objeto de configuración', async () => {
+    let receiverWasValid = false
+    const strictFetch = function (this: unknown): Promise<Response> {
+      receiverWasValid = this === undefined || this === globalThis
+      if (!receiverWasValid) {
+        throw new TypeError('Illegal invocation')
+      }
+      return Promise.resolve(jsonResponse({ data: { id: itemId, name: 'Item' }, meta: {} }))
+    } as unknown as typeof fetch
+
+    const result = await request(createConfig(strictFetch), {
+      method: 'GET',
+      path: '/items/1',
+      schema: itemEnvelope,
+    })
+
+    expect(result).toEqual({ data: { id: itemId, name: 'Item' }, meta: {} })
+    expect(receiverWasValid).toBe(true)
+  })
+})
+
 describe('errores de respuesta', () => {
   it('convierte un error uniforme en HttpApiError', async () => {
     const fetchMock = vi.fn<typeof fetch>()

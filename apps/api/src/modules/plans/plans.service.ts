@@ -41,6 +41,7 @@ export function createPlansService({
       url: planPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 

@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { createItemEnvelopeSchema, createListEnvelopeSchema } from '../common/envelope.js'
+import {
+  createEnvelopeSchema,
+  createItemEnvelopeSchema,
+  createListEnvelopeSchema,
+  emptyMetaSchema,
+} from '../common/envelope.js'
 import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
 
@@ -197,6 +202,10 @@ export const pqrsdAdminUserRefSchema = z.object({
   name: z.string().min(1),
 })
 
+export const pqrsdAdminAssigneeSchema = pqrsdAdminUserRefSchema.extend({
+  email: z.email(),
+})
+
 export const pqrsdAdminListItemSchema = z.object({
   id: uuidSchema,
   radicado: z.string().min(1),
@@ -350,9 +359,14 @@ export const pqrsdReportSchema = z.object({
 export const pqrsdAdminListResponseSchema = createListEnvelopeSchema(pqrsdAdminListItemSchema)
 export const pqrsdAdminDetailResponseSchema = createItemEnvelopeSchema(pqrsdAdminDetailSchema)
 export const pqrsdAdminMessageResponseSchema = createItemEnvelopeSchema(pqrsdAdminMessageSchema)
+export const pqrsdAdminAssigneeListResponseSchema = createEnvelopeSchema(
+  z.array(pqrsdAdminAssigneeSchema),
+  emptyMetaSchema,
+)
 export const pqrsdReportResponseSchema = createItemEnvelopeSchema(pqrsdReportSchema)
 
 export type PqrsdAdminUserRef = z.infer<typeof pqrsdAdminUserRefSchema>
+export type PqrsdAdminAssignee = z.infer<typeof pqrsdAdminAssigneeSchema>
 export type PqrsdAdminListItem = z.infer<typeof pqrsdAdminListItemSchema>
 export type PqrsdAdminDetail = z.infer<typeof pqrsdAdminDetailSchema>
 export type PqrsdAdminMessage = z.infer<typeof pqrsdAdminMessageSchema>

@@ -125,6 +125,22 @@ export function createGalleriesRepository(db: NodePgDatabase<typeof schema>) {
       const [row] = await db.insert(schema.galleryItems).values(values).returning()
       return row
     },
+    updateItem: async (id: string, patch: Partial<typeof schema.galleryItems.$inferInsert>) => {
+      const [row] = await db
+        .update(schema.galleryItems)
+        .set({ ...patch, updatedAt: new Date() })
+        .where(eq(schema.galleryItems.id, id))
+        .returning()
+      return row
+    },
+    reorder: async (entries: { id: string; position: number }[]) => {
+      for (const entry of entries) {
+        await db
+          .update(schema.galleryItems)
+          .set({ position: entry.position, updatedAt: new Date() })
+          .where(eq(schema.galleryItems.id, entry.id))
+      }
+    },
     deleteItem: async (id: string) => {
       await db.delete(schema.galleryItems).where(eq(schema.galleryItems.id, id))
     },

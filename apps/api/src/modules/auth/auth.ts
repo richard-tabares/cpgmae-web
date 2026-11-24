@@ -14,6 +14,7 @@ import {
   createLoginAttemptsAfterHook,
   createLoginAttemptsBeforeHook,
 } from './login-attempts-hooks.js'
+import { createPasswordStateHook } from './password-state-hooks.js'
 
 const authSchema = {
   ...schema,
@@ -48,6 +49,7 @@ function buildAuth(
     trustProxy: env.TRUST_PROXY,
     nodeEnv: env.NODE_ENV,
   })
+  const passwordStateHook = createPasswordStateHook({ db, logger })
 
   const trustedOrigins = [
     env.BETTER_AUTH_URL,
@@ -130,6 +132,7 @@ function buildAuth(
         logger,
       }),
       after: createAuthMiddleware(async (ctx) => {
+        await passwordStateHook(ctx)
         await auditHook(ctx)
         await loginAttemptsAfterHook(ctx)
       }),

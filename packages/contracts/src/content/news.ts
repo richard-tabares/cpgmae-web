@@ -41,6 +41,7 @@ export const newsSchema = z.object({
   tags: z.array(newsTagSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const newsListQuerySchema = paginationQuerySchema

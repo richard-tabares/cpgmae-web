@@ -29,6 +29,7 @@ export const projectSchema = z.object({
   url: z.string().min(1),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const projectListQuerySchema = paginationQuerySchema

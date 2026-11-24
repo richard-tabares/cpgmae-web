@@ -17,6 +17,7 @@ export function createAdminPqrsdRouter(
 
   router.get('/reports/export.csv', exportPermission, controller.exportCsv)
   router.get('/reports', read, controller.report)
+  router.get('/assignees', read, controller.assignees)
   router.get('/', read, controller.list)
   router.get('/:id/attachments/:attachmentId', read, controller.downloadAttachment)
   router.post('/:id/assign', assign, controller.assign)

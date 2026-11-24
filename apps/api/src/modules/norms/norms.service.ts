@@ -58,6 +58,7 @@ export function createNormsService({
       url: normPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 
@@ -158,6 +159,12 @@ export function createNormsService({
     create: async (input: CreateNormInput, actor: Actor) => {
       await assertUnique(input.type, input.number, input.year)
       await assertSlugAvailable(input.slug)
+      if (input.officialUrl === undefined && (input.mediaId === undefined || input.mediaId === null)) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Agrega un enlace oficial o un archivo descargable.',
+        )
+      }
       await assertMedia(input.mediaId)
       const row = await repository.create({
         type: input.type,

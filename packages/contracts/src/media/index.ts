@@ -1,7 +1,12 @@
 import { z } from 'zod'
-import { createItemEnvelopeSchema, createListEnvelopeSchema } from '../common/envelope.js'
+import {
+  createEnvelopeSchema,
+  createItemEnvelopeSchema,
+  createListEnvelopeSchema,
+} from '../common/envelope.js'
 import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
+import { booleanQuerySchema } from '../content/shared.js'
 
 export const MEDIA_KINDS = ['image', 'document'] as const
 export const THUMBNAIL_SIZES = [320, 768, 1280] as const
@@ -30,14 +35,34 @@ export const mediaSchema = z.object({
   credit: z.string().nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const mediaListQuerySchema = paginationQuerySchema
   .extend({
+    q: z.string().trim().min(1).max(120).optional(),
     kind: mediaKindSchema.optional(),
+    visibility: z.enum(['public', 'private']).optional(),
+    includeDeleted: booleanQuerySchema,
+  })
+  .strict()
+
+export const updateMediaSchema = z
+  .object({
+    altText: z.string().trim().max(300).nullable().optional(),
+    caption: z.string().trim().max(300).nullable().optional(),
+    credit: z.string().trim().max(200).nullable().optional(),
     visibility: z.enum(['public', 'private']).optional(),
   })
   .strict()
+  .refine(
+    (input) =>
+      input.altText !== undefined ||
+      input.caption !== undefined ||
+      input.credit !== undefined ||
+      input.visibility !== undefined,
+    'Indica al menos un cambio.',
+  )
 
 export const mediaUploadFieldsSchema = z
   .object({
@@ -59,6 +84,10 @@ export const publicMediaMetaSchema = z.object({
 
 export const mediaResponseSchema = createItemEnvelopeSchema(mediaSchema)
 export const mediaListResponseSchema = createListEnvelopeSchema(mediaSchema)
+export const mediaUploadResponseSchema = createEnvelopeSchema(
+  mediaSchema,
+  z.object({ warnings: z.array(z.string()) }),
+)
 export const publicMediaMetaResponseSchema = createItemEnvelopeSchema(publicMediaMetaSchema)
 
 export type Media = z.infer<typeof mediaSchema>
@@ -66,3 +95,4 @@ export type MediaKind = z.infer<typeof mediaKindSchema>
 export type ThumbnailSize = z.infer<typeof thumbnailSizeSchema>
 export type MediaListQuery = z.infer<typeof mediaListQuerySchema>
 export type MediaUploadFields = z.infer<typeof mediaUploadFieldsSchema>
+export type UpdateMediaInput = z.infer<typeof updateMediaSchema>

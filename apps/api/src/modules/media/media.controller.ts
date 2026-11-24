@@ -5,6 +5,7 @@ import {
   mediaUploadFieldsSchema,
   publicMediaMetaResponseSchema,
   thumbnailSizeSchema,
+  updateMediaSchema,
 } from '@cpgmae/contracts/media'
 import type { Request, Response } from 'express'
 import { AppError } from '../../http/errors/app-error.js'
@@ -47,6 +48,19 @@ export function createMediaController(service: MediaService) {
     },
     get: async (request: Request, response: Response): Promise<void> => {
       const media = await service.getById(String(request.params.id))
+      response.status(200).json(mediaResponseSchema.parse({ data: media, meta: {} }))
+    },
+    update: async (request: Request, response: Response): Promise<void> => {
+      const input = parseInput(updateMediaSchema, request.body)
+      const media = await service.update(
+        String(request.params.id),
+        input,
+        requestActor(request),
+      )
+      response.status(200).json(mediaResponseSchema.parse({ data: media, meta: {} }))
+    },
+    restore: async (request: Request, response: Response): Promise<void> => {
+      const media = await service.restore(String(request.params.id), requestActor(request))
       response.status(200).json(mediaResponseSchema.parse({ data: media, meta: {} }))
     },
     meta: async (request: Request, response: Response): Promise<void> => {

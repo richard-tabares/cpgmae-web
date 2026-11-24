@@ -206,7 +206,8 @@ export async function request<T>(
   signal?.addEventListener('abort', onAbort, { once: true })
 
   try {
-    const response = await config.fetch(url, {
+    const { fetch: fetchImpl } = config
+    const response = await fetchImpl(url, {
       method,
       headers,
       body,

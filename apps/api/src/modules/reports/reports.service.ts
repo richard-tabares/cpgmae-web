@@ -40,6 +40,7 @@ export function createReportsService({
       url: reportPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 

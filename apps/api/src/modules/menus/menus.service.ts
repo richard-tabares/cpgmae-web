@@ -61,6 +61,7 @@ export function createMenusService({
       warnings: warningsFor(row.url, row.target),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
@@ -73,16 +74,20 @@ export function createMenusService({
       items: items.filter((item) => item.menuId === row.id).map(toItem),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
-  async function hydrate(rows: MenuRow[]): Promise<Menu[]> {
-    const items = await repository.itemsFor(rows.map((row) => row.id))
+  async function hydrate(rows: MenuRow[], includeDeletedItems = false): Promise<Menu[]> {
+    const items = await repository.itemsFor(
+      rows.map((row) => row.id),
+      includeDeletedItems,
+    )
     return rows.map((row) => toMenu(row, items))
   }
 
-  async function hydrateOne(row: MenuRow): Promise<Menu> {
-    const [menu] = await hydrate([row])
+  async function hydrateOne(row: MenuRow, includeDeletedItems = false): Promise<Menu> {
+    const [menu] = await hydrate([row], includeDeletedItems)
     if (menu === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
     return menu
   }
@@ -195,7 +200,7 @@ export function createMenusService({
     getById: async (id: string) => {
       const row = await repository.findById(id)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
-      return hydrateOne(row)
+      return hydrateOne(row, true)
     },
     getPublicByLocation: async (location: string): Promise<PublicMenu> => {
       const row = await repository.findByLocation(location)
@@ -232,6 +237,18 @@ export function createMenusService({
       }
       await repository.softDelete(id)
       await audit.record(auditData(actor, 'menu.deleted', id, { deleted: true }))
+    },
+    restore: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
+      if (row.deletedAt === null) return hydrateOne(row, true)
+      if (await repository.slugExists(row.slug, id)) {
+        throw new AppError('CONFLICT', 'El slug del menú fue reasignado.')
+      }
+      const restored = await repository.restore(id)
+      if (restored === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
+      await audit.record(auditData(actor, 'menu.restored', id, { deleted: false }))
+      return hydrateOne(restored, true)
     },
     createItem: async (menuId: string, input: CreateMenuItemInput, actor: Actor) => {
       const menu = await repository.findById(menuId)
@@ -291,6 +308,28 @@ export function createMenusService({
       }
       await repository.softDeleteItem(itemId)
       await audit.record(auditData(actor, 'menu.item_deleted', menuId, { itemId }))
+    },
+    restoreItem: async (menuId: string, itemId: string, actor: Actor) => {
+      const item = await repository.findItemById(itemId)
+      if (item === undefined || item.menuId !== menuId) {
+        throw new AppError('NOT_FOUND', 'No se encontró el ítem de menú.')
+      }
+      if (item.deletedAt === null) return toItem(item)
+
+      const restored = await repository.restoreItem(itemId)
+      if (restored === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró el ítem de menú.')
+      }
+
+      const parent =
+        restored.parentId === null ? null : await repository.findItemById(restored.parentId)
+      const finalRow =
+        parent !== null && parent !== undefined && parent.deletedAt === null
+          ? restored
+          : ((await repository.updateItem(itemId, { parentId: null })) ?? restored)
+
+      await audit.record(auditData(actor, 'menu.item_restored', menuId, { itemId }))
+      return toItem(finalRow)
     },
     reorderItems: async (menuId: string, input: ReorderMenuItemsInput, actor: Actor) => {
       const menu = await repository.findById(menuId)

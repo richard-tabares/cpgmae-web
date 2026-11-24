@@ -3,6 +3,8 @@ export { Badge } from './badge'
 export { Button } from './button'
 export { Checkbox } from './checkbox'
 export { CheckboxGroup } from './checkbox-group'
+export { ConfirmDialog } from './confirm-dialog'
+export { Dialog } from './dialog'
 export { EmptyState } from './empty-state'
 export { ErrorState } from './error-state'
 export { Field, getFieldDescribedBy, getFieldDescriptionId, getFieldErrorId } from './field'
@@ -15,6 +17,16 @@ export { RadioGroup } from './radio-group'
 export { Select } from './select'
 export { Skeleton } from './skeleton'
 export { Spinner } from './spinner'
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from './table'
+export { Tabs } from './tabs'
 export { TextField } from './text-field'
 export { Textarea } from './textarea'
 export { ToastProvider, useToast } from './toast'
@@ -25,6 +37,8 @@ export type { BadgeProps, BadgeVariant } from './badge'
 export type { ButtonProps, ButtonVariant } from './button'
 export type { CheckboxProps } from './checkbox'
 export type { CheckboxGroupProps } from './checkbox-group'
+export type { ConfirmDialogProps } from './confirm-dialog'
+export type { DialogProps } from './dialog'
 export type { EmptyStateProps } from './empty-state'
 export type { ErrorStateProps } from './error-state'
 export type { FieldProps } from './field'
@@ -37,6 +51,8 @@ export type { RadioGroupProps } from './radio-group'
 export type { SelectProps } from './select'
 export type { SkeletonProps } from './skeleton'
 export type { SpinnerProps } from './spinner'
+export type { TableProps } from './table'
+export type { TabItem, TabsProps } from './tabs'
 export type { TextFieldProps } from './text-field'
 export type { TextareaProps } from './textarea'
 export type { ToastAction, ToastOptions, ToastVariant } from './toast'

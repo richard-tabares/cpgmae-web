@@ -17,6 +17,7 @@ describe('menuToNavItems', () => {
         warnings: [],
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
+        deletedAt: null,
         children: [
           {
             id: '2',
@@ -31,6 +32,7 @@ describe('menuToNavItems', () => {
             warnings: [],
             createdAt: '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-01T00:00:00.000Z',
+            deletedAt: null,
             children: [],
           },
         ],
@@ -48,6 +50,7 @@ describe('menuToNavItems', () => {
         warnings: [],
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
+        deletedAt: null,
         children: [],
       },
     ])

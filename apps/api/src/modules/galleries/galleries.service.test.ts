@@ -74,6 +74,12 @@ function setup() {
       items.push(row)
       return row
     }),
+    updateItem: vi.fn(async (id: string, patch: Record<string, unknown>) => {
+      const index = items.findIndex((item) => item.id === id)
+      items[index] = { ...(items[index] ?? {}), ...patch }
+      return items[index]
+    }),
+    reorder: vi.fn(async () => undefined),
     deleteItem: vi.fn(async () => undefined),
   }
   const mediaService = {
@@ -86,7 +92,7 @@ function setup() {
     mediaService: mediaService as unknown as MediaService,
     audit,
   })
-  return { service, repository, mediaService, items }
+  return { service, repository, mediaService, items, audit }
 }
 
 describe('servicio de galerías', () => {
@@ -151,6 +157,43 @@ describe('servicio de galerías', () => {
     await expect(service.getBySlug('galeria')).resolves.toMatchObject({ id: GALLERY_ID })
     repository.findBySlug.mockResolvedValueOnce(undefined)
     await expect(service.getBySlug('no-existe')).rejects.toThrow('No se encontró')
+  })
+})
+
+describe('servicio de galerías — elementos', () => {
+  it('actualiza y reordena elementos', async () => {
+    const { service, repository, audit } = setup()
+
+    const updated = await service.updateItem(
+      GALLERY_ID,
+      ITEM_ID,
+      { altText: 'Nueva foto', caption: 'Pie' },
+      actor,
+    )
+    expect(updated.altText).toBe('Nueva foto')
+    expect(updated.caption).toBe('Pie')
+
+    const gallery = await service.reorderItems(
+      GALLERY_ID,
+      { items: [{ id: ITEM_ID, position: 2 }] },
+      actor,
+    )
+    expect(gallery.items).toHaveLength(1)
+    expect(repository.reorder).toHaveBeenCalled()
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'gallery.items_reordered' }),
+    )
+  })
+
+  it('rechaza elementos ajenos al reordenar', async () => {
+    const { service } = setup()
+    await expect(
+      service.reorderItems(
+        GALLERY_ID,
+        { items: [{ id: '00000000-0000-4000-8000-000000000000', position: 0 }] },
+        actor,
+      ),
+    ).rejects.toThrow('no pertenece')
   })
 })
 

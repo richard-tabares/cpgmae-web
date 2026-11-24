@@ -61,6 +61,14 @@ export function createMenusRepository(db: NodePgDatabase<typeof schema>) {
         .returning()
       return row
     },
+    restore: async (id: string) => {
+      const [row] = await db
+        .update(schema.menus)
+        .set({ deletedAt: null, updatedAt: new Date() })
+        .where(eq(schema.menus.id, id))
+        .returning()
+      return row
+    },
     slugExists: async (slug: string, exceptId?: string) => {
       const [row] = await db
         .select({ id: schema.menus.id })
@@ -112,6 +120,14 @@ export function createMenusRepository(db: NodePgDatabase<typeof schema>) {
       const [row] = await db
         .update(schema.menuItems)
         .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(eq(schema.menuItems.id, id))
+        .returning()
+      return row
+    },
+    restoreItem: async (id: string) => {
+      const [row] = await db
+        .update(schema.menuItems)
+        .set({ deletedAt: null, updatedAt: new Date() })
         .where(eq(schema.menuItems.id, id))
         .returning()
       return row

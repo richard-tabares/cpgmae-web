@@ -58,6 +58,10 @@ function setup() {
       menu = { ...menu, deletedAt: new Date() }
       return menu
     }),
+    restore: vi.fn(async () => {
+      menu = { ...menu, deletedAt: null }
+      return menu
+    }),
     slugExists: vi.fn(async () => false),
     itemsFor: vi.fn(async () => items),
     findItemById: vi.fn(async (id: string): Promise<Record<string, unknown> | undefined> =>
@@ -76,6 +80,11 @@ function setup() {
     softDeleteItem: vi.fn(async (id: string) => {
       const index = items.findIndex((item) => item.id === id)
       items[index] = { ...(items[index] ?? {}), deletedAt: new Date() }
+      return items[index]
+    }),
+    restoreItem: vi.fn(async (id: string) => {
+      const index = items.findIndex((item) => item.id === id)
+      items[index] = { ...(items[index] ?? {}), deletedAt: null }
       return items[index]
     }),
     countItems: vi.fn(async () => items.filter((item) => item.deletedAt === null).length),
@@ -325,5 +334,24 @@ describe('servicio de menús — ramas adicionales', () => {
     items.push(itemRow({ id: CHILD_ID, parentId: PARENT_ID, label: 'Hijo visible' }))
     const menu = await service.getPublicByLocation('header')
     expect(menu.tree).toEqual([])
+  })
+
+  it('restaura menús e ítems eliminados', async () => {
+    const { service, repository, items, audit } = setup()
+    repository.findById.mockResolvedValueOnce(menuRow({ deletedAt: new Date() }))
+
+    const menu = await service.restore(MENU_ID, actor)
+    expect(menu.deletedAt).toBeNull()
+
+    items[0] = itemRow({ deletedAt: new Date() })
+    const item = await service.restoreItem(MENU_ID, PARENT_ID, actor)
+    expect(item.deletedAt).toBeNull()
+
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'menu.restored' }),
+    )
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'menu.item_restored' }),
+    )
   })
 })

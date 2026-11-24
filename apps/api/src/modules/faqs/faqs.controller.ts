@@ -4,6 +4,7 @@ import {
   faqListResponseSchema,
   faqResponseSchema,
   publicFaqListQuerySchema,
+  reorderFaqsSchema,
   updateFaqSchema,
 } from '@cpgmae/contracts/content'
 import type { Request, Response } from 'express'
@@ -43,6 +44,15 @@ export function createFaqsController(service: FaqsService) {
     },
     delete: async (request: Request, response: Response): Promise<void> => {
       await service.delete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
+    restore: async (request: Request, response: Response): Promise<void> => {
+      const faq = await service.restore(String(request.params.id), requestActor(request))
+      response.status(200).json(faqResponseSchema.parse({ data: faq, meta: {} }))
+    },
+    reorder: async (request: Request, response: Response): Promise<void> => {
+      const input = parseInput(reorderFaqsSchema, request.body)
+      await service.reorderItems(input, requestActor(request))
       response.status(204).send()
     },
   }

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, isNull } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 
@@ -9,13 +9,18 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return row
     },
     list: async (filters: {
+      q?: string
       kind?: 'image' | 'document'
       visibility?: 'public' | 'private'
+      includeDeleted?: boolean
       offset: number
       limit: number
     }) => {
       const condition = and(
-        isNull(schema.media.deletedAt),
+        filters.includeDeleted === true ? undefined : isNull(schema.media.deletedAt),
+        filters.q === undefined
+          ? undefined
+          : ilike(schema.media.originalName, `%${filters.q}%`),
         filters.kind === undefined ? undefined : eq(schema.media.kind, filters.kind),
         filters.visibility === undefined
           ? undefined
@@ -41,6 +46,30 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
         .from(schema.media)
         .where(and(eq(schema.media.id, id), isNull(schema.media.deletedAt)))
         .limit(1)
+      return row
+    },
+    findByIdIncludingDeleted: async (id: string) => {
+      const [row] = await db
+        .select()
+        .from(schema.media)
+        .where(eq(schema.media.id, id))
+        .limit(1)
+      return row
+    },
+    update: async (id: string, patch: Partial<typeof schema.media.$inferInsert>) => {
+      const [row] = await db
+        .update(schema.media)
+        .set({ ...patch, updatedAt: new Date() })
+        .where(eq(schema.media.id, id))
+        .returning()
+      return row
+    },
+    restore: async (id: string) => {
+      const [row] = await db
+        .update(schema.media)
+        .set({ deletedAt: null, visibility: 'private', updatedAt: new Date() })
+        .where(eq(schema.media.id, id))
+        .returning()
       return row
     },
     softDelete: async (id: string) => {

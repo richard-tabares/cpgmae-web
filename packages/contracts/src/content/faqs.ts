@@ -13,6 +13,7 @@ export const faqSchema = z.object({
   position: z.number().int().min(0),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const faqListQuerySchema = paginationQuerySchema
@@ -48,6 +49,21 @@ export const updateFaqSchema = z
   })
   .strict()
 
+export const reorderFaqsSchema = z
+  .object({
+    items: z
+      .array(
+        z
+          .object({
+            id: uuidSchema,
+            position: z.number().int().min(0),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict()
+
 export const faqResponseSchema = createItemEnvelopeSchema(faqSchema)
 export const faqListResponseSchema = createListEnvelopeSchema(faqSchema)
 
@@ -56,3 +72,4 @@ export type FaqListQuery = z.infer<typeof faqListQuerySchema>
 export type PublicFaqListQuery = z.infer<typeof publicFaqListQuerySchema>
 export type CreateFaqInput = z.infer<typeof createFaqSchema>
 export type UpdateFaqInput = z.infer<typeof updateFaqSchema>
+export type ReorderFaqsInput = z.infer<typeof reorderFaqsSchema>

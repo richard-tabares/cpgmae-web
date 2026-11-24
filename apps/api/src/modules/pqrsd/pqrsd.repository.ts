@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, ilike, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import { getTableColumns } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { alias } from 'drizzle-orm/pg-core'
@@ -244,6 +244,31 @@ export function createPqrsdRepository(db: NodePgDatabase<typeof schema>) {
         .where(eq(schema.pqrsdRequests.id, id))
         .limit(1)
       return row
+    },
+    adminAssignees: async () => {
+      return db
+        .selectDistinct({
+          id: schema.users.id,
+          name: schema.users.name,
+          email: schema.users.email,
+        })
+        .from(schema.users)
+        .innerJoin(schema.userRoles, eq(schema.userRoles.userId, schema.users.id))
+        .innerJoin(
+          schema.rolePermissions,
+          eq(schema.userRoles.roleId, schema.rolePermissions.roleId),
+        )
+        .innerJoin(
+          schema.permissions,
+          eq(schema.rolePermissions.permissionId, schema.permissions.id),
+        )
+        .where(
+          and(
+            eq(schema.users.isActive, true),
+            inArray(schema.permissions.key, ['pqrsd:write', 'system:all']),
+          ),
+        )
+        .orderBy(asc(schema.users.name))
     },
     findUserById: async (id: string) => {
       const [row] = await db

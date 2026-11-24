@@ -31,6 +31,7 @@ export const datasetSchema = z.object({
   url: z.string().min(1),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const datasetDetailSchema = datasetSchema.extend({

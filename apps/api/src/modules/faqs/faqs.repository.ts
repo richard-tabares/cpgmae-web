@@ -66,5 +66,21 @@ export function createFaqsRepository(db: NodePgDatabase<typeof schema>) {
         .returning()
       return row
     },
+    restore: async (id: string) => {
+      const [row] = await db
+        .update(schema.faqs)
+        .set({ deletedAt: null, updatedAt: new Date() })
+        .where(eq(schema.faqs.id, id))
+        .returning()
+      return row
+    },
+    reorder: async (entries: { id: string; position: number }[]) => {
+      for (const entry of entries) {
+        await db
+          .update(schema.faqs)
+          .set({ position: entry.position, updatedAt: new Date() })
+          .where(eq(schema.faqs.id, entry.id))
+      }
+    },
   }
 }

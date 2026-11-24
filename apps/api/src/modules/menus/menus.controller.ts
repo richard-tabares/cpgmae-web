@@ -48,6 +48,10 @@ export function createMenusController(service: MenusService) {
       await service.delete(String(request.params.id), requestActor(request))
       response.status(204).send()
     },
+    restore: async (request: Request, response: Response): Promise<void> => {
+      const menu = await service.restore(String(request.params.id), requestActor(request))
+      response.status(200).json(menuResponseSchema.parse({ data: menu, meta: {} }))
+    },
     createItem: async (request: Request, response: Response): Promise<void> => {
       const input = parseInput(createMenuItemSchema, request.body)
       const item = await service.createItem(String(request.params.id), input, requestActor(request))
@@ -70,6 +74,14 @@ export function createMenusController(service: MenusService) {
         requestActor(request),
       )
       response.status(204).send()
+    },
+    restoreItem: async (request: Request, response: Response): Promise<void> => {
+      const item = await service.restoreItem(
+        String(request.params.id),
+        String(request.params.itemId),
+        requestActor(request),
+      )
+      response.status(200).json(menuItemResponseSchema.parse({ data: item, meta: {} }))
     },
     reorderItems: async (request: Request, response: Response): Promise<void> => {
       const input = parseInput(reorderMenuItemsSchema, request.body)

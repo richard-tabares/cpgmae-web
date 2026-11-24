@@ -46,6 +46,7 @@ export function createDatasetsService({
       url: datasetPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
     }
   }
 

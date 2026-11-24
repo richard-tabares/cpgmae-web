@@ -31,6 +31,7 @@ export const redirectSchema = z.object({
   reason: z.string().nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  deletedAt: isoDateTimeSchema.nullable(),
 })
 
 export const redirectListQuerySchema = paginationQuerySchema

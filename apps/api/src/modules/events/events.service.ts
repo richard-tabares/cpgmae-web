@@ -55,6 +55,7 @@ export function createEventsService({
       url: eventPath(row.slug),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 

@@ -104,6 +104,15 @@ function repository(current: TestRow) {
       }),
     ),
     adminFindById: vi.fn((): Promise<TestRow | undefined> => Promise.resolve(value)),
+    adminAssignees: vi.fn(() =>
+      Promise.resolve([
+        {
+          id: '01900000-0000-7000-8000-000000000010',
+          name: 'Responsable',
+          email: 'responsable@example.test',
+        },
+      ]),
+    ),
     findUserById: vi.fn(
       (): Promise<
         | {
@@ -311,6 +320,21 @@ describe('servicio PQRSD administrativo', () => {
     expect(detail.assignments[0]?.assignedBy).toBeNull()
     expect(detail.attachments[0]?.visibility).toBe('internal')
     expect(detail.messages).toEqual([])
+  })
+
+  it('lista responsables activos con permiso de gestión', async () => {
+    const fake = repository(row())
+    const { admin } = service(fake)
+
+    const assignees = await admin.assignees()
+    expect(assignees).toEqual([
+      {
+        id: '01900000-0000-7000-8000-000000000010',
+        name: 'Responsable',
+        email: 'responsable@example.test',
+      },
+    ])
+    expect(fake.repo.adminAssignees).toHaveBeenCalledTimes(1)
   })
 
   it('asigna solo responsables activos y con permiso', async () => {

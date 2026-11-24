@@ -6,6 +6,16 @@ import { afterEach } from 'vitest'
 MotionGlobalConfig.skipAnimations = true
 
 if (typeof window !== 'undefined') {
+  const dialogPrototype = window.HTMLDialogElement?.prototype
+  if (dialogPrototype !== undefined && typeof dialogPrototype.showModal !== 'function') {
+    dialogPrototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.open = true
+    }
+    dialogPrototype.close = function close(this: HTMLDialogElement) {
+      this.open = false
+    }
+  }
+
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) =>

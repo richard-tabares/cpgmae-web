@@ -18,10 +18,12 @@ export function createAdminMenusRouter(
   router.get('/:id', read, controller.get)
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
+  router.post('/:id/restore', write, controller.restore)
   router.post('/:id/items', write, controller.createItem)
   router.put('/:id/items/order', write, controller.reorderItems)
   router.patch('/:id/items/:itemId', write, controller.updateItem)
   router.delete('/:id/items/:itemId', write, controller.deleteItem)
+  router.post('/:id/items/:itemId/restore', write, controller.restoreItem)
 
   return router
 }

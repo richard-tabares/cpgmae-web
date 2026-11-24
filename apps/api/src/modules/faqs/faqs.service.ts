@@ -3,6 +3,7 @@ import type {
   Faq,
   FaqListQuery,
   PublicFaqListQuery,
+  ReorderFaqsInput,
   UpdateFaqInput,
 } from '@cpgmae/contracts/content'
 import type { AuditService } from '../auth/audit.js'
@@ -32,6 +33,7 @@ export function createFaqsService({
       position: row.position,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
@@ -129,6 +131,47 @@ export function createFaqsService({
         entityType: 'faqs',
         entityId: id,
         after: { deleted: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
+    restore: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la FAQ.')
+      if (row.deletedAt === null) return toFaq(row)
+
+      const restored = await repository.restore(id)
+      if (restored === undefined) throw new AppError('NOT_FOUND', 'No se encontró la FAQ.')
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'faq.restored',
+        entityType: 'faqs',
+        entityId: id,
+        after: { deleted: false },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+      return toFaq(restored)
+    },
+    reorderItems: async (input: ReorderFaqsInput, actor: Actor) => {
+      if (new Set(input.items.map((item) => item.id)).size !== input.items.length) {
+        throw new AppError('VALIDATION_ERROR', 'No se pueden repetir FAQs en el orden.')
+      }
+      for (const entry of input.items) {
+        const row = await repository.findById(entry.id)
+        if (row === undefined || row.deletedAt !== null) {
+          throw new AppError('VALIDATION_ERROR', 'Una FAQ no existe o está eliminada.')
+        }
+      }
+      await repository.reorder(input.items)
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'faq.reordered',
+        entityType: 'faqs',
+        entityId: 'bulk',
+        after: { items: input.items },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
         requestId: actor.requestId,

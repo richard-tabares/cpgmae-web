@@ -48,6 +48,7 @@ export function createDocumentsService({
       transparencySectionCodes: sections,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
     }
   }
 
@@ -79,6 +80,7 @@ export function createDocumentsService({
         q: query.q,
         documentType: query.documentType,
         sectionCode: query.sectionCode,
+        includeDeleted: query.includeDeleted,
         offset: paginationOffset(query),
         limit: query.pageSize,
       })

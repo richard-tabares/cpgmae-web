@@ -1,5 +1,10 @@
 import { unlink } from 'node:fs/promises'
-import type { Media, MediaListQuery, ThumbnailSize } from '@cpgmae/contracts/media'
+import type {
+  Media,
+  MediaListQuery,
+  ThumbnailSize,
+  UpdateMediaInput,
+} from '@cpgmae/contracts/media'
 import type { AuditService } from '../auth/audit.js'
 import type { Actor } from '../users/users.service.js'
 import { AppError } from '../../http/errors/app-error.js'
@@ -106,8 +111,10 @@ export function createMediaService({
     },
     list: async (query: MediaListQuery) => {
       const { rows, total } = await repository.list({
+        q: query.q,
         kind: query.kind,
         visibility: query.visibility,
+        includeDeleted: query.includeDeleted,
         offset: paginationOffset(query),
         limit: query.pageSize,
       })
@@ -120,6 +127,67 @@ export function createMediaService({
       const row = await repository.findById(id)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
       return toMedia(row)
+    },
+    update: async (id: string, input: UpdateMediaInput, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+
+      const nextAltText = normalizeText(input.altText === undefined ? row.altText : input.altText)
+      const nextVisibility =
+        input.visibility ?? (row.visibility === 'public' ? 'public' : 'private')
+
+      if (
+        nextVisibility === 'public' &&
+        row.kind === 'image' &&
+        (nextAltText === null || nextAltText.length === 0)
+      ) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'El texto alternativo es obligatorio para imágenes públicas.',
+        )
+      }
+
+      const updated = await repository.update(id, {
+        ...(input.altText === undefined ? {} : { altText: nextAltText }),
+        ...(input.caption === undefined ? {} : { caption: normalizeText(input.caption) }),
+        ...(input.credit === undefined ? {} : { credit: normalizeText(input.credit) }),
+        ...(input.visibility === undefined ? {} : { visibility: input.visibility }),
+      })
+      if (updated === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'media.updated',
+        entityType: 'media',
+        entityId: id,
+        after: { altText: updated.altText, visibility: updated.visibility },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+
+      return toMedia(updated)
+    },
+    restore: async (id: string, actor: Actor) => {
+      const row = await repository.findByIdIncludingDeleted(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      if (row.deletedAt === null) return toMedia(row)
+
+      const restored = await repository.restore(id)
+      if (restored === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'media.restored',
+        entityType: 'media',
+        entityId: id,
+        after: { deleted: false },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+
+      return toMedia(restored)
     },
     getPublicMeta: async (id: string) => {
       const row = await repository.findById(id)
@@ -203,6 +271,7 @@ function toMedia(row: {
   credit: string | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
 }): Media {
   return {
     id: row.id,
@@ -222,7 +291,14 @@ function toMedia(row: {
     credit: row.credit,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
   }
+}
+
+function normalizeText(value: string | null): string | null {
+  if (value === null) return null
+  const trimmed = value.trim()
+  return trimmed.length === 0 ? null : trimmed
 }
 
 export type MediaService = ReturnType<typeof createMediaService>
