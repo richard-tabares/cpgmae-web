@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ilike, inArray, isNull, lte, ne } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
   function categoryIdsForSlug(slug: string) {
@@ -445,6 +446,15 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
         .innerJoin(schema.news, eq(schema.news.id, schema.newsTagLinks.newsId))
         .where(and(eq(schema.newsTagLinks.tagId, tagId), isNull(schema.news.deletedAt)))
       return row?.total ?? 0
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.news).where(eq(schema.news.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'news', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

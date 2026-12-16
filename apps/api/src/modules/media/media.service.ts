@@ -250,6 +250,40 @@ export function createMediaService({
     setVisibility: (id: string, visibility: 'public' | 'private') =>
       repository.setVisibility(id, visibility),
     findById: (id: string) => repository.findById(id),
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findByIdIncludingDeleted(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      if ((await repository.countAllReferences(id)) > 0) {
+        throw new AppError(
+          'CONFLICT',
+          'El medio está en uso por otro contenido y no se puede eliminar definitivamente.',
+        )
+      }
+      await repository.hardDelete(id)
+      const files = [
+        resolveMediaFile(uploadDir, row.storageKey),
+        ...[320, 768, 1280].map((size) =>
+          resolveMediaFile(uploadDir, thumbnailStorageKey(row.storageKey, size as 320 | 768 | 1280)),
+        ),
+      ]
+      await Promise.allSettled(files.map((file) => unlink(file)))
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'media.purged',
+        entityType: 'media',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

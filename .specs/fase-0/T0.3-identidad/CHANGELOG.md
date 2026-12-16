@@ -1,5 +1,14 @@
 # Changelog — Identidad CPGMAE
 
+## 2.0.0 — 2026-12-15
+
+- Se incorporó el tema oscuro con escala neutra y 26 tokens semánticos oscuros.
+- Se agregó el token semántico `overlay` para superposiciones en ambos temas.
+- Se amplió `contrastes.csv` con 36 pares del tema oscuro (D-01 a D-36).
+- Se mantuvieron los colores oficiales GOV.CO, el amarillo decorativo y los activos sin modificar.
+- Se documentó la impresión en tema claro para páginas con tema oscuro.
+- Se actualizaron el esquema estructural y la documentación de identidad.
+
 ## 1.1.0 — 2026-11-19
 
 - Se incorporaron los tokens de movimiento `motion.duration.*` y `motion.easing.*`.

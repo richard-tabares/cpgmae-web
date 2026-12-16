@@ -48,5 +48,9 @@ export function createRedirectsController(service: RedirectsService) {
       const redirect = await service.restore(String(request.params.id), requestActor(request))
       response.status(200).json(redirectResponseSchema.parse({ data: redirect, meta: {} }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

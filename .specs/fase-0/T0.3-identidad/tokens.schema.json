@@ -24,8 +24,8 @@
         "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
         "status": {"type": "string", "enum": ["En validación", "Aprobada", "Rechazada"]},
         "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
-        "theme": {"type": "string", "enum": ["light"]},
-        "darkTheme": {"type": "boolean", "const": false},
+        "theme": {"type": "string", "enum": ["light", "dark", "light-dark"]},
+        "darkTheme": {"type": "boolean"},
         "approval": {"type": "string"},
         "printCmyk": {"type": "boolean"},
         "favicon": {"type": "string"},
@@ -44,7 +44,16 @@
         "brand": {"type": "object"},
         "gov": {"type": "object"},
         "neutral": {"type": "object"},
-        "semantic": {"type": "object"}
+        "semantic": {"type": "object"},
+        "dark": {
+          "type": "object",
+          "required": ["neutral", "semantic"],
+          "properties": {
+            "neutral": {"type": "object"},
+            "semantic": {"type": "object"}
+          },
+          "additionalProperties": true
+        }
       },
       "additionalProperties": true
     },

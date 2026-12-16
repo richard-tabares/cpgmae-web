@@ -106,5 +106,58 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       ])
       return (documents[0]?.total ?? 0) + (versions[0]?.total ?? 0)
     },
+    countAllReferences: async (mediaId: string) => {
+      const [
+        documents,
+        versions,
+        news,
+        events,
+        galleries,
+        galleryItems,
+        contractDocuments,
+        norms,
+        normComments,
+        plans,
+        reports,
+        projects,
+        datasetResources,
+        pqrsdAttachments,
+      ] = await Promise.all([
+        db.select({ total: count() }).from(schema.documents).where(eq(schema.documents.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.documentVersions).where(eq(schema.documentVersions.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.news).where(eq(schema.news.coverMediaId, mediaId)),
+        db.select({ total: count() }).from(schema.events).where(eq(schema.events.coverMediaId, mediaId)),
+        db.select({ total: count() }).from(schema.galleries).where(eq(schema.galleries.coverMediaId, mediaId)),
+        db.select({ total: count() }).from(schema.galleryItems).where(eq(schema.galleryItems.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.contractDocuments).where(eq(schema.contractDocuments.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.norms).where(eq(schema.norms.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.normComments).where(eq(schema.normComments.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.plans).where(eq(schema.plans.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.reports).where(eq(schema.reports.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.projects).where(eq(schema.projects.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.datasetResources).where(eq(schema.datasetResources.mediaId, mediaId)),
+        db.select({ total: count() }).from(schema.pqrsdAttachments).where(eq(schema.pqrsdAttachments.mediaId, mediaId)),
+      ])
+      return [
+        documents,
+        versions,
+        news,
+        events,
+        galleries,
+        galleryItems,
+        contractDocuments,
+        norms,
+        normComments,
+        plans,
+        reports,
+        projects,
+        datasetResources,
+        pqrsdAttachments,
+      ].reduce((sum, rows) => sum + (rows[0]?.total ?? 0), 0)
+    },
+    hardDelete: async (id: string) => {
+      const [row] = await db.delete(schema.media).where(eq(schema.media.id, id)).returning()
+      return row
+    },
   }
 }

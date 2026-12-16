@@ -7,14 +7,16 @@ import { z } from 'zod'
 import type { Document } from '@cpgmae/contracts/content'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function DocumentRowActions({
   document,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   document: Document
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -81,6 +83,14 @@ export function DocumentRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/documents/${document.id}/permanent`}
+        resourceLabel="documento"
+        confirmText={document.title}
+        consequences="Se eliminarán también las versiones del documento. Los archivos permanecerán en Medios."
+        deleted={document.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar documento"

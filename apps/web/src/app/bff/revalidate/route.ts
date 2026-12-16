@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    revalidateTag('content', 'max')
+    revalidateTag('content', { expire: 0 })
     for (const path of parsed.data.paths) {
       revalidatePath(path)
     }

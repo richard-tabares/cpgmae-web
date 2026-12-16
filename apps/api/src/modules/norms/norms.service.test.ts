@@ -94,6 +94,8 @@ function setup() {
       norm = { ...norm, deletedAt: null }
       return norm
     }),
+    hardDelete: vi.fn(async () => norm),
+    countComments: vi.fn(async () => 0),
     createRedirect: vi.fn(async () => undefined),
     findCommentById: vi.fn(async (id: string): Promise<Record<string, unknown> | undefined> => {
       if (id === project.id) return project
@@ -280,4 +282,19 @@ describe('servicio de normas', () => {
     repository.findBySlug.mockResolvedValueOnce(undefined)
     await expect(service.publicComments('no-existe')).rejects.toThrow('No se encontró')
   })
+
+describe('servicio de normas — eliminación definitiva', () => {
+  it('bloquea normas con comentarios y purga las demás retiradas', async () => {
+    const { service, repository } = setup()
+    repository.findById.mockResolvedValueOnce(normRow({ deletedAt: new Date() }))
+    repository.countComments?.mockResolvedValueOnce(1)
+    await expect(service.permanentDelete(NORM_ID, actor)).rejects.toThrow('comentarios')
+
+    repository.findById.mockResolvedValueOnce(normRow({ deletedAt: new Date() }))
+    repository.countComments?.mockResolvedValueOnce(0)
+    await expect(service.permanentDelete(NORM_ID, actor)).resolves.toBeUndefined()
+    expect(repository.hardDelete).toHaveBeenCalledWith(NORM_ID, '/normatividad/norma')
+  })
+})
+
 })

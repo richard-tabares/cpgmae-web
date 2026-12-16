@@ -45,6 +45,7 @@
   --color-warning: #7A4B00;
   --color-focus: #004884;
   --color-focus-inverse: #FFFFFF;
+  --color-overlay: rgba(17, 17, 17, 0.6);
   --color-surface: #F7F7F7;
   --color-inverse: #FFFFFF;
   --color-link: #007A2B;
@@ -125,4 +126,75 @@
   --focus-offset: 2px;
   --focus-style: solid;
   --focus-width: 2px;
+}
+
+[data-theme='dark'] {
+  --color-dark-neutral-0: #0A0E0C;
+  --color-dark-neutral-100: #18211D;
+  --color-dark-neutral-200: #26332D;
+  --color-dark-neutral-300: #37473F;
+  --color-dark-neutral-400: #5A6B62;
+  --color-dark-neutral-50: #111714;
+  --color-dark-neutral-500: #82948A;
+  --color-dark-neutral-600: #A7B8AE;
+  --color-dark-neutral-700: #C9D4CE;
+  --color-dark-neutral-800: #E6ECE8;
+  --color-dark-neutral-900: #F7FAF8;
+  --color-danger: #C62828;
+  --color-danger-active: #A51C24;
+  --color-danger-hover: #D32F2F;
+  --color-action: #007A2B;
+  --color-action-active: #005A2B;
+  --color-action-hover: #006B25;
+  --color-background: #0A0E0C;
+  --color-border-control: #82948A;
+  --color-border: #26332D;
+  --color-error-bg: #3A1218;
+  --color-error: #FF8A93;
+  --color-info-bg: #11263F;
+  --color-info: #9EC5F0;
+  --color-success-bg: #12301D;
+  --color-success: #7FE08A;
+  --color-warning-bg: #3A2D0D;
+  --color-warning: #FFD166;
+  --color-focus: #80B4C6;
+  --color-focus-inverse: #FFFFFF;
+  --color-overlay: rgba(0, 0, 0, 0.7);
+  --color-surface: #111714;
+  --color-inverse: #FFFFFF;
+  --color-link: #3ACD3D;
+  --color-link-hover: #D9F7E0;
+  --color-foreground: #F7FAF8;
+  --color-muted: #A7B8AE;
+}
+
+@media print {
+  [data-theme='dark'] {
+    --color-danger: #B00020;
+    --color-danger-active: #730015;
+    --color-danger-hover: #8F001A;
+    --color-action: #007A2B;
+    --color-action-active: #005A2B;
+    --color-action-hover: #006B25;
+    --color-background: #FFFFFF;
+    --color-border-control: #767676;
+    --color-border: #D9D9D9;
+    --color-error-bg: #FDECEE;
+    --color-error: #B00020;
+    --color-info-bg: #E8EEF7;
+    --color-info: #004884;
+    --color-success-bg: #E8F5EC;
+    --color-success: #007A2B;
+    --color-warning-bg: #FFF4CC;
+    --color-warning: #7A4B00;
+    --color-focus: #004884;
+    --color-focus-inverse: #FFFFFF;
+    --color-overlay: rgba(17, 17, 17, 0.6);
+    --color-surface: #F7F7F7;
+    --color-inverse: #FFFFFF;
+    --color-link: #007A2B;
+    --color-link-hover: #006B25;
+    --color-foreground: #111111;
+    --color-muted: #595959;
+  }
 }

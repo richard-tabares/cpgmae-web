@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, ilike, isNull, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createFaqsRepository(db: NodePgDatabase<typeof schema>) {
   return {
@@ -81,6 +82,15 @@ export function createFaqsRepository(db: NodePgDatabase<typeof schema>) {
           .set({ position: entry.position, updatedAt: new Date() })
           .where(eq(schema.faqs.id, entry.id))
       }
+    },
+    hardDelete: async (id: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.faqs).where(eq(schema.faqs.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'faq', contentId: id, })
+        }
+        return row
+      })
     },
   }
 }

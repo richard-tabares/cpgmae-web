@@ -3,7 +3,7 @@ import Image from 'next/image'
 export function GovCoBar() {
   return (
     <div className="bg-gov-blue text-inverse">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2">
+      <div className="mx-auto flex h-8 max-w-7xl items-center gap-4 px-4">
         <a
           href="https://www.gov.co"
           className="inline-flex items-center gap-2 rounded-sm focus-visible:focus-ring-inverse"
@@ -11,14 +11,14 @@ export function GovCoBar() {
           target="_blank"
         >
           <Image
-            src="/assets/govco/logo-govco.svg"
+            src="/assets/govco/logo-govco-horizontal.png"
             alt="GOV.CO, Portal Único del Estado colombiano"
-            width={120}
-            height={28}
+            width={180}
+            height={55}
+            className="h-5 w-auto"
             priority
           />
         </a>
-        <span className="font-body text-body font-semibold">Portal institucional</span>
       </div>
     </div>
   )

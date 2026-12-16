@@ -170,6 +170,7 @@ export function createSearchRepository(db: NodePgDatabase<typeof schema>) {
         db
           .select({
             id: schema.searchDocuments.id,
+            contentId: schema.searchDocuments.contentId,
             type: schema.searchDocuments.contentType,
             title: schema.searchDocuments.title,
             summary: schema.searchDocuments.summary,

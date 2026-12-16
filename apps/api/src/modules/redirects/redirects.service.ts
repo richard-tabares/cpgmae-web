@@ -202,6 +202,27 @@ export function createRedirectsService({
       })
       return toRedirect(restored)
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la redirección.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      await repository.hardDelete(id)
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'redirect.purged',
+        entityType: 'redirects',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

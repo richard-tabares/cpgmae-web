@@ -52,6 +52,7 @@ export default async function NewsPage({
   const includeDeleted = readBool(params.includeDeleted)
   const featured = readBool(params.featured)
   const canWrite = hasPermission(session, 'news:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const [response, categoriesResponse] = await Promise.all([
     readAdmin('/admin/news', newsListResponseSchema, {
@@ -180,12 +181,13 @@ export default async function NewsPage({
                 <TableCell>
                   <ContentRowActions
                     id={item.id}
+                    title={item.title}
                     resource="news"
                     noun="Noticia"
                     deleted={item.deletedAt !== null}
                     editHref={`${BASE_PATH}/${item.id}`}
                     previewHref={`${BASE_PATH}/${item.id}/preview`}
-                    canWrite={canWrite}
+                    canWrite={canWrite} canPurge={canPurge}
                   />
                 </TableCell>
               </TableRow>

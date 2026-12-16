@@ -422,6 +422,33 @@ export function createNormsService({
         })),
       }
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la norma.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      if ((await repository.countComments(id)) > 0) {
+        throw new AppError(
+          'CONFLICT',
+          'La norma tiene comentarios normativos y no se puede eliminar definitivamente.',
+        )
+      }
+      await repository.hardDelete(id, normPath(row.slug))
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'norm.purged',
+        entityType: 'norms',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

@@ -42,6 +42,7 @@ export default async function GalleriesPage({
   const q = readParam(params.q)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'galleries:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/galleries', galleryListResponseSchema, {
     page,
@@ -124,7 +125,7 @@ export default async function GalleriesPage({
                   )}
                 </TableCell>
                 <TableCell>
-                  <GalleryRowActions gallery={item} canWrite={canWrite} />
+                  <GalleryRowActions gallery={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

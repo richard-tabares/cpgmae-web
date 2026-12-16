@@ -74,8 +74,8 @@ describe('TransparencyManager', () => {
   it('exige justificación al marcar una sección como no aplica', async () => {
     const user = userEvent.setup()
     const patch = vi.fn(() => Promise.resolve({ data: SECTION }))
-    mocks.adminMutate.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ patch }, {}),
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ patch }, {}),
     )
 
     renderManager()
@@ -109,22 +109,19 @@ describe('TransparencyManager', () => {
   it('busca contenido publicado y lo asocia a la sección', async () => {
     const user = userEvent.setup()
     const post = vi.fn(() => Promise.resolve({ data: item() }))
-    mocks.adminMutate.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ post }, {}),
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ post }, {}),
     )
     mocks.search.mockResolvedValue({
       data: {
         items: [
           {
-            id: CONTENT_ID,
-            type: 'page',
+            contentId: CONTENT_ID,
+            contentType: 'page',
             title: 'Página de prueba',
-            summary: null,
+            contentPublishedAt: '2026-01-01T00:00:00.000Z',
+            status: 'scheduled',
             url: '/institucional/pagina',
-            publishedAt: '2026-01-01T00:00:00.000Z',
-            category: null,
-            section: null,
-            highlight: '',
           },
         ],
         facets: { type: [], section: [], category: [], year: [] },
@@ -138,11 +135,11 @@ describe('TransparencyManager', () => {
     )
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Buscar' }))
-    await user.click(await within(dialog).findByRole('radio', { name: 'Página de prueba' }))
+    await user.click(await within(dialog).findByRole('radio', { name: /Página de prueba/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Agregar ítem' }))
 
-    expect(mocks.search).toHaveBeenCalledWith('/search', expect.anything(), {
-      query: { type: 'page', pageSize: 10, q: undefined },
+    expect(mocks.search).toHaveBeenCalledWith('/admin/transparency/content', expect.anything(), {
+      query: { contentType: 'page', q: undefined },
     })
     expect(post).toHaveBeenCalledWith(
       '/admin/transparency/items',
@@ -155,8 +152,8 @@ describe('TransparencyManager', () => {
   it('guarda el nuevo orden de los ítems', async () => {
     const user = userEvent.setup()
     const put = vi.fn(() => Promise.resolve(null))
-    mocks.adminMutateVoid.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ put }, {}),
+    mocks.adminMutateVoid.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ put }, {}),
     )
     const first = item()
     const second = item({

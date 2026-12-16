@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "version": "1.1.0",
+  "version": "2.0.0",
   "checks": {
     "archivos_requeridos": 14,
     "categorias_tokens": 9,
-    "tokens_color": 47,
+    "tokens_color": 85,
     "tokens_movimiento": 6,
-    "pares_contraste": 30,
+    "pares_contraste": 66,
     "activos": 5,
     "reglas_editoriales": 22,
     "temas_editoriales": 11,

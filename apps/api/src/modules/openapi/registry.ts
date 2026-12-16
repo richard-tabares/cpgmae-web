@@ -339,6 +339,13 @@ function adminCrud({
       summary: `Elimina ${tag}.`,
       responses: [noContent()],
     },
+    {
+      method: 'delete',
+      path: `${base}/{id}/permanent`,
+      tag,
+      summary: `Elimina definitivamente ${tag} retirados.`,
+      responses: [noContent()],
+    },
   ]
   if (preview) {
     operations.push({
@@ -933,6 +940,13 @@ const operations: OperationSpec[] = [
     summary: 'Elimina un medio.',
     responses: [noContent()],
   },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/media/{id}/permanent',
+    tag: 'Medios',
+    summary: 'Elimina definitivamente un medio retirado.',
+    responses: [noContent()],
+  },
   ...publicCollection({
     base: '/api/v1/documents',
     tag: 'Documentos',
@@ -1215,6 +1229,14 @@ const operations: OperationSpec[] = [
     tag: 'Transparencia',
     summary: 'Elimina la configuración de secciones.',
     responses: [noContent()],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/admin/transparency/content',
+    tag: 'Transparencia',
+    summary: 'Busca contenido activo para asociar a Transparencia.',
+    query: contracts.transparencyActiveContentQuerySchema,
+    responses: [ok(contracts.transparencyActiveContentResponseSchema)],
   },
   {
     method: 'get',

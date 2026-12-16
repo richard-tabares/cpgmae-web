@@ -543,6 +543,27 @@ export function createNewsService({
         '</rss>',
       ].join('')
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      await repository.hardDelete(id, newsPath(row.slug))
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'news.purged',
+        entityType: 'news',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

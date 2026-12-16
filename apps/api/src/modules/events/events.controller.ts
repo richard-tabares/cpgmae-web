@@ -53,5 +53,9 @@ export function createEventsController(service: EventsService) {
       const event = await service.restore(String(request.params.id), requestActor(request))
       response.status(200).json(eventResponseSchema.parse({ data: event, meta: {} }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

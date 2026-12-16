@@ -45,6 +45,7 @@ export default async function DocumentsPage({
   const sectionCode = readParam(params.sectionCode)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'documents:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const [response, sectionsResponse] = await Promise.all([
     readAdmin('/admin/documents', documentListResponseSchema, {
@@ -170,7 +171,7 @@ export default async function DocumentsPage({
                   )}
                 </TableCell>
                 <TableCell>
-                  <DocumentRowActions document={item} canWrite={canWrite} />
+                  <DocumentRowActions document={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

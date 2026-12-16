@@ -5,7 +5,7 @@ import { generateTokensCss, generateTokensTs, resolveTokenValue } from './genera
 
 function createFixture() {
   return {
-    meta: { version: '1.1.0', date: '2026-11-19' },
+    meta: { version: '1.1.0', date: '2026-11-19', darkTheme: false },
     color: {
       brand: {
         green: {
@@ -23,10 +23,24 @@ function createFixture() {
           primary: { $type: 'color', $value: '{color.neutral.900}' },
         },
         background: { $type: 'color', $value: '#FFFFFF' },
+        overlay: { $type: 'color', $value: 'rgba(17, 17, 17, 0.6)' },
         action: {
           danger: { $type: 'color', $value: '#B00020' },
         },
         focus: { $type: 'color', $value: '{color.gov.blue}' },
+      },
+      dark: {
+        neutral: {
+          '50': { $type: 'color', $value: '#111714' },
+        },
+        semantic: {
+          text: {
+            primary: { $type: 'color', $value: '{color.dark.neutral.50}' },
+          },
+          background: { $type: 'color', $value: '#0A0E0C' },
+          overlay: { $type: 'color', $value: 'rgba(0, 0, 0, 0.7)' },
+          focus: { $type: 'color', $value: '#80B4C6' },
+        },
       },
     },
     typography: {
@@ -120,6 +134,10 @@ describe('generador de tokens', () => {
     expect(first).toContain('--focus-width: 2px;')
     expect(first).toContain('--motion-duration-fast: 150ms;')
     expect(first).toContain('--ease-standard: cubic-bezier(0.2, 0, 0, 1);')
+    expect(first).toContain("[data-theme='dark'] {")
+    expect(first).toContain('--color-overlay: rgba(0, 0, 0, 0.7);')
+    expect(first).toContain('@media print {')
+    expect(first).toContain('--color-overlay: rgba(17, 17, 17, 0.6);')
   })
 
   it('genera TypeScript con versión y tokens resueltos', () => {
@@ -129,6 +147,9 @@ describe('generador de tokens', () => {
     expect(output).toContain('export const TOKENS_DATE = "2026-11-19"')
     expect(output).toContain('path: "color.semantic.text.primary"')
     expect(output).toContain('cssVar: "--color-foreground"')
+    expect(output).toContain('theme: "light"')
+    expect(output).toContain('path: "color.dark.semantic.text.primary"')
+    expect(output).toContain('theme: "dark"')
     expect(output).toContain('export const MOTION_DURATION')
     expect(output).toContain('fast: 0.15')
     expect(output).toContain('export const MOTION_EASING')
@@ -160,7 +181,24 @@ describe('generador de tokens', () => {
     expect(() => generateTokensCss(fixture)).toThrow(/no tiene variable CSS asignada/)
   })
 
-  it('genera los tokens reales de la identidad 1.1.0', () => {
+  it('exige un mapeo explícito para colores semánticos oscuros nuevos', () => {
+    const fixture = createFixture()
+    const darkSemantic = fixture.color.dark.semantic as Record<string, Record<string, unknown>>
+    darkSemantic.unknown = { $type: 'color', $value: '#123456' }
+
+    expect(() => generateTokensCss(fixture)).toThrow(/no tiene variable CSS asignada/)
+  })
+
+  it('exige la rama oscura cuando la identidad declara tema oscuro', () => {
+    const fixture = createFixture()
+    fixture.meta.darkTheme = true
+    const color = fixture.color as Record<string, unknown>
+    delete color.dark
+
+    expect(() => generateTokensCss(fixture)).toThrow(/color.dark/)
+  })
+
+  it('genera los tokens reales de la identidad 2.0.0', () => {
     const source = readFileSync(
       new URL('../../../../../.specs/fase-0/T0.3-identidad/tokens.json', import.meta.url),
       'utf8',
@@ -174,6 +212,12 @@ describe('generador de tokens', () => {
     expect(css).toContain('--text-body: 1rem;')
     expect(css).toContain('--spacing-4: 1rem;')
     expect(css).toContain('--motion-duration-normal: 200ms;')
-    expect(ts).toContain('TOKENS_VERSION = "1.1.0"')
+    expect(css).toContain("[data-theme='dark'] {")
+    expect(css).toContain('--color-background: #0A0E0C;')
+    expect(css).toContain('--color-foreground: #F7FAF8;')
+    expect(css).toContain('--color-focus: #80B4C6;')
+    expect(css).toContain('@media print {')
+    expect(ts).toContain('TOKENS_VERSION = "2.0.0"')
+    expect(ts).toContain('path: "color.dark.semantic.background"')
   })
 })

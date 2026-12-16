@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ilike, inArray, isNull, ne } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createDocumentsRepository(db: NodePgDatabase<typeof schema>) {
   return {
@@ -201,6 +202,16 @@ export function createDocumentsRepository(db: NodePgDatabase<typeof schema>) {
         .update(schema.redirects)
         .set({ toPath, statusCode: 301, updatedAt: new Date() })
         .where(eq(schema.redirects.id, existing.id))
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        await tx.delete(schema.documentVersions).where(eq(schema.documentVersions.documentId, id))
+        const [row] = await tx.delete(schema.documents).where(eq(schema.documents.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'document', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

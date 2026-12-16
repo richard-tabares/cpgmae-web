@@ -1,7 +1,7 @@
 # Tokens de identidad CPGMAE
 
-**Versión:** 1.1.0
-**Fecha:** 2026-11-19
+**Versión:** 2.0.0
+**Fecha:** 2026-12-15
 **Fuente única:** `tokens.json`
 **Esquema estructural:** `tokens.schema.json`
 **Estado:** Aprobada por decisión del usuario; sin acta formal de la entidad.
@@ -10,7 +10,8 @@ Los tokens describen la identidad visual del portal público y del panel adminis
 
 ## 1. Reglas generales
 
-- Solo existe tema claro.
+- Existen tema claro y tema oscuro; el tema claro es el valor inicial por defecto.
+- El tema oscuro sobrescribe los tokens semánticos y la escala neutra oscura definidos en `color.dark`; los activos oficiales GOV.CO no se modifican.
 - El verde es el color primario.
 - El amarillo es exclusivamente decorativo: prohibido como texto, fondo de texto o único indicador de estado.
 - El azul oficial de GOV.CO no se modifica ni se sustituye por el azul/teal del logo.
@@ -78,6 +79,38 @@ El valor se verificó en los estilos y activos oficiales de GOV.CO. No se modifi
 | `color.semantic.action.danger-active` | `#730015` | Pressed de acción destructiva; 12.07:1 con texto blanco |
 | `color.semantic.focus` | `#004884` | Foco sobre fondos claros |
 | `color.semantic.focus-inverse` | `#FFFFFF` | Foco sobre fondos verdes u oscuros |
+| `color.semantic.overlay` | `rgba(17, 17, 17, 0.6)` | Superposición de diálogos en tema claro |
+
+### Tema oscuro
+
+Los tokens `color.dark.neutral.*` y `color.dark.semantic.*` se aplican cuando el portal usa el tema oscuro:
+
+| Token | Valor | Uso |
+| :--- | :--- | :--- |
+| `color.dark.semantic.background` | `#0A0E0C` | Fondo principal |
+| `color.dark.semantic.surface` | `#111714` | Superficie y tarjetas |
+| `color.dark.semantic.text.primary` | `#F7FAF8` | Texto principal |
+| `color.dark.semantic.text.secondary` | `#A7B8AE` | Texto secundario y metadatos |
+| `color.dark.semantic.text.inverse` | `#FFFFFF` | Texto sobre acciones y azul GOV.CO |
+| `color.dark.semantic.text.link` | `#3ACD3D` | Enlace por defecto |
+| `color.dark.semantic.text.link-hover` | `#D9F7E0` | Enlace en hover |
+| `color.dark.semantic.border.subtle` | `#26332D` | Divisores decorativos |
+| `color.dark.semantic.border.control` | `#82948A` | Borde de controles |
+| `color.dark.semantic.overlay` | `rgba(0, 0, 0, 0.7)` | Superposición de diálogos |
+| `color.dark.semantic.action.primary` | `#007A2B` | Acción primaria |
+| `color.dark.semantic.action.primary-hover` | `#006B25` | Hover de acción primaria |
+| `color.dark.semantic.action.primary-active` | `#005A2B` | Pressed de acción primaria |
+| `color.dark.semantic.action.danger` | `#C62828` | Acción destructiva |
+| `color.dark.semantic.action.danger-hover` | `#D32F2F` | Hover de acción destructiva |
+| `color.dark.semantic.action.danger-active` | `#A51C24` | Pressed de acción destructiva |
+| `color.dark.semantic.focus` | `#80B4C6` | Anillo de foco |
+| `color.dark.semantic.focus-inverse` | `#FFFFFF` | Foco sobre acciones |
+| `color.dark.semantic.feedback.success.fg/bg` | `#7FE08A` / `#12301D` | Éxito |
+| `color.dark.semantic.feedback.warning.fg/bg` | `#FFD166` / `#3A2D0D` | Advertencia |
+| `color.dark.semantic.feedback.error.fg/bg` | `#FF8A93` / `#3A1218` | Error |
+| `color.dark.semantic.feedback.info.fg/bg` | `#9EC5F0` / `#11263F` | Información |
+
+La escala `color.dark.neutral.*` completa, sus tokens de retroalimentación y el detalle de contraste están en `tokens.json` y `contrastes.csv`. La regla del amarillo decorativo se mantiene igual en ambos temas.
 
 ## 6. Retroalimentación
 
@@ -136,7 +169,7 @@ Base de 4 px. Valores en px y rem:
 | :--- | :--- |
 | Radios | `radius.none` 0, `sm` 2 px, `md` 4 px, `lg` 8 px, `xl` 12 px, `full` 9999 px |
 | Sombras | `shadow.sm` `0 1px 2px rgba(0,0,0,0.08)`, `shadow.md` `0 4px 12px rgba(0,0,0,0.12)` |
-| Foco | Anillo de 2 px, offset de 2 px, `#004884` sobre fondos claros y `#FFFFFF` sobre verdes u oscuros |
+| Foco | Anillo de 2 px, offset de 2 px, `#004884` sobre fondos claros, `#80B4C6` en tema oscuro y `#FFFFFF` sobre verdes u oscuros |
 | Breakpoints | `xs` 320, `sm` 480, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1440 px |
 
 ## 10. Movimiento

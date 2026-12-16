@@ -7,9 +7,10 @@ import { z } from 'zod'
 import type { Norm } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function NormRowActions({ norm, canWrite }: { norm: Norm; canWrite: boolean }) {
+export function NormRowActions({ norm, canWrite, canPurge = false }: { norm: Norm; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -75,6 +76,14 @@ export function NormRowActions({ norm, canWrite }: { norm: Norm; canWrite: boole
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/norms/${norm.id}/permanent`}
+        resourceLabel="norma"
+        confirmText={norm.epigraph}
+        consequences="Se eliminará la norma y se liberará su URL. No se permite si tiene comentarios normativos."
+        deleted={norm.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar norma"

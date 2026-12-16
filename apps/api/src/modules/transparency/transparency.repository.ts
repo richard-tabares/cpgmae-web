@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 
@@ -114,6 +114,38 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
           .where(eq(schema.transparencyItems.id, item.id))
       }
     },
+    listActiveContents: async ({
+      contentType,
+      q,
+      limit = 20,
+    }: {
+      contentType: string
+      q?: string
+      limit?: number
+    }) => {
+      const conditions = [eq(schema.searchDocuments.contentType, contentType)]
+      if (q !== undefined && q.trim().length > 0) {
+        const pattern = `%${q.trim().replace(/[\\%_]/g, (match) => `\\${match}`)}%`
+        conditions.push(
+          or(
+            ilike(schema.searchDocuments.title, pattern),
+            ilike(schema.searchDocuments.summary, pattern),
+          ) as NonNullable<ReturnType<typeof or>>,
+        )
+      }
+      return db
+        .select({
+          contentId: schema.searchDocuments.contentId,
+          contentType: schema.searchDocuments.contentType,
+          title: schema.searchDocuments.title,
+          url: schema.searchDocuments.url,
+          publishedAt: schema.searchDocuments.publishedAt,
+        })
+        .from(schema.searchDocuments)
+        .where(and(...conditions))
+        .orderBy(desc(schema.searchDocuments.publishedAt), asc(schema.searchDocuments.title))
+        .limit(limit)
+    },
     findContents: async (items: { contentType: string; contentId: string }[]) => {
       if (items.length === 0) return []
       const condition = or(
@@ -132,8 +164,19 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
           summary: schema.searchDocuments.summary,
           url: schema.searchDocuments.url,
           publishedAt: schema.searchDocuments.publishedAt,
+          mediaVisibility: schema.media.visibility,
+          mediaDeletedAt: schema.media.deletedAt,
+          documentDeletedAt: schema.documents.deletedAt,
         })
         .from(schema.searchDocuments)
+        .leftJoin(
+          schema.documents,
+          and(
+            eq(schema.documents.id, schema.searchDocuments.contentId),
+            eq(schema.searchDocuments.contentType, 'document'),
+          ),
+        )
+        .leftJoin(schema.media, eq(schema.media.id, schema.documents.mediaId))
         .where(condition)
         .orderBy(desc(schema.searchDocuments.publishedAt))
     },

@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createNormsRepository(db: NodePgDatabase<typeof schema>) {
   function listCondition(filters: {
@@ -256,6 +257,22 @@ export function createNormsRepository(db: NodePgDatabase<typeof schema>) {
           ),
         )
         .orderBy(asc(schema.normComments.createdAt))
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.norms).where(eq(schema.norms.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'norm', contentId: id, url, })
+        }
+        return row
+      })
+    },
+    countComments: async (normId: string) => {
+      const [row] = await db
+        .select({ total: count() })
+        .from(schema.normComments)
+        .where(eq(schema.normComments.normId, normId))
+      return row?.total ?? 0
     },
   }
 }

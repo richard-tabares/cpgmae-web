@@ -12,6 +12,7 @@ export function createAdminEventsRouter(
   const controller = createEventsController(service)
   const read = createRequirePermission(authContextService, 'events:read')
   const write = createRequirePermission(authContextService, 'events:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminEventsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

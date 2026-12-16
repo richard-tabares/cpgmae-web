@@ -62,6 +62,7 @@ function setup() {
       menu = { ...menu, deletedAt: null }
       return menu
     }),
+    hardDelete: vi.fn(async () => menu),
     slugExists: vi.fn(async () => false),
     itemsFor: vi.fn(async () => items),
     findItemById: vi.fn(async (id: string): Promise<Record<string, unknown> | undefined> =>
@@ -354,4 +355,15 @@ describe('servicio de menús — ramas adicionales', () => {
       expect.objectContaining({ action: 'menu.item_restored' }),
     )
   })
+
+describe('servicio de menús — eliminación definitiva', () => {
+  it('purga un menú retirado sin ítems activos', async () => {
+    const { service, repository } = setup()
+    repository.findById.mockResolvedValueOnce(menuRow({ deletedAt: new Date() }))
+    repository.countItems.mockResolvedValueOnce(0)
+    await expect(service.permanentDelete(MENU_ID, actor)).resolves.toBeUndefined()
+    expect(repository.hardDelete).toHaveBeenCalledWith(MENU_ID)
+  })
+})
+
 })

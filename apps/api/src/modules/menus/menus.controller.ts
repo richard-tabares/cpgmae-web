@@ -92,5 +92,9 @@ export function createMenusController(service: MenusService) {
       )
       response.status(200).json(menuResponseSchema.parse({ data: menu, meta: {} }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

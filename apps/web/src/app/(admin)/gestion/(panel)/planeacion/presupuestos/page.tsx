@@ -45,6 +45,7 @@ export default async function BudgetsPage({
   const year = yearParam !== undefined && /^\d{4}$/.test(yearParam) ? yearParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'budgets:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/budgets', budgetListResponseSchema, {
     page,
@@ -138,7 +139,7 @@ export default async function BudgetsPage({
                 <TableCell>{formatCurrency(item.executedTotal)}</TableCell>
                 <TableCell>{item.notes ?? '—'}</TableCell>
                 <TableCell>
-                  <BudgetRowActions budget={item} canWrite={canWrite} />
+                  <BudgetRowActions budget={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

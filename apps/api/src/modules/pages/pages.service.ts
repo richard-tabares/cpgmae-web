@@ -236,6 +236,27 @@ export function createPagesService({
       await enqueue([url, '/'])
       return toPage(restored)
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la página.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      await repository.hardDelete(id, pagePath(row.section, row.slug))
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'page.purged',
+        entityType: 'pages',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

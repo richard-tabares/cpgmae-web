@@ -7,9 +7,10 @@ import { z } from 'zod'
 import type { Event } from '@cpgmae/contracts/content'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function EventRowActions({ event, canWrite }: { event: Event; canWrite: boolean }) {
+export function EventRowActions({ event, canWrite, canPurge = false }: { event: Event; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -75,6 +76,14 @@ export function EventRowActions({ event, canWrite }: { event: Event; canWrite: b
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/events/${event.id}/permanent`}
+        resourceLabel="evento"
+        confirmText={event.title}
+        consequences="Se eliminará el evento y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={event.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar evento"

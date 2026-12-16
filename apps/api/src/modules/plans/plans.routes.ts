@@ -12,6 +12,7 @@ export function createAdminPlansRouter(
   const controller = createPlansController(service)
   const read = createRequirePermission(authContextService, 'plans:read')
   const write = createRequirePermission(authContextService, 'plans:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminPlansRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

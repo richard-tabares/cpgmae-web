@@ -7,14 +7,16 @@ import { z } from 'zod'
 import type { Dataset } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function DatasetRowActions({
   dataset,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   dataset: Dataset
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -81,6 +83,14 @@ export function DatasetRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/datasets/${dataset.id}/permanent`}
+        resourceLabel="dataset"
+        confirmText={dataset.name}
+        consequences="Se eliminará el dataset con sus recursos y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={dataset.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar dataset"

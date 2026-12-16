@@ -26,6 +26,7 @@ import {
 } from '@/components/ui'
 import { HtmlEditor } from '@/components/admin/html-editor'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
 
@@ -33,7 +34,15 @@ type Fields = { question: string; category: string; answerHtml: string }
 
 const EMPTY: Fields = { question: '', category: '', answerHtml: '' }
 
-export function FaqManager({ faqs, canWrite }: { faqs: Faq[]; canWrite: boolean }) {
+export function FaqManager({
+  faqs,
+  canWrite,
+  canPurge = false,
+}: {
+  faqs: Faq[]
+  canWrite: boolean
+  canPurge?: boolean
+}) {
   const router = useRouter()
   const { toast } = useToast()
   const [form, setForm] = useState<Fields>(EMPTY)
@@ -304,9 +313,19 @@ export function FaqManager({ faqs, canWrite }: { faqs: Faq[]; canWrite: boolean 
                             </Button>
                           </>
                         ) : (
-                          <Button variant="secondary" onClick={() => void handleRestore(faq)} isLoading={working}>
-                            Restaurar
-                          </Button>
+                          <>
+                            <Button variant="secondary" onClick={() => void handleRestore(faq)} isLoading={working}>
+                              Restaurar
+                            </Button>
+                            <PermanentDeleteAction
+                              path={`/admin/faqs/${faq.id}/permanent`}
+                              resourceLabel="pregunta frecuente"
+                              confirmText={faq.question}
+                              consequences="Se eliminará la pregunta frecuente y se limpiará su entrada de búsqueda."
+                              deleted
+                              canPurge={canPurge}
+                            />
+                          </>
                         )}
                       </div>
                     ) : null}

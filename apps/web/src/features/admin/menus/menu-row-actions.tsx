@@ -7,9 +7,10 @@ import { z } from 'zod'
 import type { Menu } from '@cpgmae/contracts/content'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function MenuRowActions({ menu, canWrite }: { menu: Menu; canWrite: boolean }) {
+export function MenuRowActions({ menu, canWrite, canPurge = false }: { menu: Menu; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -67,6 +68,14 @@ export function MenuRowActions({ menu, canWrite }: { menu: Menu; canWrite: boole
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/menus/${menu.id}/permanent`}
+        resourceLabel="menú"
+        confirmText={menu.name}
+        consequences="Se eliminará el menú y sus ítems retirados."
+        deleted={menu.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar menú"

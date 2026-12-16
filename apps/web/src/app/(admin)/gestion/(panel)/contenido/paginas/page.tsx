@@ -59,6 +59,7 @@ export default async function PagesPage({
   const section = readParam(params.section)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'pages:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/pages', pageListResponseSchema, {
     page,
@@ -165,12 +166,13 @@ export default async function PagesPage({
                 <TableCell>
                   <ContentRowActions
                     id={item.id}
+                    title={item.title}
                     resource="pages"
                     noun="Página"
                     deleted={item.deletedAt !== null}
                     editHref={`${BASE_PATH}/${item.id}`}
                     previewHref={`${BASE_PATH}/${item.id}/preview`}
-                    canWrite={canWrite}
+                    canWrite={canWrite} canPurge={canPurge}
                   />
                 </TableCell>
               </TableRow>

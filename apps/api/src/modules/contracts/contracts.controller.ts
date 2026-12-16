@@ -73,5 +73,9 @@ export function createContractsController(service: ContractsService) {
       await service.removeDocument(String(request.params.id), documentId, requestActor(request))
       response.status(204).send()
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

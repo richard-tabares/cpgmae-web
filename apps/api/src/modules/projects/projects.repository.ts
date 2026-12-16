@@ -1,6 +1,7 @@
 import { and, count, desc, eq, gte, ilike, isNull, lte, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createProjectsRepository(db: NodePgDatabase<typeof schema>) {
   function listCondition(filters: {
@@ -138,6 +139,15 @@ export function createProjectsRepository(db: NodePgDatabase<typeof schema>) {
         .update(schema.redirects)
         .set({ toPath, statusCode: 301, updatedAt: new Date() })
         .where(eq(schema.redirects.id, existing.id))
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.projects).where(eq(schema.projects.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'project', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

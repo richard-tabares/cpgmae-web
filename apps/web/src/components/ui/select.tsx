@@ -44,7 +44,7 @@ export function Select({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'min-h-11 w-full appearance-none rounded-md border border-border-control bg-background px-3 py-2 pr-10 font-body text-body text-foreground focus-visible:focus-ring disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-100 disabled:text-neutral-600',
+            'min-h-11 w-full appearance-none rounded-md border border-border-control bg-background px-3 py-2 pr-10 font-body text-body text-foreground focus-visible:focus-ring disabled:cursor-not-allowed disabled:border-border disabled:bg-surface disabled:text-muted',
             error ? 'border-error' : '',
             className,
           )}

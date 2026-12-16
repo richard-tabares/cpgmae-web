@@ -12,6 +12,7 @@ export function createAdminMenusRouter(
   const controller = createMenusController(service)
   const read = createRequirePermission(authContextService, 'menus:read')
   const write = createRequirePermission(authContextService, 'menus:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.list)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminMenusRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
   router.post('/:id/items', write, controller.createItem)
   router.put('/:id/items/order', write, controller.reorderItems)
   router.patch('/:id/items/:itemId', write, controller.updateItem)

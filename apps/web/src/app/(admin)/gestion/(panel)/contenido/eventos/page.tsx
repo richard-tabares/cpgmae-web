@@ -55,6 +55,7 @@ export default async function EventsPage({
   const period = readParam(params.period)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'events:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/events', eventListResponseSchema, {
     page,
@@ -151,7 +152,7 @@ export default async function EventsPage({
                   <EventBadge event={item} />
                 </TableCell>
                 <TableCell>
-                  <EventRowActions event={item} canWrite={canWrite} />
+                  <EventRowActions event={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

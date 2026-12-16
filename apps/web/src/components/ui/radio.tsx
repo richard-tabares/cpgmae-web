@@ -22,7 +22,7 @@ export function Radio({ id, label, description, error, className, ...props }: Ra
           type="radio"
           aria-describedby={describedBy}
           className={cn(
-            'mt-0.5 size-5 shrink-0 accent-[var(--color-action)] focus-visible:focus-ring disabled:cursor-not-allowed disabled:accent-[var(--color-neutral-400)]',
+            'mt-0.5 size-5 shrink-0 accent-[var(--color-action)] focus-visible:focus-ring disabled:cursor-not-allowed disabled:accent-[var(--color-muted)]',
             className,
           )}
           {...props}

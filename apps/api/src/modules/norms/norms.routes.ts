@@ -12,6 +12,7 @@ export function createAdminNormsRouter(
   const controller = createNormsController(service)
   const read = createRequirePermission(authContextService, 'norms:read')
   const write = createRequirePermission(authContextService, 'norms:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminNormsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

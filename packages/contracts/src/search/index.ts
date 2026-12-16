@@ -106,6 +106,7 @@ export const searchSectionSchema = z.object({
 
 export const searchResultSchema = z.object({
   id: uuidSchema,
+  contentId: uuidSchema,
   type: searchContentTypeSchema,
   title: z.string(),
   summary: z.string().nullable(),

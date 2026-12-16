@@ -20,6 +20,7 @@ import {
   Spinner,
   TextField,
   Textarea,
+  ThemeToggle,
 } from '@/components/ui'
 import { isCatalogEnabled } from '@/lib/catalog-access'
 import { TOKENS, TOKENS_DATE, TOKENS_VERSION } from '@/lib/design-tokens/tokens.generated'
@@ -38,7 +39,12 @@ export const metadata: Metadata = {
   },
 }
 
-const colorTokens = TOKENS.filter((token) => token.cssVar.startsWith('--color-'))
+const colorTokens = TOKENS.filter(
+  (token) => token.cssVar.startsWith('--color-') && token.theme === 'light',
+)
+const darkColorTokens = TOKENS.filter(
+  (token) => token.cssVar.startsWith('--color-') && token.theme === 'dark',
+)
 const typographyTokens = TOKENS.filter((token) => token.path.startsWith('typography.'))
 const spacingTokens = TOKENS.filter((token) => token.path.startsWith('spacing.'))
 const radiusTokens = TOKENS.filter((token) => token.path.startsWith('radius.'))
@@ -138,16 +144,21 @@ export default function CatalogPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-12">
       <header className="flex flex-col gap-3">
-        <p className="font-body text-body font-semibold text-link">Sistema de diseño</p>
-        <h1 className="font-heading text-h1 font-black text-foreground">
-          Catálogo de componentes accesibles
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <p className="font-body text-body font-semibold text-link">Sistema de diseño</p>
+            <h1 className="font-heading text-h1 font-black text-foreground">
+              Catálogo de componentes accesibles
+            </h1>
+          </div>
+          <ThemeToggle />
+        </div>
         <p className="max-w-measure font-body text-lead text-muted">
           Catálogo interno de tokens, componentes base y estados accesibles. No se enlaza desde la
           navegación pública y no se indexa en motores de búsqueda.
         </p>
         <p className="font-body text-body text-muted">
-          Tokens {TOKENS_VERSION} · {TOKENS_DATE}
+          Tokens {TOKENS_VERSION} · {TOKENS_DATE} · Temas claro y oscuro
         </p>
       </header>
 
@@ -179,9 +190,35 @@ export default function CatalogPage() {
       >
         <div className="flex flex-col gap-8">
           <div>
-            <h3 className="mb-3 font-body text-body font-semibold text-foreground">Colores</h3>
+            <h3 className="mb-3 font-body text-body font-semibold text-foreground">
+              Colores del tema claro
+            </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {colorTokens.map((token) => (
+                <div
+                  key={token.path}
+                  className="flex min-w-0 items-center gap-3 rounded-md border border-border p-3"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-10 shrink-0 rounded-sm border border-border"
+                    style={{ backgroundColor: String(token.value) }}
+                  />
+                  <span className="flex min-w-0 flex-col break-words">
+                    <span className="font-body text-body font-semibold">{token.path}</span>
+                    <span className="font-mono text-body text-muted">{String(token.value)}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-3 font-body text-body font-semibold text-foreground">
+              Colores del tema oscuro
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {darkColorTokens.map((token) => (
                 <div
                   key={token.path}
                   className="flex min-w-0 items-center gap-3 rounded-md border border-border p-3"

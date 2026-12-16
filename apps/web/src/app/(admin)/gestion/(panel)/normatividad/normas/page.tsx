@@ -76,6 +76,7 @@ export default async function NormsPage({ searchParams }: { searchParams: Promis
   const validityStatus = readParam(params.validityStatus)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'norms:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/norms', normListResponseSchema, {
     page,
@@ -195,7 +196,7 @@ export default async function NormsPage({ searchParams }: { searchParams: Promis
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <NormRowActions norm={item} canWrite={canWrite} />
+                  <NormRowActions norm={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

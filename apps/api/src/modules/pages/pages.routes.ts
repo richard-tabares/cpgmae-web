@@ -12,6 +12,7 @@ export function createAdminPagesRouter(
   const controller = createPagesController(service)
   const read = createRequirePermission(authContextService, 'pages:read')
   const write = createRequirePermission(authContextService, 'pages:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -20,6 +21,7 @@ export function createAdminPagesRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

@@ -18,10 +18,11 @@ import {
   useToast,
 } from '@/components/ui'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function MediaRowActions({ media, canWrite }: { media: Media; canWrite: boolean }) {
+export function MediaRowActions({ media, canWrite, canPurge = false }: { media: Media; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [editing, setEditing] = useState(false)
@@ -193,6 +194,14 @@ export function MediaRowActions({ media, canWrite }: { media: Media; canWrite: b
         </form>
       </Dialog>
 
+      <PermanentDeleteAction
+        path={`/admin/media/${media.id}/permanent`}
+        resourceLabel="medio"
+        confirmText={media.originalName}
+        consequences="Se eliminarán el archivo original y todas sus miniaturas. No se permite si el medio está en uso."
+        deleted={media.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Eliminar medio"

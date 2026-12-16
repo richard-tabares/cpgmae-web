@@ -47,6 +47,7 @@ function setup() {
       row = { ...row, deletedAt: null }
       return row
     }),
+    hardDelete: vi.fn(async () => row),
     slugExists: vi.fn(async () => false),
     isUrlReserved: vi.fn(async () => false),
     createRedirect: vi.fn(async () => undefined),
@@ -205,4 +206,19 @@ describe('servicio de páginas', () => {
       service.create({ ...input, bodyHtml: '<script>x</script>' }, actor),
     ).rejects.toThrow('vacío')
   })
+
+describe('servicio de páginas — eliminación definitiva', () => {
+  it('exige retirar antes de purgar y elimina definitivamente', async () => {
+    const { service, repository, audit } = setup()
+    await expect(service.permanentDelete(PAGE_ID, actor)).rejects.toThrow('retira')
+
+    repository.findById.mockResolvedValueOnce(pageRow({ deletedAt: new Date() }))
+    await expect(service.permanentDelete(PAGE_ID, actor)).resolves.toBeUndefined()
+    expect(repository.hardDelete).toHaveBeenCalledWith(PAGE_ID, '/institucional/institucional')
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'page.purged' }),
+    )
+  })
+})
+
 })

@@ -50,6 +50,7 @@ export default async function MenusPage({
   const location = readParam(params.location)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'menus:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/menus', menuListResponseSchema, {
     page,
@@ -145,7 +146,7 @@ export default async function MenusPage({
                   )}
                 </TableCell>
                 <TableCell>
-                  <MenuRowActions menu={item} canWrite={canWrite} />
+                  <MenuRowActions menu={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

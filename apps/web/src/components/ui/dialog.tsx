@@ -68,7 +68,7 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
       className={cn(
-        'w-[calc(100%-2rem)] rounded-lg border border-border bg-background p-0 text-foreground shadow-md backdrop:bg-neutral-900/60',
+        'w-[calc(100%-2rem)] rounded-lg border border-border bg-background p-0 text-foreground shadow-md backdrop:bg-overlay',
         sizeClasses[size],
         className,
       )}

@@ -54,6 +54,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const year = yearParam !== undefined && /^\d{4}$/.test(yearParam) ? yearParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'plans:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/plans', planListResponseSchema, {
     page,
@@ -162,7 +163,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                   {formatDateRange(item.validityStart, item.validityEnd) || 'Sin vigencia'}
                 </TableCell>
                 <TableCell>
-                  <PlanRowActions plan={item} canWrite={canWrite} />
+                  <PlanRowActions plan={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

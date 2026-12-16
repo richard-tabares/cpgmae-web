@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function ContentRowActions({
@@ -13,6 +14,8 @@ export function ContentRowActions({
   resource,
   noun,
   deleted,
+  title,
+  canPurge = false,
   editHref,
   previewHref,
   canWrite,
@@ -21,6 +24,8 @@ export function ContentRowActions({
   resource: 'pages' | 'news'
   noun: string
   deleted: boolean
+  title: string
+  canPurge?: boolean
   editHref: string
   previewHref: string
   canWrite: boolean
@@ -96,6 +101,14 @@ export function ContentRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/${resource}/${id}/permanent`}
+        resourceLabel={noun.toLowerCase()}
+        confirmText={title}
+        consequences="Se eliminará el registro con sus relaciones y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={deleted}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title={`Retirar ${noun.toLowerCase()}`}

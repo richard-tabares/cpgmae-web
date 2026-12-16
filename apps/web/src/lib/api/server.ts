@@ -24,8 +24,9 @@ export async function createServerApi(options: ServerApiOptions = {}): Promise<A
     baseUrl: env.API_INTERNAL_URL,
     fetch: createCachingFetch({
       tags: ['content', ...(options.tags ?? [])],
-      revalidate: options.revalidate ?? 300,
+      revalidate: 0,
     }),
-    defaultHeaders: cookieHeader === undefined || cookieHeader.length === 0 ? {} : { cookie: cookieHeader },
+    defaultHeaders:
+      cookieHeader === undefined || cookieHeader.length === 0 ? {} : { cookie: cookieHeader },
   })
 }

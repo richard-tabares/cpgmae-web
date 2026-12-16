@@ -373,6 +373,24 @@ export function createMenusService({
       if (menuRow === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
       return hydrateOne(menuRow)
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el menú.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      if ((await repository.countItems(id)) > 0) {
+        throw new AppError(
+          'CONFLICT',
+          'Elimina los ítems activos del menú antes de eliminarlo definitivamente.',
+        )
+      }
+      await repository.hardDelete(id)
+      await audit.record(auditData(actor, 'menu.purged', id, { purged: true }))
+    },
   }
 }
 

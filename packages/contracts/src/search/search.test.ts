@@ -61,6 +61,7 @@ describe('searchResponseSchema', () => {
         items: [
           {
             id: '123e4567-e89b-42d3-a456-426614174000',
+            contentId: '223e4567-e89b-42d3-a456-426614174000',
             type: 'page',
             title: 'Transparencia',
             summary: 'Información pública',

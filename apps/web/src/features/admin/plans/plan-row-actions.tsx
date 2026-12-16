@@ -7,9 +7,10 @@ import { z } from 'zod'
 import type { Plan } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function PlanRowActions({ plan, canWrite }: { plan: Plan; canWrite: boolean }) {
+export function PlanRowActions({ plan, canWrite, canPurge = false }: { plan: Plan; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -75,6 +76,14 @@ export function PlanRowActions({ plan, canWrite }: { plan: Plan; canWrite: boole
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/plans/${plan.id}/permanent`}
+        resourceLabel="plan"
+        confirmText={plan.name}
+        consequences="Se eliminará el plan y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={plan.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar plan"

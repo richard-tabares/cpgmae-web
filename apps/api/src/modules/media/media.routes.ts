@@ -18,6 +18,7 @@ export function createAdminMediaRouter(
   const controller = createMediaController(service)
   const read = createRequirePermission(authContextService, 'media:read')
   const write = createRequirePermission(authContextService, 'media:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.list)
   router.post('/', write, upload.single('file'), controller.upload)
@@ -25,6 +26,7 @@ export function createAdminMediaRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

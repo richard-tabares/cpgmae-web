@@ -1,6 +1,6 @@
 import type { AuthMeData } from '@cpgmae/contracts/auth'
 import Link from 'next/link'
-import { Badge } from '@/components/ui'
+import { Badge, ThemeToggle } from '@/components/ui'
 import { LogoutButton } from './logout-button'
 
 export function AdminHeader({ session }: { session: AuthMeData }) {
@@ -22,6 +22,7 @@ export function AdminHeader({ session }: { session: AuthMeData }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <ThemeToggle />
         <Link
           href="/"
           className="inline-flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"

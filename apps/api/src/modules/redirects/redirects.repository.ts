@@ -1,6 +1,7 @@
 import { and, count, eq, ilike, isNull, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createRedirectsRepository(db: NodePgDatabase<typeof schema>) {
   return {
@@ -96,6 +97,15 @@ export function createRedirectsRepository(db: NodePgDatabase<typeof schema>) {
         .where(eq(schema.redirects.id, id))
         .returning()
       return row
+    },
+    hardDelete: async (id: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.redirects).where(eq(schema.redirects.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'redirect', contentId: id, })
+        }
+        return row
+      })
     },
   }
 }

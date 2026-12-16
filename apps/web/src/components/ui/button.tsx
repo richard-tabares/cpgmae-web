@@ -6,13 +6,13 @@ import { VisuallyHidden } from './visually-hidden'
 
 const variantClasses = {
   primary:
-    'bg-action text-inverse hover:bg-action-hover active:bg-action-active focus-visible:focus-ring-inverse disabled:bg-neutral-100 disabled:text-neutral-600',
+    'bg-action text-inverse hover:bg-action-hover active:bg-action-active focus-visible:focus-ring-inverse disabled:bg-surface disabled:text-muted',
   secondary:
-    'border border-border-control bg-background text-foreground hover:bg-surface active:bg-neutral-100 focus-visible:focus-ring disabled:border-neutral-300 disabled:bg-neutral-100 disabled:text-neutral-600',
+    'border border-border-control bg-background text-foreground hover:bg-surface active:bg-surface focus-visible:focus-ring disabled:border-border disabled:bg-surface disabled:text-muted',
   tertiary:
-    'bg-transparent text-link hover:bg-surface active:bg-neutral-100 focus-visible:focus-ring disabled:bg-transparent disabled:text-neutral-600',
+    'bg-transparent text-link hover:bg-surface active:bg-surface focus-visible:focus-ring disabled:bg-transparent disabled:text-muted',
   danger:
-    'bg-danger text-inverse hover:bg-danger-hover active:bg-danger-active focus-visible:focus-ring-inverse disabled:bg-neutral-100 disabled:text-neutral-600',
+    'bg-danger text-inverse hover:bg-danger-hover active:bg-danger-active focus-visible:focus-ring-inverse disabled:bg-surface disabled:text-muted',
 } as const
 
 export type ButtonVariant = keyof typeof variantClasses

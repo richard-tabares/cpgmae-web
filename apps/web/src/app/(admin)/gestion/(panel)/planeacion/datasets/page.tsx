@@ -46,6 +46,7 @@ export default async function DatasetsPage({
   const year = yearParam !== undefined && /^\d{4}$/.test(yearParam) ? yearParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'datasets:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/datasets', datasetListResponseSchema, {
     page,
@@ -155,7 +156,7 @@ export default async function DatasetsPage({
                 <TableCell>{item.license}</TableCell>
                 <TableCell>{formatDate(item.publicationDate) || 'Sin fecha'}</TableCell>
                 <TableCell>
-                  <DatasetRowActions dataset={item} canWrite={canWrite} />
+                  <DatasetRowActions dataset={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

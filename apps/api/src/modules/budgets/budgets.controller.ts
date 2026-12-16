@@ -93,5 +93,9 @@ export function createBudgetsController(service: BudgetsService) {
       await service.removeItem(String(request.params.id), itemId, requestActor(request))
       response.status(204).send()
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

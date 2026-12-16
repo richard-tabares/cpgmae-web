@@ -1,6 +1,8 @@
 import type {
   CreateTransparencyItemInput,
   ReorderTransparencyItemsInput,
+  TransparencyActiveContent,
+  TransparencyActiveContentQuery,
   TransparencyContentType,
   TransparencyItem,
   TransparencySection,
@@ -45,7 +47,15 @@ export function createTransparencyService({
   }
 
   function isVisible(content: ContentRow) {
-    return content.publishedAt === null || content.publishedAt.getTime() <= Date.now()
+    if (content.publishedAt !== null && content.publishedAt.getTime() > Date.now()) return false
+    if (content.contentType === 'document') {
+      return (
+        content.documentDeletedAt === null &&
+        content.mediaDeletedAt === null &&
+        content.mediaVisibility === 'public'
+      )
+    }
+    return true
   }
 
   async function hydrate(rows: ItemRow[]) {
@@ -117,13 +127,38 @@ export function createTransparencyService({
 
   async function requireContent(contentType: string, contentId: string) {
     const [content] = await repository.findContents([{ contentType, contentId }])
-    if (content === undefined || !isVisible(content)) {
-      throw new AppError(
-        'VALIDATION_ERROR',
-        'El contenido no existe, está eliminado o no publicado.',
-      )
+    if (content === undefined) {
+      throw new AppError('VALIDATION_ERROR', 'El contenido no existe o está eliminado.')
     }
     return content
+  }
+
+  async function searchContents(
+    query: TransparencyActiveContentQuery,
+  ): Promise<{ items: TransparencyActiveContent[] }> {
+    const rows = await repository.listActiveContents({
+      contentType: query.contentType,
+      ...(query.q === undefined ? {} : { q: query.q }),
+    })
+    const now = Date.now()
+    return {
+      items: rows.map((row) => {
+        const status =
+          row.publishedAt === null
+            ? 'draft'
+            : row.publishedAt.getTime() > now
+              ? 'scheduled'
+              : 'published'
+        return {
+          contentId: row.contentId,
+          contentType: row.contentType as TransparencyContentType,
+          title: row.title,
+          contentPublishedAt: row.publishedAt?.toISOString() ?? null,
+          status,
+          url: row.url,
+        }
+      }),
+    }
   }
 
   async function buildDetail(code: string): Promise<TransparencySectionDetail> {
@@ -185,6 +220,7 @@ export function createTransparencyService({
       Promise.reject(
         new AppError('CONFLICT', 'Las secciones de Transparencia no se pueden eliminar.'),
       ),
+    searchContents,
     listItems: async (sectionId?: string) => {
       const rows = await repository.listItems(sectionId === undefined ? undefined : [sectionId])
       return { items: (await hydrate(rows)).items }

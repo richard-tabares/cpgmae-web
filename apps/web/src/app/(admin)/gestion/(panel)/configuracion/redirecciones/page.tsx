@@ -42,6 +42,7 @@ export default async function RedirectsPage({
   const q = readParam(params.q)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'redirects:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/redirects', redirectListResponseSchema, {
     page,
@@ -134,7 +135,7 @@ export default async function RedirectsPage({
                   )}
                 </TableCell>
                 <TableCell>
-                  <RedirectRowActions redirect={item} canWrite={canWrite} />
+                  <RedirectRowActions redirect={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

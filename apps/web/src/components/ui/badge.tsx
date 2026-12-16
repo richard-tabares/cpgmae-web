@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const variantClasses = {
-  neutral: 'bg-neutral-100 text-foreground',
+  neutral: 'bg-surface text-foreground',
   info: 'bg-info-bg text-info',
   success: 'bg-success-bg text-success',
   warning: 'bg-warning-bg text-warning',

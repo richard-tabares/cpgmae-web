@@ -42,6 +42,7 @@ function toFilters(query: SearchQuery): SearchFilters {
 function toResult(row: ResultRow): SearchResult {
   return {
     id: row.id,
+    contentId: row.contentId,
     type: isContentType(row.type) ? row.type : 'page',
     title: row.title,
     summary: row.summary,

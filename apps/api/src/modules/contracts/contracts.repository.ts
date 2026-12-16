@@ -1,6 +1,7 @@
 import { and, count, desc, eq, gte, ilike, isNull, lte, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createContractsRepository(db: NodePgDatabase<typeof schema>) {
   function listCondition(filters: {
@@ -221,6 +222,15 @@ export function createContractsRepository(db: NodePgDatabase<typeof schema>) {
         .where(and(eq(schema.contractDocuments.id, id), isNull(schema.contractDocuments.deletedAt)))
         .limit(1)
       return row
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.contracts).where(eq(schema.contracts.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'contract', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

@@ -102,5 +102,9 @@ export function createNormsController(service: NormsService) {
         .status(200)
         .json(publicNormProjectListResponseSchema.parse({ data: result.items, meta: result.meta }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

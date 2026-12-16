@@ -58,6 +58,7 @@ export default async function MediaPage({
   const visibility = readParam(params.visibility)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'media:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/media', mediaListResponseSchema, {
     page,
@@ -188,7 +189,7 @@ export default async function MediaPage({
                   <TableCell>{formatBytes(media.sizeBytes)}</TableCell>
                   <TableCell>{dateFormatter.format(new Date(media.createdAt))}</TableCell>
                   <TableCell>
-                    <MediaRowActions media={media} canWrite={canWrite} />
+                    <MediaRowActions media={media} canWrite={canWrite} canPurge={canPurge} />
                   </TableCell>
                 </TableRow>
               )

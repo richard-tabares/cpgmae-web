@@ -13,6 +13,122 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
+function DesktopMenuItem({
+  item,
+  pathname,
+  expanded,
+  onOpen,
+  onClose,
+}: {
+  item: NavItem
+  pathname: string
+  expanded: boolean
+  onOpen: () => void
+  onClose: () => void
+}) {
+  const id = `submenu-${item.href.replaceAll('/', '-')}`
+  const active = isActive(pathname, item.href)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const openedByHoverRef = useRef(false)
+  const hasChildren = item.children !== undefined
+
+  return (
+    <li
+      className="relative"
+      onPointerEnter={(event) => {
+        if (hasChildren && event.pointerType === 'mouse') {
+          if (!expanded) openedByHoverRef.current = true
+          onOpen()
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (!hasChildren || event.pointerType !== 'mouse') return
+        if (
+          event.relatedTarget instanceof Node &&
+          event.currentTarget.contains(event.relatedTarget)
+        ) {
+          return
+        }
+        openedByHoverRef.current = false
+        onClose()
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          openedByHoverRef.current = false
+          onClose()
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && expanded) {
+          openedByHoverRef.current = false
+          onClose()
+          buttonRef.current?.focus()
+        }
+      }}
+    >
+      {item.children === undefined ? (
+        <Link
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'inline-flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring',
+            active ? 'text-link' : '',
+          )}
+        >
+          {item.label}
+        </Link>
+      ) : (
+        <>
+          <button
+            ref={buttonRef}
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => {
+              if (!expanded) {
+                openedByHoverRef.current = false
+                onOpen()
+                return
+              }
+              if (openedByHoverRef.current) {
+                openedByHoverRef.current = false
+                return
+              }
+              onClose()
+            }}
+            className={cn(
+              'inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring',
+              active ? 'text-link' : '',
+            )}
+          >
+            {item.label}
+            <Icon icon={ChevronDown} decorative size="sm" />
+          </button>
+          {expanded ? (
+            <ul
+              id={id}
+              className="absolute left-0 top-full z-20 min-w-64 rounded-md border border-border bg-background p-2 shadow-md"
+            >
+              {item.children.map((child) => (
+                <li key={child.href}>
+                  <Link
+                    href={child.href}
+                    aria-current={pathname === child.href ? 'page' : undefined}
+                    className="flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body text-foreground hover:bg-surface focus-visible:focus-ring"
+                    onClick={onClose}
+                  >
+                    {child.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      )}
+    </li>
+  )
+}
+
 function DesktopMenu({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
   const [open, setOpen] = useState<string | null>(null)
@@ -20,66 +136,16 @@ function DesktopMenu({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="Menú principal" className="hidden lg:block">
       <ul className="flex flex-wrap items-center justify-end gap-1">
-        {items.map((item) => {
-          const id = `submenu-${item.href.replaceAll('/', '-')}`
-          const expanded = open === item.href
-          const active = isActive(pathname, item.href)
-
-          return (
-            <li key={item.href} className="relative">
-              {item.children === undefined ? (
-                <Link
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring',
-                    active ? 'text-link' : '',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={id}
-                    onClick={() => setOpen(expanded ? null : item.href)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') setOpen(null)
-                    }}
-                    className={cn(
-                      'inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring',
-                      active ? 'text-link' : '',
-                    )}
-                  >
-                    {item.label}
-                    <Icon icon={ChevronDown} decorative size="sm" />
-                  </button>
-                  {expanded ? (
-                    <ul
-                      id={id}
-                      className="absolute left-0 top-full z-20 min-w-64 rounded-md border border-border bg-background p-2 shadow-md"
-                    >
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <Link
-                            href={child.href}
-                            aria-current={pathname === child.href ? 'page' : undefined}
-                            className="flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body text-foreground hover:bg-surface focus-visible:focus-ring"
-                            onClick={() => setOpen(null)}
-                          >
-                            {child.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </>
-              )}
-            </li>
-          )
-        })}
+        {items.map((item) => (
+          <DesktopMenuItem
+            key={item.href}
+            item={item}
+            pathname={pathname}
+            expanded={open === item.href}
+            onOpen={() => setOpen(item.href)}
+            onClose={() => setOpen((current) => (current === item.href ? null : current))}
+          />
+        ))}
       </ul>
     </nav>
   )

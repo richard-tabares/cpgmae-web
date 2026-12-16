@@ -53,5 +53,9 @@ export function createPlansController(service: PlansService) {
       const item = await service.restore(String(request.params.id), requestActor(request))
       response.status(200).json(planResponseSchema.parse({ data: item, meta: {} }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

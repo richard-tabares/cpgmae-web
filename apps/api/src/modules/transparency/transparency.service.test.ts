@@ -38,10 +38,30 @@ function itemRow(overrides: Record<string, unknown> = {}) {
   }
 }
 
+type ContentFixture = {
+  contentType: string
+  contentId: string
+  title: string
+  summary: string | null
+  url: string
+  publishedAt: Date | null
+  mediaVisibility?: string | null
+  mediaDeletedAt?: Date | null
+  documentDeletedAt?: Date | null
+}
+
+type ActiveContentFixture = {
+  contentId: string
+  contentType: string
+  title: string
+  url: string
+  publishedAt: Date | null
+}
+
 function setup() {
   let section: Record<string, unknown> = sectionRow()
   const items: Record<string, unknown>[] = [itemRow()]
-  const contents = [
+  const contents: ContentFixture[] = [
     {
       contentType: 'norm',
       contentId: NORM_ID,
@@ -79,6 +99,15 @@ function setup() {
     deleteItem: vi.fn(async () => undefined),
     reorderItems: vi.fn(async () => undefined),
     findContents: vi.fn(async () => contents),
+    listActiveContents: vi.fn(async (): Promise<ActiveContentFixture[]> => [
+      {
+        contentId: NORM_ID,
+        contentType: 'norm',
+        title: 'Norma',
+        url: '/normatividad/norma',
+        publishedAt: new Date('2026-01-15T00:00:00.000Z'),
+      },
+    ]),
   }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const service = createTransparencyService({ repository: repository as never, audit })
@@ -147,7 +176,7 @@ describe('servicio de transparencia', () => {
     await expect(service.deleteItem('no-existe', actor)).rejects.toThrow('No se encontró')
   })
 
-  it('rechaza contenido programado y secciones inexistentes', async () => {
+  it('acepta contenido programado y rechaza secciones inexistentes', async () => {
     const { service, repository } = setup()
     repository.findContents.mockResolvedValueOnce([
       {
@@ -159,10 +188,59 @@ describe('servicio de transparencia', () => {
         publishedAt: new Date('2099-01-01T00:00:00.000Z'),
       },
     ])
+    repository.findItem.mockResolvedValueOnce(undefined)
     await expect(
       service.createItem({ sectionId: SECTION_ID, contentType: 'page', contentId: NORM_ID }, actor),
-    ).rejects.toThrow('no publicado')
+    ).resolves.toMatchObject({ contentId: NORM_ID, contentType: 'page' })
     repository.findSectionByCode.mockResolvedValueOnce(undefined)
     await expect(service.getSection('no-existe')).rejects.toThrow('No se encontró')
+  })
+
+  it('busca contenido activo con estado y no publica contenido programado', async () => {
+    const { service, repository } = setup()
+    repository.listActiveContents.mockResolvedValueOnce([
+      {
+        contentId: NORM_ID,
+        contentType: 'page',
+        title: 'Borrador',
+        url: '/institucional/borrador',
+        publishedAt: null,
+      },
+      {
+        contentId: ITEM_ID,
+        contentType: 'page',
+        title: 'Programada',
+        url: '/institucional/programada',
+        publishedAt: new Date('2099-01-01T00:00:00.000Z'),
+      },
+      {
+        contentId: SECTION_ID,
+        contentType: 'page',
+        title: 'Publicada',
+        url: '/institucional/publicada',
+        publishedAt: new Date('2025-01-01T00:00:00.000Z'),
+      },
+    ])
+
+    const result = await service.searchContents({ contentType: 'page' })
+
+    expect(result.items.map((item) => item.status)).toEqual(['draft', 'scheduled', 'published'])
+    expect(repository.listActiveContents).toHaveBeenCalledWith({ contentType: 'page' })
+
+    repository.findContents.mockResolvedValueOnce([
+      {
+        contentType: 'norm',
+        contentId: NORM_ID,
+        title: 'Futura',
+        summary: null,
+        url: '/normatividad/futura',
+        publishedAt: new Date('2099-01-01T00:00:00.000Z'),
+        mediaVisibility: null,
+        mediaDeletedAt: null,
+        documentDeletedAt: null,
+      },
+    ])
+    const landing = await service.landing()
+    expect(landing.sections[0]?.itemCount).toBe(0)
   })
 })

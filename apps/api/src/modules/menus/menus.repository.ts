@@ -166,5 +166,9 @@ export function createMenusRepository(db: NodePgDatabase<typeof schema>) {
           .where(eq(schema.menuItems.id, entry.id))
       }
     },
+    hardDelete: async (id: string) => {
+      const [row] = await db.delete(schema.menus).where(eq(schema.menus.id, id)).returning()
+      return row
+    },
   }
 }

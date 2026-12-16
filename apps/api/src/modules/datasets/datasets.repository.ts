@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, ilike, isNull, lte, ne, or, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createDatasetsRepository(db: NodePgDatabase<typeof schema>) {
   function listCondition(filters: {
@@ -207,6 +208,15 @@ export function createDatasetsRepository(db: NodePgDatabase<typeof schema>) {
         .where(and(eq(schema.datasetResources.id, id), isNull(schema.datasetResources.deletedAt)))
         .limit(1)
       return row
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.datasets).where(eq(schema.datasets.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'dataset', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

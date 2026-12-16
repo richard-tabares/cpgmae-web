@@ -12,6 +12,7 @@ export function createAdminDocumentsRouter(
   const controller = createDocumentsController(service)
   const read = createRequirePermission(authContextService, 'documents:read')
   const write = createRequirePermission(authContextService, 'documents:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.list)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminDocumentsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
   router.get('/:id/versions', read, controller.versions)
   router.post('/:id/versions', write, controller.addVersion)
 

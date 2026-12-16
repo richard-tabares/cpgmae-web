@@ -109,7 +109,7 @@ El panel debe ser operable por una persona no técnica: formularios claros, esta
 - **Fecha de publicación:** pasada, presente o futura; futura equivale a programada.
 - **Imagen destacada:** opcional, debe ser un medio público con texto alternativo.
 - **Estado editorial visible:** Borrador (sin fecha), Programada (fecha futura) o Publicada (fecha pasada/presente).
-- **Borrado:** lógico, con restauración; no se elimina físicamente.
+- **Borrado:** lógico, con restauración; no se elimina físicamente salvo mediante la acción explícita “Eliminar definitivamente”, reservada a administradores y disponible solo para registros ya retirados.
 
 ### 4.4 T5.3 Documentos y medios
 
@@ -189,7 +189,7 @@ El panel debe ser operable por una persona no técnica: formularios claros, esta
 - **RF-U03:** EL SISTEMA DEBE mostrar únicamente las secciones y acciones para las que la persona tiene permiso.
 - **RF-U04:** EL SISTEMA DEBE validar cada formulario con los contratos compartidos antes de enviar datos.
 - **RF-U05:** EL SISTEMA DEBE anunciar los estados de carga, éxito y error en regiones accesibles.
-- **RF-U06:** EL SISTEMA DEBE conservar la información eliminada lógicamente y ofrecer su restauración cuando el módulo lo permita.
+- **RF-U06:** EL SISTEMA DEBE conservar la información eliminada lógicamente y ofrecer su restauración cuando el módulo lo permita. La eliminación física solo puede ejecutarse de forma explícita por un administrador sobre un registro previamente retirado.
 - **RF-U07:** EL SISTEMA DEBE confirmar toda acción destructiva antes de ejecutarla.
 - **RF-U08:** EL SISTEMA DEBE registrar en auditoría toda mutación sensible realizada desde el panel.
 - **RF-U09:** EL SISTEMA DEBE funcionar con teclado, lector de pantalla y zoom de hasta 200 %.

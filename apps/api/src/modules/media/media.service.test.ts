@@ -61,6 +61,8 @@ function setup() {
     }),
     countByChecksum: vi.fn(async () => 0),
     countDocumentReferences: vi.fn(async () => 0),
+    countAllReferences: vi.fn(async () => 0),
+    hardDelete: vi.fn(async () => created),
   }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const service = createMediaService({
@@ -228,4 +230,27 @@ describe('servicio de medios', () => {
     expect(restored.visibility).toBe('private')
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.restored' }))
   })
+
+describe('servicio de medios — eliminación definitiva', () => {
+  it('exige retirar y bloquea medios referenciados', async () => {
+    const dir = await uploadDir()
+    const { service, repository } = setup()
+    const uploaded = await service.upload(
+      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+      actor,
+    )
+    const row = await repository.findByIdIncludingDeleted()
+    if (row === undefined) throw new Error('Falta el medio')
+    row.deletedAt = new Date('2026-11-21T12:00:00.000Z')
+
+    repository.countAllReferences.mockResolvedValueOnce(1)
+    await expect(service.permanentDelete(uploaded.media.id, actor)).rejects.toThrow('en uso')
+
+    repository.countAllReferences.mockResolvedValueOnce(0)
+    await expect(service.permanentDelete(uploaded.media.id, actor)).resolves.toBeUndefined()
+    expect(repository.hardDelete).toHaveBeenCalledWith(uploaded.media.id)
+    await expect(readFile(resolveMediaFile(dir, uploaded.media.storageKey))).rejects.toThrow()
+  })
+})
+
 })

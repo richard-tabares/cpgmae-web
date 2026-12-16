@@ -12,6 +12,7 @@ export function createAdminDatasetsRouter(
   const controller = createDatasetsController(service)
   const read = createRequirePermission(authContextService, 'datasets:read')
   const write = createRequirePermission(authContextService, 'datasets:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminDatasetsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
   router.post('/:id/resources', write, controller.addResource)
   router.patch('/:id/resources', write, controller.updateResource)
   router.patch('/:id/resources/:resourceId', write, controller.updateResource)

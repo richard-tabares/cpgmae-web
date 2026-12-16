@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, ilike, inArray, isNull, ne } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createGalleriesRepository(db: NodePgDatabase<typeof schema>) {
   return {
@@ -143,6 +144,15 @@ export function createGalleriesRepository(db: NodePgDatabase<typeof schema>) {
     },
     deleteItem: async (id: string) => {
       await db.delete(schema.galleryItems).where(eq(schema.galleryItems.id, id))
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.galleries).where(eq(schema.galleries.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'gallery', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

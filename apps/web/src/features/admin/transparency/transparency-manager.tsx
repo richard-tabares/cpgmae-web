@@ -6,14 +6,15 @@ import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import {
   createTransparencyItemSchema,
+  transparencyActiveContentResponseSchema,
   transparencyItemResponseSchema,
   transparencySectionResponseSchema,
   updateTransparencySectionSchema,
+  type TransparencyActiveContent,
   type TransparencyContentType,
   type TransparencyItem,
   type TransparencySection,
 } from '@cpgmae/contracts/mission'
-import { searchResponseSchema, type SearchResult } from '@cpgmae/contracts/search'
 import {
   Alert,
   Badge,
@@ -40,10 +41,7 @@ import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { createBrowserApi } from '@/lib/api/client'
 import { toUserMessage } from '@/lib/api/errors'
 import { formatDate } from '@/lib/dates'
-import {
-  TRANSPARENCY_CONTENT_LABELS,
-  TRANSPARENCY_CONTENT_TYPES,
-} from './options'
+import { TRANSPARENCY_CONTENT_LABELS, TRANSPARENCY_CONTENT_TYPES } from './options'
 import { moveItem, positionsFor } from './reorder'
 
 type SectionFields = {
@@ -57,6 +55,12 @@ type ItemFields = {
   sectionId: string
   contentType: TransparencyContentType
   contentId: string
+}
+
+const ACTIVE_CONTENT_STATUS_LABELS: Record<TransparencyActiveContent['status'], string> = {
+  draft: 'Borrador',
+  scheduled: 'Programado',
+  published: 'Publicado',
 }
 
 function sectionFields(section: TransparencySection): SectionFields {
@@ -95,7 +99,7 @@ export function TransparencyManager({
   const [editFormError, setEditFormError] = useState<string | null>(null)
   const [creating, setCreating] = useState<ItemFields | null>(null)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchResult[]>([])
+  const [results, setResults] = useState<TransparencyActiveContent[]>([])
   const [searching, setSearching] = useState(false)
   const [searchPerformed, setSearchPerformed] = useState(false)
   const [itemErrors, setItemErrors] = useState<Record<string, string>>({})
@@ -184,13 +188,16 @@ export function TransparencyManager({
     setItemErrors({})
     try {
       const api = createBrowserApi()
-      const response = await api.get('/search', searchResponseSchema, {
-        query: {
-          type: creating.contentType,
-          q: query.trim().length === 0 ? undefined : query.trim(),
-          pageSize: 10,
+      const response = await api.get(
+        '/admin/transparency/content',
+        transparencyActiveContentResponseSchema,
+        {
+          query: {
+            contentType: creating.contentType,
+            q: query.trim().length === 0 ? undefined : query.trim(),
+          },
         },
-      })
+      )
       setResults(response?.data.items ?? [])
       setSearchPerformed(true)
       setCreating((current) => (current === null ? null : { ...current, contentId: '' }))
@@ -312,9 +319,7 @@ export function TransparencyManager({
                     )}
                     {section.isMandatory ? <Badge variant="neutral">Obligatoria</Badge> : null}
                   </div>
-                  <h2 className="font-heading text-h2 font-bold text-foreground">
-                    {section.name}
-                  </h2>
+                  <h2 className="font-heading text-h2 font-bold text-foreground">{section.name}</h2>
                   <p className="font-body text-body text-muted">
                     {section.description ?? 'Sin descripción.'}
                   </p>
@@ -582,7 +587,7 @@ export function TransparencyManager({
 
             {searchPerformed && results.length === 0 ? (
               <p className="font-body text-body text-muted">
-                No se encontró contenido publicado de este tipo.
+                No se encontró contenido activo de este tipo.
               </p>
             ) : null}
 
@@ -590,19 +595,19 @@ export function TransparencyManager({
               <RadioGroup legend="Contenido encontrado" required>
                 {results.map((result) => (
                   <Radio
-                    key={`${result.type}-${result.id}`}
+                    key={`${result.contentType}-${result.contentId}`}
                     name="item-contentId"
                     label={result.title}
-                    description={`${TRANSPARENCY_CONTENT_LABELS[result.type as TransparencyContentType] ?? result.type}${
-                      result.publishedAt === null
+                    description={`${TRANSPARENCY_CONTENT_LABELS[result.contentType] ?? result.contentType} · ${ACTIVE_CONTENT_STATUS_LABELS[result.status]}${
+                      result.contentPublishedAt === null
                         ? ''
-                        : ` · ${formatDate(result.publishedAt)}`
+                        : ` · ${formatDate(result.contentPublishedAt)}`
                     }`}
-                    value={result.id}
-                    checked={creating.contentId === result.id}
+                    value={result.contentId}
+                    checked={creating.contentId === result.contentId}
                     onChange={() =>
                       setCreating((current) =>
-                        current === null ? null : { ...current, contentId: result.id },
+                        current === null ? null : { ...current, contentId: result.contentId },
                       )
                     }
                   />
@@ -616,7 +621,8 @@ export function TransparencyManager({
               noValidate
             >
               <p className="font-body text-body text-muted">
-                El contenido debe estar publicado antes de asociarlo.
+                Puedes asociar contenido en borrador, programado o publicado. El contenido que aún
+                no está publicado se verá en el portal cuando se publique.
               </p>
             </form>
           </div>

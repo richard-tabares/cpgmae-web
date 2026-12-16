@@ -7,14 +7,16 @@ import { z } from 'zod'
 import type { Gallery } from '@cpgmae/contracts/content'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function GalleryRowActions({
   gallery,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   gallery: Gallery
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -81,6 +83,14 @@ export function GalleryRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/galleries/${gallery.id}/permanent`}
+        resourceLabel="galería"
+        confirmText={gallery.title}
+        consequences="Se eliminarán la galería y sus imágenes asociadas. Los medios permanecerán en la biblioteca."
+        deleted={gallery.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar galería"

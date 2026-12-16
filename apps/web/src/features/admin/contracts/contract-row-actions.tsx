@@ -7,14 +7,16 @@ import { z } from 'zod'
 import type { Contract } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function ContractRowActions({
   contract,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   contract: Contract
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -81,6 +83,14 @@ export function ContractRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/contracts/${contract.id}/permanent`}
+        resourceLabel="contrato"
+        confirmText={contract.number}
+        consequences="Se eliminará el contrato con sus documentos contractuales y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={contract.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar contrato"

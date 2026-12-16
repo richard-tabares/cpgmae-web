@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
 import type { PublicSettings } from '@cpgmae/contracts/content'
-import { GovCoBar } from '@/components/layout/gov-co-bar'
+// import { GovCoBar } from '@/components/layout/gov-co-bar'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SkipLink } from '@/components/layout/skip-link'
 import { getLayoutData } from '@/features/layout/api'
 import type { NavItem } from '@/lib/navigation'
+import { PortalTheme } from '@/lib/theme/theme-provider'
+import { getPortalTheme } from '@/lib/theme/theme.server'
 
 export function PublicShell({
   children,
@@ -21,7 +23,7 @@ export function PublicShell({
   return (
     <>
       <SkipLink />
-      <GovCoBar />
+      {/* <GovCoBar /> */}
       <SiteHeader items={headerItems} settings={settings} />
       <main id="contenido-principal" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-8">
         {children}
@@ -32,10 +34,16 @@ export function PublicShell({
 }
 
 export async function PublicShellFromApi({ children }: { children: ReactNode }) {
-  const { headerItems, footerItems, settings } = await getLayoutData()
+  const [{ headerItems, footerItems, settings }, theme] = await Promise.all([
+    getLayoutData(),
+    getPortalTheme('public'),
+  ])
+
   return (
-    <PublicShell headerItems={headerItems} footerItems={footerItems} settings={settings}>
-      {children}
-    </PublicShell>
+    <PortalTheme portal="public" initialTheme={theme}>
+      <PublicShell headerItems={headerItems} footerItems={footerItems} settings={settings}>
+        {children}
+      </PublicShell>
+    </PortalTheme>
   )
 }

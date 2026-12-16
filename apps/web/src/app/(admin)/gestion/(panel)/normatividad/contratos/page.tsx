@@ -97,6 +97,7 @@ export default async function ContractsPage({
     dateToParam !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(dateToParam) ? dateToParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'contracts:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/contracts', contractListResponseSchema, {
     page,
@@ -226,7 +227,7 @@ export default async function ContractsPage({
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <ContractRowActions contract={item} canWrite={canWrite} />
+                  <ContractRowActions contract={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

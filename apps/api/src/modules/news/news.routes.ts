@@ -12,6 +12,7 @@ export function createAdminNewsRouter(
   const controller = createNewsController(service)
   const read = createRequirePermission(authContextService, 'news:read')
   const write = createRequirePermission(authContextService, 'news:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/categories', read, controller.listCategories)
   router.post('/categories', write, controller.createCategory)
@@ -29,6 +30,7 @@ export function createAdminNewsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

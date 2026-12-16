@@ -6,7 +6,7 @@ describe('Badge', () => {
   it('renderiza el texto y la variante neutral', () => {
     render(<Badge>Vigente</Badge>)
 
-    expect(screen.getByText('Vigente')).toHaveClass('bg-neutral-100')
+    expect(screen.getByText('Vigente')).toHaveClass('bg-surface')
   })
 
   it('aplica la variante de error', () => {

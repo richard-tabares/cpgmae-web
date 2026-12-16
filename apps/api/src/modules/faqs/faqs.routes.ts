@@ -12,6 +12,7 @@ export function createAdminFaqsRouter(
   const controller = createFaqsController(service)
   const read = createRequirePermission(authContextService, 'faqs:read')
   const write = createRequirePermission(authContextService, 'faqs:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -20,6 +21,7 @@ export function createAdminFaqsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

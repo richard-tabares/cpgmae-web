@@ -81,6 +81,30 @@ export const reorderTransparencyItemsSchema = z
   })
   .strict()
 
+export const transparencyActiveContentQuerySchema = z
+  .object({
+    contentType: transparencyContentTypeSchema,
+    q: z.string().trim().max(120).optional(),
+  })
+  .strict()
+
+export const transparencyActiveContentSchema = z.object({
+  contentId: uuidSchema,
+  contentType: transparencyContentTypeSchema,
+  title: z.string().min(1),
+  contentPublishedAt: isoDateTimeSchema.nullable(),
+  status: z.enum(['draft', 'scheduled', 'published']),
+  url: z.string().min(1),
+})
+
+export const transparencyActiveContentListSchema = z.object({
+  items: z.array(transparencyActiveContentSchema),
+})
+
+export const transparencyActiveContentResponseSchema = createItemEnvelopeSchema(
+  transparencyActiveContentListSchema,
+)
+
 export const transparencySectionResponseSchema = createItemEnvelopeSchema(
   transparencySectionDetailSchema,
 )
@@ -97,3 +121,5 @@ export type UpdateTransparencySectionInput = z.infer<typeof updateTransparencySe
 export type CreateTransparencyItemInput = z.infer<typeof createTransparencyItemSchema>
 export type ReorderTransparencyItemsInput = z.infer<typeof reorderTransparencyItemsSchema>
 export type TransparencyItems = z.infer<typeof transparencyItemsSchema>
+export type TransparencyActiveContentQuery = z.infer<typeof transparencyActiveContentQuerySchema>
+export type TransparencyActiveContent = z.infer<typeof transparencyActiveContentSchema>

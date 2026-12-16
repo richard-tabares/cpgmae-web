@@ -12733,6 +12733,9 @@
               "null"
             ]
           },
+          "contentId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
           "highlight": {
             "type": "string"
           },
@@ -12778,6 +12781,7 @@
         },
         "required": [
           "id",
+          "contentId",
           "type",
           "title",
           "summary",
@@ -12797,6 +12801,9 @@
               "string",
               "null"
             ]
+          },
+          "contentId": {
+            "$ref": "#/components/schemas/uuidSchema"
           },
           "highlight": {
             "type": "string"
@@ -12843,6 +12850,7 @@
         },
         "required": [
           "id",
+          "contentId",
           "type",
           "title",
           "summary",
@@ -13240,6 +13248,158 @@
         "maximum": 9007199254740991,
         "minimum": -9007199254740991,
         "type": "integer"
+      },
+      "transparencyActiveContentListSchema": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyActiveContentSchema"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "transparencyActiveContentListSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyActiveContentSchemaOutput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "transparencyActiveContentQuerySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contentType": {
+            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+          },
+          "q": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType"
+        ],
+        "type": "object"
+      },
+      "transparencyActiveContentResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/transparencyActiveContentListSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "transparencyActiveContentSchema": {
+        "properties": {
+          "contentId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "contentPublishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contentType": {
+            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "scheduled",
+              "published"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentId",
+          "contentType",
+          "title",
+          "contentPublishedAt",
+          "status",
+          "url"
+        ],
+        "type": "object"
+      },
+      "transparencyActiveContentSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "contentId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "contentPublishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contentType": {
+            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "scheduled",
+              "published"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentId",
+          "contentType",
+          "title",
+          "contentPublishedAt",
+          "status",
+          "url"
+        ],
+        "type": "object"
       },
       "transparencyContentTypeSchema": {
         "enum": [
@@ -19070,6 +19230,63 @@
         ]
       }
     },
+    "/api/v1/admin/budgets/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_budgets_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Presupuestos retirados.",
+        "tags": [
+          "Presupuestos"
+        ]
+      }
+    },
     "/api/v1/admin/budgets/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_budgets_id_restore",
@@ -19721,6 +19938,63 @@
         ]
       }
     },
+    "/api/v1/admin/contracts/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_contracts_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Contratación retirados.",
+        "tags": [
+          "Contratación"
+        ]
+      }
+    },
     "/api/v1/admin/contracts/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_contracts_id_restore",
@@ -20149,6 +20423,63 @@
           }
         ],
         "summary": "Actualiza Datos abiertos.",
+        "tags": [
+          "Datos abiertos"
+        ]
+      }
+    },
+    "/api/v1/admin/datasets/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_datasets_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Datos abiertos retirados.",
         "tags": [
           "Datos abiertos"
         ]
@@ -20943,6 +21274,63 @@
         ]
       }
     },
+    "/api/v1/admin/documents/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_documents_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Documentos retirados.",
+        "tags": [
+          "Documentos"
+        ]
+      }
+    },
     "/api/v1/admin/documents/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_documents_id_restore",
@@ -21500,6 +21888,63 @@
         ]
       }
     },
+    "/api/v1/admin/events/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_events_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Eventos retirados.",
+        "tags": [
+          "Eventos"
+        ]
+      }
+    },
     "/api/v1/admin/events/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_events_id_restore",
@@ -21919,6 +22364,63 @@
           }
         ],
         "summary": "Actualiza FAQ.",
+        "tags": [
+          "FAQ"
+        ]
+      }
+    },
+    "/api/v1/admin/faqs/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_faqs_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente FAQ retirados.",
         "tags": [
           "FAQ"
         ]
@@ -22492,6 +22994,63 @@
         ]
       }
     },
+    "/api/v1/admin/galleries/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_galleries_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Galerías retirados.",
+        "tags": [
+          "Galerías"
+        ]
+      }
+    },
     "/api/v1/admin/galleries/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_galleries_id_restore",
@@ -22895,6 +23454,63 @@
           }
         ],
         "summary": "Obtiene un medio.",
+        "tags": [
+          "Medios"
+        ]
+      }
+    },
+    "/api/v1/admin/media/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_media_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente un medio retirado.",
         "tags": [
           "Medios"
         ]
@@ -23551,6 +24167,63 @@
         ]
       }
     },
+    "/api/v1/admin/menus/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_menus_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Menús retirados.",
+        "tags": [
+          "Menús"
+        ]
+      }
+    },
     "/api/v1/admin/news": {
       "get": {
         "operationId": "get__api_v1_admin_news",
@@ -23922,6 +24595,63 @@
           }
         ],
         "summary": "Actualiza Noticias.",
+        "tags": [
+          "Noticias"
+        ]
+      }
+    },
+    "/api/v1/admin/news/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_news_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Noticias retirados.",
         "tags": [
           "Noticias"
         ]
@@ -25223,6 +25953,63 @@
         ]
       }
     },
+    "/api/v1/admin/norms/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_norms_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Normatividad retirados.",
+        "tags": [
+          "Normatividad"
+        ]
+      }
+    },
     "/api/v1/admin/norms/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_norms_id_restore",
@@ -25640,6 +26427,63 @@
           }
         ],
         "summary": "Actualiza Páginas.",
+        "tags": [
+          "Páginas"
+        ]
+      }
+    },
+    "/api/v1/admin/pages/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_pages_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Páginas retirados.",
         "tags": [
           "Páginas"
         ]
@@ -26487,6 +27331,63 @@
           }
         ],
         "summary": "Actualiza Planes.",
+        "tags": [
+          "Planes"
+        ]
+      }
+    },
+    "/api/v1/admin/plans/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_plans_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Planes retirados.",
         "tags": [
           "Planes"
         ]
@@ -27670,6 +28571,63 @@
         ]
       }
     },
+    "/api/v1/admin/projects/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_projects_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Proyectos retirados.",
+        "tags": [
+          "Proyectos"
+        ]
+      }
+    },
     "/api/v1/admin/projects/{id}/restore": {
       "post": {
         "operationId": "post__api_v1_admin_projects_id_restore",
@@ -28085,6 +29043,63 @@
         ]
       }
     },
+    "/api/v1/admin/redirects/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_redirects_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Redirecciones retirados.",
+        "tags": [
+          "Redirecciones"
+        ]
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "operationId": "get__api_v1_admin_reports",
@@ -28456,6 +29471,63 @@
           }
         ],
         "summary": "Actualiza Informes.",
+        "tags": [
+          "Informes"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/permanent": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_reports_id_permanent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina definitivamente Informes retirados.",
         "tags": [
           "Informes"
         ]
@@ -29176,6 +30248,77 @@
         "summary": "Actualiza una configuración.",
         "tags": [
           "Configuración"
+        ]
+      }
+    },
+    "/api/v1/admin/transparency/content": {
+      "get": {
+        "operationId": "get__api_v1_admin_transparency_content",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "contentType",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/transparencyContentTypeSchema"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transparencyActiveContentResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Busca contenido activo para asociar a Transparencia.",
+        "tags": [
+          "Transparencia"
         ]
       }
     },

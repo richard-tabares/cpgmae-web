@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, ilike, isNull, ne, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createEventsRepository(db: NodePgDatabase<typeof schema>) {
   function periodCondition(period?: string) {
@@ -105,6 +106,15 @@ export function createEventsRepository(db: NodePgDatabase<typeof schema>) {
         .limit(1)
       if (row === undefined) return false
       return row.contentType !== 'event' || row.contentId !== contentId
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.events).where(eq(schema.events.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'event', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

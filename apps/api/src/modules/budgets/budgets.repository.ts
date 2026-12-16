@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
+import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 export function createBudgetsRepository(db: NodePgDatabase<typeof schema>) {
   function listCondition(filters: { q?: string; year?: number; includeDeleted?: boolean }) {
@@ -190,6 +191,15 @@ export function createBudgetsRepository(db: NodePgDatabase<typeof schema>) {
         .where(eq(schema.budgetItems.id, id))
         .returning()
       return row
+    },
+    hardDelete: async (id: string, url: string) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.delete(schema.budgets).where(eq(schema.budgets.id, id)).returning()
+        if (row !== undefined) {
+          await purgeContentArtifacts(tx, { contentType: 'budget', contentId: id, url, })
+        }
+        return row
+      })
     },
   }
 }

@@ -131,5 +131,9 @@ export function createNewsController(service: NewsService) {
       response.setHeader('Cache-Control', 'public, max-age=300')
       response.status(200).send(feed)
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

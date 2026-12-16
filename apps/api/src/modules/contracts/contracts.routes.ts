@@ -12,6 +12,7 @@ export function createAdminContractsRouter(
   const controller = createContractsController(service)
   const read = createRequirePermission(authContextService, 'contracts:read')
   const write = createRequirePermission(authContextService, 'contracts:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminContractsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
   router.post('/:id/documents', write, controller.addDocument)
   router.delete('/:id/documents', write, controller.removeDocument)
   router.delete('/:id/documents/:documentId', write, controller.removeDocument)

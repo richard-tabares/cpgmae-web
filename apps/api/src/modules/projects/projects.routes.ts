@@ -12,6 +12,7 @@ export function createAdminProjectsRouter(
   const controller = createProjectsController(service)
   const read = createRequirePermission(authContextService, 'projects:read')
   const write = createRequirePermission(authContextService, 'projects:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminProjectsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
 
   return router
 }

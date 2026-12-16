@@ -1,7 +1,7 @@
 # Paleta institucional CPGMAE
 
-**Versión:** 1.0.0
-**Fecha:** 2026-11-18
+**Versión:** 2.0.0
+**Fecha:** 2026-12-15
 **Fuente:** `assets/cpgmae/logo-origen.png`
 **Token fuente:** `tokens.json` → `color`
 **Matriz de contraste:** `contrastes.csv`
@@ -73,9 +73,22 @@ El amarillo `#FEF834` tiene 1.12:1 sobre blanco. No se usa para texto ni como fo
 
 El azul oficial es `#004884`, verificado en los estilos y activos de GOV.CO. Contraste: 9.29:1 sobre blanco y 8.67:1 sobre superficie. No se sustituye por los teales del logo.
 
-## 6. Matriz de contraste
+## 6. Tema oscuro
 
-`contrastes.csv` contiene 27 pares con:
+La versión 2.0.0 define el tema oscuro a partir de una escala neutra oscura y 26 tokens semánticos que sobrescriben los roles equivalentes del tema claro. El tema claro sigue siendo el tema inicial por defecto y los activos oficiales de GOV.CO y Marca Colombia no se modifican.
+
+- Fondo principal `#0A0E0C` y superficie `#111714`.
+- Texto principal `#F7FAF8`, texto secundario `#A7B8AE` y borde de control `#82948A`.
+- Enlaces `#3ACD3D` con hover `#D9F7E0`.
+- Foco `#80B4C6`, con contraste mínimo de 3:1 sobre fondo, superficie y superficie elevada.
+- Acciones primarias con el verde institucional y texto blanco; acciones destructivas con rojo oscuro accesible `#C62828`.
+- Retroalimentación con fondos oscuros propios y primer plano de alto contraste.
+- El amarillo `#FEF834` sigue limitado a formas decorativas.
+- La impresión se fuerza al tema claro.
+
+## 7. Matriz de contraste
+
+`contrastes.csv` contiene 66 pares con:
 
 - Color de primer plano y fondo.
 - Ratio calculado.
@@ -85,17 +98,17 @@ El azul oficial es `#004884`, verificado en los estilos y activos de GOV.CO. Con
 
 Todos los pares de texto normal cumplen 4.5:1. Los pares de control cumplen 3:1. Los pares decorativos están marcados como prohibidos para texto.
 
-## 7. Reglas de uso
+## 8. Reglas de uso
 
 - No usar el amarillo como texto ni como fondo de texto.
 - No usar el verde 600 para texto normal sobre blanco.
-- No usar los teales del logo como colores semánticos.
+- No usar los teales del logo como colores semánticos, salvo el token de foco del tema oscuro documentado.
 - No inventar tonos fuera de la escala.
 - Cualquier nuevo par texto/fondo debe agregarse a `contrastes.csv` y validarse.
 - Si la entidad entrega el manual de marca o el logo vectorial, se crea una nueva versión y se revalidan los tokens afectados.
 
-## 8. Fuera de alcance
+## 9. Fuera de alcance
 
 - Impresión y CMYK: no autorizados en la versión 1.0.
-- Tema oscuro: no definido.
+- Temas de alto contraste o personalizables.
 - Favicon e imagen social: pendientes de reglas en una versión posterior.

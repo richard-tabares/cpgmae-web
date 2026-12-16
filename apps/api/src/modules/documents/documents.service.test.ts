@@ -69,6 +69,7 @@ function setup() {
       row = { ...row, deletedAt: null }
       return row
     }),
+    hardDelete: vi.fn(async () => row),
     createVersion: vi.fn(async (values: Record<string, unknown>) => versionRow(values)),
     findVersions: vi.fn(async () => [versionRow()]),
     findVersion: vi.fn(async () => versionRow()),
@@ -184,4 +185,19 @@ describe('servicio de documentos', () => {
       expect.objectContaining({ path: '/tmp/informe.pdf' }),
     )
   })
+
+describe('servicio de documentos — eliminación definitiva', () => {
+  it('purga un documento retirado con su URL', async () => {
+    const { service, repository, audit } = setup()
+    await expect(service.permanentDelete(DOC_ID, actor)).rejects.toThrow('retira')
+
+    repository.findById.mockResolvedValueOnce(documentRow({ deletedAt: new Date() }))
+    await expect(service.permanentDelete(DOC_ID, actor)).resolves.toBeUndefined()
+    expect(repository.hardDelete).toHaveBeenCalledWith(DOC_ID, '/documentos/informe')
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'document.purged' }),
+    )
+  })
+})
+
 })

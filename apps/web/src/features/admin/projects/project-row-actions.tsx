@@ -7,14 +7,16 @@ import { z } from 'zod'
 import type { Project } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function ProjectRowActions({
   project,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   project: Project
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -81,6 +83,14 @@ export function ProjectRowActions({
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/projects/${project.id}/permanent`}
+        resourceLabel="proyecto"
+        confirmText={project.name}
+        consequences="Se eliminará el proyecto y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={project.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar proyecto"

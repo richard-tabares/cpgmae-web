@@ -32,6 +32,7 @@ export default async function FaqsPage({
   const category = readParam(params.category)
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'faqs:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/faqs', faqListResponseSchema, {
     page,
@@ -81,7 +82,7 @@ export default async function FaqsPage({
         {meta.total} {meta.total === 1 ? 'pregunta' : 'preguntas'}
       </p>
 
-      <FaqManager faqs={items} canWrite={canWrite} />
+      <FaqManager faqs={items} canWrite={canWrite} canPurge={canPurge} />
 
       <Pagination
         page={meta.page}

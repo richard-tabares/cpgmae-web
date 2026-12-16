@@ -38,13 +38,15 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
           <h2 id="footer-entidad" className="font-heading text-h3 font-bold text-foreground">
             {siteName}
           </h2>
-          <Image
-            src="/assets/marca-colombia/logo-marca-pais.png"
-            alt="Marca Colombia"
-            width={120}
-            height={60}
-            className="h-auto w-28"
-          />
+          <span className="inline-flex w-fit items-center justify-center rounded-md bg-neutral-0 p-1">
+            <Image
+              src="/assets/marca-colombia/logo-marca-pais.png"
+              alt="Marca Colombia"
+              width={120}
+              height={60}
+              className="h-auto w-28"
+            />
+          </span>
           {address === undefined ? null : <ContactLine icon={MapPin}>{address}</ContactLine>}
           {phone === undefined ? null : <ContactLine icon={Phone}>{phone}</ContactLine>}
           {phoneSecondary === undefined ? null : (
@@ -133,26 +135,28 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:flex-row md:items-center md:justify-between">
-          <a
-            href="https://www.gov.co"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 focus-visible:focus-ring"
-          >
-            <Image
-              src="/assets/govco/logo-govco-horizontal.png"
-              alt="GOV.CO, Portal Único del Estado colombiano"
-              width={140}
-              height={32}
-              className="h-8 w-auto"
-            />
-          </a>
-          <p className="font-body text-body text-muted">
-            © {new Date().getFullYear()} {siteName}. Todos los derechos reservados.
-          </p>
-        </div>
-        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4 pb-6">
+        {/* <div className="bg-gov-blue text-inverse">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:flex-row md:items-center md:justify-between">
+            <a
+              href="https://www.gov.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 focus-visible:focus-ring-inverse"
+            >
+              <Image
+                src="/assets/govco/logo-govco-horizontal.png"
+                alt="GOV.CO, Portal Único del Estado colombiano"
+                width={180}
+                height={55}
+                className="h-8 w-auto"
+              />
+            </a>
+            <p className="font-body text-body text-inverse">
+              © {new Date().getFullYear()} {siteName}. Todos los derechos reservados.
+            </p>
+          </div>
+        </div> */}
+        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4 py-6">
           {TRANSPARENCY_SECTION_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="font-body text-body text-muted hover:underline">

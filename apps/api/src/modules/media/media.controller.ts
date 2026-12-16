@@ -88,6 +88,10 @@ export function createMediaController(service: MediaService) {
       response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
       response.sendFile(file.path)
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }
 

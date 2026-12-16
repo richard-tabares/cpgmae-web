@@ -6,15 +6,17 @@ import { z } from 'zod'
 import type { Redirect } from '@cpgmae/contracts/content'
 import { Button, ConfirmDialog, Dialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 import { RedirectForm } from './redirect-form'
 
 export function RedirectRowActions({
   redirect,
-  canWrite,
+  canWrite, canPurge = false,
 }: {
   redirect: Redirect
   canWrite: boolean
+  canPurge?: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -79,6 +81,14 @@ export function RedirectRowActions({
         <RedirectForm redirect={redirect} onDone={() => setEditing(false)} />
       </Dialog>
 
+      <PermanentDeleteAction
+        path={`/admin/redirects/${redirect.id}/permanent`}
+        resourceLabel="redirección"
+        confirmText={redirect.fromPath}
+        consequences="Se eliminará la redirección y se liberará su ruta de origen."
+        deleted={redirect.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar redirección"

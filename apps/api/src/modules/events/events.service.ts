@@ -241,6 +241,27 @@ export function createEventsService({
       })
       return toEvent(restored)
     },
+    permanentDelete: async (id: string, actor: Actor) => {
+      const row = await repository.findById(id)
+      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el evento.')
+      if (row.deletedAt === null) {
+        throw new AppError(
+          'CONFLICT',
+          'Primero retira el registro antes de eliminarlo definitivamente.',
+        )
+      }
+      await repository.hardDelete(id, eventPath(row.slug))
+      await audit.record({
+        actorUserId: actor.userId,
+        action: 'event.purged',
+        entityType: 'events',
+        entityId: id,
+        after: { purged: true },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        requestId: actor.requestId,
+      })
+    },
   }
 }
 

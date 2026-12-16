@@ -7,9 +7,10 @@ import { z } from 'zod'
 import type { Report } from '@cpgmae/contracts/mission'
 import { Button, ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
+import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function ReportRowActions({ report, canWrite }: { report: Report; canWrite: boolean }) {
+export function ReportRowActions({ report, canWrite, canPurge = false }: { report: Report; canWrite: boolean; canPurge?: boolean }) {
   const router = useRouter()
   const { toast } = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -75,6 +76,14 @@ export function ReportRowActions({ report, canWrite }: { report: Report; canWrit
           </Button>
         )
       ) : null}
+      <PermanentDeleteAction
+        path={`/admin/reports/${report.id}/permanent`}
+        resourceLabel="informe"
+        confirmText={report.title}
+        consequences="Se eliminará el informe y se liberará su URL. Los medios permanecerán en la biblioteca."
+        deleted={report.deletedAt !== null}
+        canPurge={canPurge}
+      />
       <ConfirmDialog
         open={confirming}
         title="Retirar informe"

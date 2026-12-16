@@ -1,6 +1,8 @@
-import type { TokenLeaf, TokenValue, TokensDocument } from './types'
+import type { TokenLeaf, TokenTheme, TokenValue, TokensDocument } from './types'
 
 type TokenRecord = Record<string, unknown>
+
+const DARK_PREFIX = 'color.dark.'
 
 const REQUIRED_CATEGORIES = [
   'color',
@@ -24,6 +26,11 @@ const CATEGORY_RANK: Record<string, number> = {
   focus: 8,
 }
 
+const THEME_RANK: Record<TokenTheme, number> = {
+  light: 0,
+  dark: 1,
+}
+
 const SEMANTIC_COLOR_VARS: Record<string, string> = {
   'color.semantic.text.primary': '--color-foreground',
   'color.semantic.text.secondary': '--color-muted',
@@ -34,6 +41,7 @@ const SEMANTIC_COLOR_VARS: Record<string, string> = {
   'color.semantic.surface': '--color-surface',
   'color.semantic.border.subtle': '--color-border',
   'color.semantic.border.control': '--color-border-control',
+  'color.semantic.overlay': '--color-overlay',
   'color.semantic.action.primary': '--color-action',
   'color.semantic.action.primary-hover': '--color-action-hover',
   'color.semantic.action.primary-active': '--color-action-active',
@@ -142,6 +150,13 @@ export function parseTokens(input: unknown): TokensDocument {
   requireRecord(motion.duration, 'motion.duration')
   requireRecord(motion.easing, 'motion.easing')
 
+  const color = requireRecord(root.color, 'color')
+  if (meta.darkTheme === true) {
+    const dark = requireRecord(color.dark, 'color.dark')
+    requireRecord(dark.neutral, 'color.dark.neutral')
+    requireRecord(dark.semantic, 'color.dark.semantic')
+  }
+
   return root as unknown as TokensDocument
 }
 
@@ -187,6 +202,17 @@ export function resolveTokenValue(
 export function cssVarForPath(path: string): string {
   const semantic = SEMANTIC_COLOR_VARS[path]
   if (semantic) return semantic
+
+  if (path.startsWith('color.dark.semantic.')) {
+    const lightPath = `color.semantic.${path.slice('color.dark.semantic.'.length)}`
+    const darkSemantic = SEMANTIC_COLOR_VARS[lightPath]
+    if (darkSemantic) return darkSemantic
+    throw new Error(`El color semántico "${path}" no tiene variable CSS asignada`)
+  }
+
+  if (path.startsWith('color.dark.neutral.')) {
+    return `--color-dark-neutral-${path.slice('color.dark.neutral.'.length)}`
+  }
 
   const typography = TYPOGRAPHY_VARS[path]
   if (typography) return typography
@@ -249,6 +275,10 @@ function preferenceRem(node: TokenRecord): string | undefined {
   return typeof extensions.rem === 'string' ? extensions.rem : undefined
 }
 
+function themeForPath(path: string): TokenTheme {
+  return path.startsWith(DARK_PREFIX) ? 'dark' : 'light'
+}
+
 function walkTokens(
   node: unknown,
   path: readonly string[],
@@ -267,6 +297,7 @@ function walkTokens(
       cssVar: cssVarForPath(tokenPath),
       type,
       value,
+      theme: themeForPath(tokenPath),
     }
     if (description) leaf.description = description
     leaves.push(leaf)
@@ -291,10 +322,11 @@ export function flattenTokens(root: TokensDocument): TokenLeaf[] {
 
   const seen = new Set<string>()
   for (const leaf of leaves) {
-    if (seen.has(leaf.cssVar)) {
-      throw new Error(`Variable CSS duplicada: ${leaf.cssVar}`)
+    const key = `${leaf.theme}:${leaf.cssVar}`
+    if (seen.has(key)) {
+      throw new Error(`Variable CSS duplicada en tema ${leaf.theme}: ${leaf.cssVar}`)
     }
-    seen.add(leaf.cssVar)
+    seen.add(key)
   }
 
   return leaves
@@ -308,6 +340,8 @@ function sortLeaves(leaves: TokenLeaf[]): TokenLeaf[] {
   return [...leaves].sort((left, right) => {
     const rank = categoryRank(left.path) - categoryRank(right.path)
     if (rank !== 0) return rank
+    const themeRank = THEME_RANK[left.theme] - THEME_RANK[right.theme]
+    if (themeRank !== 0) return themeRank
     return left.path.localeCompare(right.path)
   })
 }
@@ -324,11 +358,13 @@ export function generateTokensCss(input: unknown): string {
   const root = parseTokens(input)
   const record = root as unknown as TokenRecord
   const leaves = sortLeaves(flattenTokens(root))
+  const lightLeaves = leaves.filter((leaf) => leaf.theme === 'light')
+  const darkLeaves = leaves.filter((leaf) => leaf.theme === 'dark')
 
   const themeLines: string[] = []
   const rootLines: string[] = []
 
-  for (const leaf of leaves) {
+  for (const leaf of lightLeaves) {
     const line = `  ${leaf.cssVar}: ${renderValue(leaf.value)};`
     if (isRootVariable(leaf.cssVar)) {
       rootLines.push(line)
@@ -350,6 +386,19 @@ export function generateTokensCss(input: unknown): string {
     }
   }
 
+  const darkLines = darkLeaves.map((leaf) => `  ${leaf.cssVar}: ${renderValue(leaf.value)};`)
+  const darkVars = new Set(darkLeaves.map((leaf) => leaf.cssVar))
+  const printLines = lightLeaves
+    .filter((leaf) => darkVars.has(leaf.cssVar))
+    .map((leaf) => `    ${leaf.cssVar}: ${renderValue(leaf.value)};`)
+
+  const darkBlock =
+    darkLines.length > 0 ? `\n[data-theme='dark'] {\n${darkLines.join('\n')}\n}\n` : ''
+  const printBlock =
+    printLines.length > 0
+      ? `\n@media print {\n  [data-theme='dark'] {\n${printLines.join('\n')}\n  }\n}\n`
+      : ''
+
   return `${GENERATED_HEADER}
 
 @theme {
@@ -359,7 +408,7 @@ ${themeLines.join('\n')}
 :root {
 ${rootLines.join('\n')}
 }
-`
+${darkBlock}${printBlock}`
 }
 
 function parseDurationSeconds(value: TokenValue): number {
@@ -400,7 +449,7 @@ export function generateTokensTs(input: unknown): string {
 
   const lines = leaves.map((leaf) => {
     const description = leaf.description ? `, description: ${JSON.stringify(leaf.description)}` : ''
-    return `  { path: ${JSON.stringify(leaf.path)}, cssVar: ${JSON.stringify(leaf.cssVar)}, type: ${JSON.stringify(leaf.type)}, value: ${JSON.stringify(leaf.value)}${description} },`
+    return `  { path: ${JSON.stringify(leaf.path)}, cssVar: ${JSON.stringify(leaf.cssVar)}, type: ${JSON.stringify(leaf.type)}, value: ${JSON.stringify(leaf.value)}, theme: ${JSON.stringify(leaf.theme)}${description} },`
   })
 
   const durationFast = parseDurationSeconds(resolveTokenValue('motion.duration.fast', record))
@@ -420,6 +469,7 @@ export type GeneratedToken = {
   cssVar: string
   type: string
   value: string | number
+  theme: 'light' | 'dark'
   description?: string
 }
 

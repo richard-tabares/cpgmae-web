@@ -4,6 +4,7 @@ import { createSearchService } from './search.service.js'
 
 const row = {
   id: '123e4567-e89b-42d3-a456-426614174000',
+  contentId: '223e4567-e89b-42d3-a456-426614174000',
   type: 'page',
   title: 'Transparencia',
   summary: 'Información pública',
@@ -39,6 +40,7 @@ describe('createSearchService', () => {
       expect.objectContaining({ mode: 'fulltext', offset: 0, limit: 20 }),
     )
     expect(result.data.items[0]).toMatchObject({
+      contentId: '223e4567-e89b-42d3-a456-426614174000',
       type: 'page',
       section: { code: 'transparencia', name: 'Transparencia' },
       highlight: '<mark>Transparencia</mark>',

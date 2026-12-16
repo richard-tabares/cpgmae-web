@@ -1,7 +1,7 @@
 # Identidad visual y convenciones de contenido — T0.3
 
-**Versión:** 1.0.0
-**Fecha:** 2026-11-18
+**Versión:** 2.0.0
+**Fecha:** 2026-12-15
 **Spec:** `.specs/fase-0/T0.3-identidad-visual.spec.md`
 **Plan:** `.specs/fase-0/T0.3-identidad-visual.plan.md`
 **Estado:** Aprobada por decisión del usuario; sin acta formal de la entidad.
@@ -32,7 +32,7 @@ Este directorio contiene la identidad visual, los tokens y la guía editorial in
 
 - **Paleta:** verde primario derivado del logo, amarillo decorativo, base neutra y azul oficial GOV.CO.
 - **Tipografía:** Source Sans 3 para cuerpo/UI y Lato para títulos; cuatro pesos.
-- **Tema:** solo claro.
+- **Tema:** claro por defecto y oscuro opcional por portal desde la versión 2.0.0.
 - **Espaciado:** base 4 px.
 - **Tratamiento editorial:** formal impersonal; “la Corporación”, “la ciudadanía” y “usted” en formularios.
 - **Umbrales numéricos editoriales:** no definidos en esta versión; reglas cualitativas.
@@ -112,7 +112,7 @@ Cada tema tiene ejemplos correctos e incorrectos en la guía y en `reglas-editor
 - Cobertura declarada del español.
 - Cuerpo mínimo de 16 px e interlineado mínimo 1.5.
 - Espaciado base 4 y valores px/rem.
-- Tema claro, sin tema oscuro.
+- Tema claro y tema oscuro documentados en la versión 2.0.0.
 - Activos con origen, checksum y licencia.
 - Once temas editoriales y ejemplos.
 - Glosario y versión.
@@ -126,7 +126,7 @@ Resultado: **0 errores y 0 advertencias**.
 - La paleta se extrajo de un PNG de baja resolución y puede variar respecto al manual oficial.
 - El kit oficial de GOV.CO se consultó en línea; si la entidad entrega una versión actualizada, debe registrarse una nueva versión.
 - Los umbrales numéricos editoriales quedan pendientes.
-- Impresión/CMYK, favicon, imagen social y tokens de movimiento quedan fuera de esta versión.
+- Impresión/CMYK, favicon e imagen social quedan fuera de esta versión.
 - La aprobación formal de la entidad se omitió por decisión del usuario.
 
 ## 10. Reproducibilidad

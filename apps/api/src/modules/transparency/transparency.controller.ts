@@ -4,6 +4,8 @@ import {
   transparencyItemResponseSchema,
   transparencyItemsResponseSchema,
   transparencyLandingResponseSchema,
+  transparencyActiveContentQuerySchema,
+  transparencyActiveContentResponseSchema,
   transparencyItemListQuerySchema,
   transparencySectionResponseSchema,
   updateTransparencySectionSchema,
@@ -47,6 +49,13 @@ export function createTransparencyController(service: TransparencyService) {
     deleteSection: async (_request: Request, response: Response): Promise<void> => {
       await service.deleteSection()
       response.status(204).send()
+    },
+    searchContents: async (request: Request, response: Response): Promise<void> => {
+      const query = parseInput(transparencyActiveContentQuerySchema, request.query)
+      const result = await service.searchContents(query)
+      response
+        .status(200)
+        .json(transparencyActiveContentResponseSchema.parse({ data: result, meta: {} }))
     },
     listItems: async (request: Request, response: Response): Promise<void> => {
       const query = parseInput(transparencyItemListQuerySchema, request.query)

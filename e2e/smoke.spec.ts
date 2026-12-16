@@ -30,6 +30,36 @@ test('el menú de escritorio muestra las secciones principales', async ({ page }
   await expect(nav.getByRole('link', { name: 'Presupuesto' })).toBeVisible()
 })
 
+test('el menú de escritorio se despliega con hover y se cierra al salir', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+
+  const nav = page.getByRole('navigation', { name: 'Menú principal' })
+  const trigger = nav.getByRole('button', { name: 'Planes y Proyectos' })
+  const child = nav.getByRole('link', { name: 'Planes de Acción' })
+
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+  await trigger.hover()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(child).toBeVisible()
+
+  await child.hover()
+  await expect(child).toBeVisible()
+
+  await page.mouse.move(0, 0)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(child).toBeHidden()
+})
+
+test('la barra y la franja GOV.CO no se muestran', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.getByText('Portal institucional')).toHaveCount(0)
+  await expect(page.locator('div.bg-gov-blue')).toHaveCount(0)
+  await expect(page.getByRole('contentinfo')).toBeVisible()
+})
+
 test('el menú móvil muestra las secciones y sus opciones', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/')

@@ -40,6 +40,14 @@
       scroll-behavior: auto !important;
     }
   }
+
+  @media print {
+    [data-theme='dark'],
+    [data-theme='dark'] * {
+      color-scheme: light;
+      transition: none !important;
+    }
+  }
 }
 
 @utility focus-ring {

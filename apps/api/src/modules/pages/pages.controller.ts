@@ -58,5 +58,9 @@ export function createPagesController(service: PagesService) {
       const page = await service.restore(String(request.params.id), requestActor(request))
       response.status(200).json(pageResponseSchema.parse({ data: page, meta: {} }))
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }

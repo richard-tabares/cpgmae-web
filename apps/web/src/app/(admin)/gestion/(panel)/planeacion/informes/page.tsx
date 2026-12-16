@@ -54,6 +54,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const year = yearParam !== undefined && /^\d{4}$/.test(yearParam) ? yearParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'reports:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/reports', reportListResponseSchema, {
     page,
@@ -163,7 +164,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <TableCell>{item.period ?? 'Sin periodo'}</TableCell>
                 <TableCell>{formatDate(item.publicationDate)}</TableCell>
                 <TableCell>
-                  <ReportRowActions report={item} canWrite={canWrite} />
+                  <ReportRowActions report={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}

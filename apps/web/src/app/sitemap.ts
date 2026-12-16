@@ -3,7 +3,7 @@ import { getSitemap } from '@/lib/api/content'
 import { TRANSPARENCY_SECTION_LINKS } from '@/lib/navigation'
 import { absoluteUrl } from '@/lib/seo/metadata'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 const staticRoutes = [
   '/',

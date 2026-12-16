@@ -12,6 +12,7 @@ export function createAdminBudgetsRouter(
   const controller = createBudgetsController(service)
   const read = createRequirePermission(authContextService, 'budgets:read')
   const write = createRequirePermission(authContextService, 'budgets:write')
+  const purge = createRequirePermission(authContextService, 'system:all')
 
   router.get('/', read, controller.listAdmin)
   router.post('/', write, controller.create)
@@ -19,6 +20,7 @@ export function createAdminBudgetsRouter(
   router.patch('/:id', write, controller.update)
   router.delete('/:id', write, controller.delete)
   router.post('/:id/restore', write, controller.restore)
+  router.delete('/:id/permanent', purge, controller.permanentDelete)
   router.post('/:id/items', write, controller.addItem)
   router.patch('/:id/items', write, controller.updateItem)
   router.patch('/:id/items/:itemId', write, controller.updateItem)

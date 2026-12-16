@@ -93,6 +93,10 @@ export function createDocumentsController(service: DocumentsService) {
       )
       response.sendFile(file.path)
     },
+    permanentDelete: async (request: Request, response: Response): Promise<void> => {
+      await service.permanentDelete(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
   }
 }
 

@@ -59,6 +59,7 @@ export default async function ProjectsPage({
   const year = yearParam !== undefined && /^\d{4}$/.test(yearParam) ? yearParam : undefined
   const includeDeleted = readBool(params.includeDeleted)
   const canWrite = hasPermission(session, 'projects:write')
+  const canPurge = hasPermission(session, 'system:all')
 
   const response = await readAdmin('/admin/projects', projectListResponseSchema, {
     page,
@@ -163,7 +164,7 @@ export default async function ProjectsPage({
                 <TableCell>{formatDateRange(item.startDate, item.endDate) || 'Sin fechas'}</TableCell>
                 <TableCell>{formatCurrency(item.budget)}</TableCell>
                 <TableCell>
-                  <ProjectRowActions project={item} canWrite={canWrite} />
+                  <ProjectRowActions project={item} canWrite={canWrite} canPurge={canPurge} />
                 </TableCell>
               </TableRow>
             ))}
