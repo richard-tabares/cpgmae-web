@@ -10,6 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { primaryId, softDeleteTimestamp, timestamps } from '../common.js'
+import { media } from '../content/media.js'
 
 export const budgets = pgTable(
   'budgets',
@@ -19,6 +20,7 @@ export const budgets = pgTable(
     approvedTotal: numeric('approved_total', { precision: 18, scale: 2 }),
     executedTotal: numeric('executed_total', { precision: 18, scale: 2 }),
     notes: text('notes'),
+    mediaId: uuid('media_id').references(() => media.id, { onDelete: 'restrict' }),
     ...timestamps(),
     ...softDeleteTimestamp(),
   },

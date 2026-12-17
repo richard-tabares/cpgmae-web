@@ -59,7 +59,7 @@ describe('NormCommentRowActions', () => {
     await user.click(screen.getByRole('button', { name: 'Aprobar' }))
 
     expect(patch).toHaveBeenCalledWith(
-      '/admin/norms/comments/123e4567-e89b-42d3-a456-426614174000',
+      '/admin/norm-comments/123e4567-e89b-42d3-a456-426614174000',
       { status: 'aprobado' },
       expect.anything(),
       expect.objectContaining({ headers: {} }),

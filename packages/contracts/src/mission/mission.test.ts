@@ -105,6 +105,13 @@ describe('contratos de información misional', () => {
     expect(createBudgetSchema.safeParse({ year: 2026, approvedTotal: '1000.00' }).success).toBe(
       true,
     )
+    expect(
+      createBudgetSchema.safeParse({
+        year: 2026,
+        mediaId: '123e4567-e89b-42d3-a456-426614174000',
+      }).success,
+    ).toBe(true)
+    expect(createBudgetSchema.safeParse({ year: 2026, mediaId: 'no-es-uuid' }).success).toBe(false)
     expect(createBudgetSchema.safeParse({ year: 2026, approvedTotal: '-1' }).success).toBe(false)
     expect(
       createDatasetSchema.safeParse({

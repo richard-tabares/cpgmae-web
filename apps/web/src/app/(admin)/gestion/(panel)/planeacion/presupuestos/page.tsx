@@ -20,7 +20,6 @@ import { hasPermission } from '@/features/admin/permissions'
 import { readAdmin } from '@/lib/api/admin'
 import { buildListHref, parsePage, readBool, readParam, type SearchParams } from '@/lib/admin/url'
 import { requireAdminSession } from '@/lib/auth/guards'
-import { formatCurrency } from '@/lib/format'
 
 export const metadata: Metadata = {
   title: 'Presupuestos — Panel administrativo CPGMAE',
@@ -61,7 +60,7 @@ export default async function BudgetsPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Presupuestos"
-        description="Administra los presupuestos anuales y sus rubros."
+        description="Administra los presupuestos anuales y su documento."
       />
 
       {canWrite ? (
@@ -118,8 +117,6 @@ export default async function BudgetsPage({
           <TableHead>
             <TableRow>
               <TableHeaderCell>Año</TableHeaderCell>
-              <TableHeaderCell>Aprobado</TableHeaderCell>
-              <TableHeaderCell>Ejecutado</TableHeaderCell>
               <TableHeaderCell>Notas</TableHeaderCell>
               <TableHeaderCell>Acciones</TableHeaderCell>
             </TableRow>
@@ -135,8 +132,6 @@ export default async function BudgetsPage({
                     </Badge>
                   )}
                 </TableCell>
-                <TableCell>{formatCurrency(item.approvedTotal)}</TableCell>
-                <TableCell>{formatCurrency(item.executedTotal)}</TableCell>
                 <TableCell>{item.notes ?? '—'}</TableCell>
                 <TableCell>
                   <BudgetRowActions budget={item} canWrite={canWrite} canPurge={canPurge} />

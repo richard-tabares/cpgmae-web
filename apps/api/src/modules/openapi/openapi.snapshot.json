@@ -602,6 +602,16 @@
             },
             "type": "array"
           },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -627,6 +637,7 @@
           "approvedTotal",
           "executedTotal",
           "notes",
+          "mediaId",
           "url",
           "createdAt",
           "updatedAt",
@@ -672,6 +683,16 @@
             },
             "type": "array"
           },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -697,6 +718,7 @@
           "approvedTotal",
           "executedTotal",
           "notes",
+          "mediaId",
           "url",
           "createdAt",
           "updatedAt",
@@ -935,6 +957,16 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -960,6 +992,7 @@
           "approvedTotal",
           "executedTotal",
           "notes",
+          "mediaId",
           "url",
           "createdAt",
           "updatedAt",
@@ -998,6 +1031,16 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -1023,6 +1066,7 @@
           "approvedTotal",
           "executedTotal",
           "notes",
+          "mediaId",
           "url",
           "createdAt",
           "updatedAt",
@@ -1879,6 +1923,16 @@
               {
                 "pattern": "^\\d+(?:\\.\\d{1,2})?$",
                 "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
               },
               {
                 "type": "null"
@@ -14184,6 +14238,16 @@
               {
                 "pattern": "^\\d+(?:\\.\\d{1,2})?$",
                 "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mediaId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
               },
               {
                 "type": "null"

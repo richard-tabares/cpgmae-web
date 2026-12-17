@@ -28,6 +28,7 @@ export const budgetSchema = z.object({
   approvedTotal: z.string().nullable(),
   executedTotal: z.string().nullable(),
   notes: z.string().nullable(),
+  mediaId: uuidSchema.nullable(),
   url: z.string().min(1),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
@@ -58,6 +59,7 @@ export const createBudgetSchema = z
     approvedTotal: decimalSchema.nullable().optional(),
     executedTotal: decimalSchema.nullable().optional(),
     notes: z.string().trim().max(3000).optional(),
+    mediaId: uuidSchema.nullable().optional(),
   })
   .strict()
 
@@ -67,6 +69,7 @@ export const updateBudgetSchema = z
     approvedTotal: decimalSchema.nullable().optional(),
     executedTotal: decimalSchema.nullable().optional(),
     notes: z.string().trim().max(3000).nullable().optional(),
+    mediaId: uuidSchema.nullable().optional(),
   })
   .strict()
 

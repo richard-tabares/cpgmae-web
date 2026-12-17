@@ -90,7 +90,7 @@ export default async function NormCommentsPage({
   const canWrite = hasPermission(session, 'norms:write')
 
   const [commentsResponse, normsResponse] = await Promise.all([
-    readAdmin('/admin/norms/comments', normCommentListResponseSchema, {
+    readAdmin('/admin/norm-comments', normCommentListResponseSchema, {
       page,
       pageSize: 20,
       status,

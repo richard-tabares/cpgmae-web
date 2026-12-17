@@ -87,7 +87,7 @@ export function BudgetRowActions({ budget, canWrite, canPurge = false }: { budge
         path={`/admin/budgets/${budget.id}/permanent`}
         resourceLabel="presupuesto"
         confirmText={String(budget.year)}
-        consequences="Se eliminará el presupuesto con todos sus rubros y se liberará su URL."
+        consequences="Se eliminará el presupuesto y se liberará su URL."
         deleted={budget.deletedAt !== null}
         canPurge={canPurge}
       />

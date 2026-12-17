@@ -9,11 +9,14 @@ import {
   type Budget,
 } from '@cpgmae/contracts/mission'
 import { Alert, Button, Textarea, TextField, useToast } from '@/components/ui'
+import { FileField } from '@/components/admin/file-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
+import { uploadAdminMedia } from '@/features/admin/upload-media'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LIST_PATH = '/gestion/planeacion/presupuestos'
+const ACCEPT = '.pdf,.docx,.xlsx'
 
 export function BudgetForm({ budget }: { budget?: Budget }) {
   const router = useRouter()
@@ -22,6 +25,8 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
     year: String(budget?.year ?? new Date().getFullYear()),
     notes: budget?.notes ?? '',
   })
+  const [mediaId, setMediaId] = useState<string | null>(budget?.mediaId ?? null)
+  const [file, setFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -30,22 +35,30 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
+  function basePayload() {
+    return {
+      year: Number(form.year),
+      ...(form.notes.trim().length === 0 ? {} : { notes: form.notes.trim() }),
+    }
+  }
+
+  function editPayload() {
+    return {
+      ...basePayload(),
+      notes: form.notes.trim().length === 0 ? null : form.notes.trim(),
+      mediaId,
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrors({})
     setFormError(null)
 
-    const payload = {
-      year: Number(form.year),
-      ...(form.notes.trim().length === 0 ? {} : { notes: form.notes.trim() }),
-    }
     const parsed =
       budget === undefined
-        ? createBudgetSchema.safeParse(payload)
-        : updateBudgetSchema.safeParse({
-            ...payload,
-            notes: form.notes.trim().length === 0 ? null : form.notes.trim(),
-          })
+        ? createBudgetSchema.safeParse(basePayload())
+        : updateBudgetSchema.safeParse(editPayload())
     if (!parsed.success) {
       const next: Record<string, string> = {}
       for (const issue of parsed.error.issues) {
@@ -55,12 +68,24 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
       setErrors(next)
       return
     }
+    if (file === null && mediaId === null) {
+      setErrors({ file: 'Adjunta el documento del presupuesto.' })
+      return
+    }
 
     try {
       setLoading(true)
+      let nextMediaId = mediaId
+      if (file !== null) nextMediaId = await uploadAdminMedia(file)
+
       if (budget === undefined) {
         const created = await adminMutate((api, headers) =>
-          api.post('/admin/budgets', parsed.data, budgetResponseSchema, { headers }),
+          api.post(
+            '/admin/budgets',
+            { ...basePayload(), mediaId: nextMediaId ?? undefined },
+            budgetResponseSchema,
+            { headers },
+          ),
         )
         toast({ title: 'Presupuesto creado', variant: 'success' })
         router.push(`${LIST_PATH}/${created.data.id}`)
@@ -69,11 +94,16 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
       }
 
       await adminMutate((api, headers) =>
-        api.patch(`/admin/budgets/${budget.id}`, parsed.data, budgetResponseSchema, {
-          headers,
-        }),
+        api.patch(
+          `/admin/budgets/${budget.id}`,
+          { ...editPayload(), mediaId: nextMediaId },
+          budgetResponseSchema,
+          { headers },
+        ),
       )
       toast({ title: 'Cambios guardados', variant: 'success' })
+      setFile(null)
+      setMediaId(nextMediaId)
       router.refresh()
     } catch (error) {
       const fieldErrors = getFieldErrors(error)
@@ -91,9 +121,6 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
       className="flex flex-col gap-4 rounded-md border border-border bg-background p-4"
     >
       {formError === null ? null : <Alert variant="error" title={formError} />}
-      <Alert variant="info" title="Totales automáticos">
-        Los totales aprobado y ejecutado se calculan con la suma de los rubros del presupuesto.
-      </Alert>
 
       <div className="grid gap-4 md:grid-cols-2">
         <TextField
@@ -116,6 +143,32 @@ export function BudgetForm({ budget }: { budget?: Budget }) {
         onChange={(event) => update('notes', event.target.value)}
         error={errors.notes}
       />
+
+      <fieldset className="flex flex-col gap-3 rounded-md border border-border p-4">
+        <legend className="px-2 font-body text-body font-semibold text-foreground">
+          Documento del presupuesto
+        </legend>
+        <p className="font-body text-body text-muted">
+          {mediaId === null
+            ? 'Sin documento asociado.'
+            : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
+        </p>
+        <FileField
+          name="file"
+          label="Archivo del presupuesto"
+          accept={ACCEPT}
+          description="PDF, DOCX o XLSX. Máximo 20 MB."
+          required={mediaId === null && file === null}
+          error={errors.file}
+          onSelect={setFile}
+          disabled={loading}
+        />
+        {mediaId === null || file !== null ? null : (
+          <Button variant="tertiary" onClick={() => setMediaId(null)} disabled={loading}>
+            Quitar documento
+          </Button>
+        )}
+      </fieldset>
 
       <Button type="submit" isLoading={loading} loadingLabel="Guardando">
         {budget === undefined ? 'Crear presupuesto' : 'Guardar cambios'}

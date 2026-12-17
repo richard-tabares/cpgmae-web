@@ -25,7 +25,7 @@ export function NormCommentRowActions({
       setWorking(status)
       await adminMutate((api, headers) =>
         api.patch(
-          `/admin/norms/comments/${comment.id}`,
+          `/admin/norm-comments/${comment.id}`,
           { status },
           normCommentResponseSchema,
           { headers },

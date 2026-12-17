@@ -2,10 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
-import { EmptyState } from '@/components/ui/empty-state'
 import { getBudget } from '@/lib/api/content'
+import { mediaUrl } from '@/lib/media'
 import { orNotFound } from '@/lib/api/errors'
-import { formatCurrency } from '@/lib/format'
 import { buildMetadata } from '@/lib/seo/metadata'
 
 type Props = { params: Promise<{ year: string }> }
@@ -32,57 +31,17 @@ export default async function BudgetDetailPage({ params }: Props) {
           { label: String(budget.year) },
         ]}
       />
-      <PageHeader
-        title={`Presupuesto ${budget.year}`}
-        description={`Aprobado: ${formatCurrency(budget.approvedTotal)} · Ejecutado: ${formatCurrency(budget.executedTotal)}`}
-      />
+      <PageHeader title={`Presupuesto ${budget.year}`} />
       {budget.notes === null ? null : (
         <p className="font-body text-body text-muted">{budget.notes}</p>
       )}
-      {budget.items.length === 0 ? (
-        <EmptyState title="No hay ítems de presupuesto publicados" />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse font-body text-body">
-            <caption className="pb-2 text-left font-semibold">
-              Ítems del presupuesto {budget.year}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" className="border border-border bg-surface p-2 text-left">
-                  Código
-                </th>
-                <th scope="col" className="border border-border bg-surface p-2 text-left">
-                  Nombre
-                </th>
-                <th scope="col" className="border border-border bg-surface p-2 text-left">
-                  Categoría
-                </th>
-                <th scope="col" className="border border-border bg-surface p-2 text-right">
-                  Asignado
-                </th>
-                <th scope="col" className="border border-border bg-surface p-2 text-right">
-                  Ejecutado
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {budget.items.map((item) => (
-                <tr key={item.id}>
-                  <td className="border border-border p-2">{item.code}</td>
-                  <td className="border border-border p-2">{item.name}</td>
-                  <td className="border border-border p-2">{item.category}</td>
-                  <td className="border border-border p-2 text-right">
-                    {formatCurrency(item.assignedAmount)}
-                  </td>
-                  <td className="border border-border p-2 text-right">
-                    {formatCurrency(item.executedAmount)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {budget.mediaId === null ? null : (
+        <a
+          href={mediaUrl(budget.mediaId)}
+          className="font-body text-body font-semibold text-link hover:underline"
+        >
+          Descargar presupuesto
+        </a>
       )}
     </div>
   )

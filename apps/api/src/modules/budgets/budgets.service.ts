@@ -10,6 +10,7 @@ import type {
   UpdateBudgetItemInput,
 } from '@cpgmae/contracts/mission'
 import type { AuditService } from '../auth/audit.js'
+import type { MediaService } from '../media/media.service.js'
 import type { Actor } from '../users/users.service.js'
 import { AppError } from '../../http/errors/app-error.js'
 import { paginationMeta, paginationOffset } from '../../http/pagination.js'
@@ -44,9 +45,11 @@ function sumsFor(items: ItemRow[]) {
 
 export function createBudgetsService({
   repository,
+  mediaService,
   audit,
 }: {
   repository: BudgetsRepository
+  mediaService: MediaService
   audit: AuditService
 }) {
   function toItem(row: ItemRow): BudgetItem {
@@ -72,6 +75,7 @@ export function createBudgetsService({
       approvedTotal: items.length === 0 ? row.approvedTotal : money(sums.approved),
       executedTotal: items.length === 0 ? row.executedTotal : money(sums.executed),
       notes: row.notes,
+      mediaId: row.mediaId,
       url: budgetPath(row.year),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
@@ -103,6 +107,15 @@ export function createBudgetsService({
     if (await repository.isUrlReserved(budgetPath(year), exceptId)) {
       throw new AppError('CONFLICT', 'La URL del presupuesto ya está reservada.')
     }
+  }
+
+  async function assertMedia(mediaId: string | null | undefined) {
+    if (mediaId == null) return
+    const media = await mediaService.findById(mediaId)
+    if (media === undefined || media.kind !== 'document') {
+      throw new AppError('VALIDATION_ERROR', 'El medio del presupuesto debe ser un documento válido.')
+    }
+    await mediaService.setVisibility(mediaId, 'public')
   }
 
   function assertTotals(
@@ -189,11 +202,13 @@ export function createBudgetsService({
       await assertYear(input.year)
       await assertUrl(input.year)
       assertTotals(input, [])
+      await assertMedia(input.mediaId)
       const row = await repository.create({
         year: input.year,
         approvedTotal: input.approvedTotal ?? null,
         executedTotal: input.executedTotal ?? null,
         notes: input.notes ?? null,
+        mediaId: input.mediaId ?? null,
       })
       if (row === undefined)
         throw new AppError('INTERNAL_ERROR', 'No se pudo crear el presupuesto.')
@@ -208,11 +223,13 @@ export function createBudgetsService({
         await assertUrl(input.year, id)
       }
       assertTotals(input, items)
+      if (input.mediaId !== undefined) await assertMedia(input.mediaId)
       const row = await repository.update(id, {
         ...(input.year === undefined ? {} : { year: input.year }),
         ...(input.approvedTotal === undefined ? {} : { approvedTotal: input.approvedTotal }),
         ...(input.executedTotal === undefined ? {} : { executedTotal: input.executedTotal }),
         ...(input.notes === undefined ? {} : { notes: input.notes }),
+        ...(input.mediaId === undefined ? {} : { mediaId: input.mediaId }),
       })
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el presupuesto.')
       if (input.year !== undefined && input.year !== current.year) {

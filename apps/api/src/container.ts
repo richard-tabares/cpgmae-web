@@ -285,6 +285,7 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     dependencies.budgetsService ??
     createBudgetsService({
       repository: createBudgetsRepository(database.db),
+      mediaService,
       audit: auditService,
     })
   const reportsService =

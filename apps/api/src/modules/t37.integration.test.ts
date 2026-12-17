@@ -32,7 +32,11 @@ function services(db: Db) {
       mediaService,
       audit,
     }),
-    budgets: createBudgetsService({ repository: createBudgetsRepository(db), audit }),
+    budgets: createBudgetsService({
+      repository: createBudgetsRepository(db),
+      mediaService,
+      audit,
+    }),
     reports: createReportsService({
       repository: createReportsRepository(db),
       mediaService,
@@ -181,11 +185,14 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
 
   it('gestiona presupuestos con rubros y totales calculados', async () => {
     await withRollbackTransaction(async (db) => {
-      const { userId } = await seed(db)
+      const { userId, mediaId } = await seed(db)
       const { budgets } = services(db)
       const actor = { userId }
 
-      const budget = await budgets.create({ year: 2026, notes: 'Presupuesto T3.7' }, actor)
+      const budget = await budgets.create(
+        { year: 2026, notes: 'Presupuesto T3.7', mediaId },
+        actor,
+      )
       await budgets.addItem(
         budget.id,
         {

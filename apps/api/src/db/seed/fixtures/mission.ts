@@ -108,6 +108,7 @@ export const BUDGET_FIXTURES: (typeof schema.budgets.$inferInsert)[] = [
     approvedTotal: '120000000.00',
     executedTotal: '60000000.00',
     notes: 'Presupuesto de ejemplo.',
+    mediaId: ids.media.documentV2,
   },
 ]
 

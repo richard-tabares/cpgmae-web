@@ -5,6 +5,7 @@ import { createBudgetsService } from './budgets.service.js'
 const ID = '123e4567-e89b-42d3-a456-426614174000'
 const ITEM_ID = '223e4567-e89b-42d3-a456-426614174000'
 const ITEM_ID_2 = '323e4567-e89b-42d3-a456-426614174000'
+const MEDIA_ID = '523e4567-e89b-42d3-a456-426614174000'
 const actor = { userId: '423e4567-e89b-42d3-a456-426614174000' }
 
 function row(overrides: Record<string, unknown> = {}) {
@@ -14,6 +15,7 @@ function row(overrides: Record<string, unknown> = {}) {
     approvedTotal: null,
     executedTotal: null,
     notes: null,
+    mediaId: null,
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     deletedAt: null,
@@ -99,13 +101,19 @@ function setup() {
       return items[0]
     }),
   }
+  const mediaService = {
+    findById: vi.fn(async () => ({ id: MEDIA_ID, kind: 'document' })),
+    setVisibility: vi.fn(async () => undefined),
+  }
   const service = createBudgetsService({
     repository: repository as never,
+    mediaService: mediaService as never,
     audit: { record: vi.fn(async () => undefined) },
   })
   return {
     service,
     repository,
+    mediaService,
     setCurrent: (value: Record<string, unknown> | undefined) => (current = value),
     setItems: (value: Record<string, unknown>[]) => (items = value),
     getItems: () => items,
@@ -127,6 +135,20 @@ describe('servicio de presupuestos', () => {
     expect((await service.listPublic({ page: 1, pageSize: 20 })).items).toHaveLength(1)
     await expect(service.getById(ID)).resolves.toMatchObject({ id: ID })
     await expect(service.getByYear(2026)).resolves.toMatchObject({ id: ID })
+  })
+
+  it('asocia y publica el documento del presupuesto', async () => {
+    const { service, mediaService } = setup()
+    await expect(service.create({ year: 2026, mediaId: MEDIA_ID }, actor)).resolves.toMatchObject({
+      mediaId: MEDIA_ID,
+    })
+    expect(mediaService.setVisibility).toHaveBeenCalledWith(MEDIA_ID, 'public')
+    mediaService.findById.mockResolvedValueOnce({ id: MEDIA_ID, kind: 'image' })
+    await expect(service.create({ year: 2026, mediaId: MEDIA_ID }, actor)).rejects.toThrow(
+      'documento',
+    )
+    mediaService.findById.mockResolvedValueOnce(undefined as never)
+    await expect(service.update(ID, { mediaId: MEDIA_ID }, actor)).rejects.toThrow('documento')
   })
 
   it('valida año, URL, totales y fallos internos', async () => {

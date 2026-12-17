@@ -72,7 +72,7 @@ export function NormProjectForm({ norms }: { norms: Norm[] }) {
       setLoading(true)
       await adminMutate((api, headers) =>
         api.post(
-          '/admin/norms/comments',
+          '/admin/norm-comments',
           parsed.data,
           normCommentResponseSchema,
           { headers },

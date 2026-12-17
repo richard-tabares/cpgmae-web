@@ -62,7 +62,7 @@ describe('NormProjectForm', () => {
     await user.click(screen.getByRole('button', { name: 'Crear proyecto normativo' }))
 
     expect(post).toHaveBeenCalledWith(
-      '/admin/norms/comments',
+      '/admin/norm-comments',
       expect.objectContaining({
         commentType: 'proyecto_normativo',
         normId: norm.id,
