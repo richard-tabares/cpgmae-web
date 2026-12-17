@@ -50,7 +50,7 @@ export function DocumentForm({
     publicationDate: document?.publicationDate ?? today(),
     source: document?.source ?? '',
     author: document?.author ?? '',
-    accessibilityChecked: document?.accessibilityChecked ?? false,
+    accessibilityChecked: document?.accessibilityChecked ?? true,
     accessibilityNotes: document?.accessibilityNotes ?? '',
     sectionCodes: document?.transparencySectionCodes ?? [],
   })

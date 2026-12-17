@@ -25,9 +25,14 @@ afterEach(() => {
 })
 
 describe('DocumentVersionForm', () => {
-  it('exige archivo y accesibilidad', async () => {
+  it('muestra accesibilidad marcada por defecto y exige archivo y accesibilidad', async () => {
     const user = userEvent.setup()
     renderForm()
+
+    const accessibilityCheckbox = screen.getByLabelText(
+      'Revisé la accesibilidad de la nueva versión',
+    )
+    expect(accessibilityCheckbox).toBeChecked()
 
     await user.click(screen.getByRole('button', { name: 'Agregar versión' }))
     expect(screen.getByText('Selecciona el archivo de la nueva versión.')).toBeInTheDocument()
@@ -36,6 +41,7 @@ describe('DocumentVersionForm', () => {
       screen.getByLabelText('Nuevo archivo (obligatorio)'),
       new File(['%PDF-1.4'], 'v2.pdf', { type: 'application/pdf' }),
     )
+    await user.click(accessibilityCheckbox)
     await user.click(screen.getByRole('button', { name: 'Agregar versión' }))
     expect(
       screen.getByText('Debes confirmar la revisión de accesibilidad.'),
@@ -60,7 +66,6 @@ describe('DocumentVersionForm', () => {
       new File(['%PDF-1.4'], 'v2.pdf', { type: 'application/pdf' }),
     )
     await user.type(screen.getByLabelText('Notas de la versión'), 'Corrección')
-    await user.click(screen.getByLabelText('Revisé la accesibilidad de la nueva versión'))
     await user.click(screen.getByRole('button', { name: 'Agregar versión' }))
 
     expect(post).toHaveBeenCalledWith(
@@ -74,5 +79,8 @@ describe('DocumentVersionForm', () => {
       expect.objectContaining({ headers: {} }),
     )
     expect(mocks.refresh).toHaveBeenCalled()
+    expect(
+      screen.getByLabelText('Revisé la accesibilidad de la nueva versión'),
+    ).toBeChecked()
   })
 })

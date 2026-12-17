@@ -20,7 +20,7 @@ export function DocumentVersionForm({ documentId }: { documentId: string }) {
   const { toast } = useToast()
   const [file, setFile] = useState<File | null>(null)
   const [notes, setNotes] = useState('')
-  const [accessibilityChecked, setAccessibilityChecked] = useState(false)
+  const [accessibilityChecked, setAccessibilityChecked] = useState(true)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -79,7 +79,7 @@ export function DocumentVersionForm({ documentId }: { documentId: string }) {
       toast({ title: 'Versión agregada', variant: 'success' })
       setFile(null)
       setNotes('')
-      setAccessibilityChecked(false)
+      setAccessibilityChecked(true)
       setResetKey((value) => value + 1)
       router.refresh()
     } catch (error) {

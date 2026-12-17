@@ -59,14 +59,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    label: 'Configuración',
-    items: [
-      { href: '/gestion/configuracion/menus', label: 'Menús', icon: 'menu', permission: 'menus:read' },
-      { href: '/gestion/configuracion/ajustes', label: 'Ajustes', icon: 'settings', permission: 'settings:read' },
-      { href: '/gestion/configuracion/redirecciones', label: 'Redirecciones', icon: 'redirect', permission: 'redirects:read' },
-    ],
-  },
-  {
     label: 'Normatividad y contratación',
     items: [
       { href: '/gestion/normatividad/normas', label: 'Normas', icon: 'norm', permission: 'norms:read' },
@@ -85,14 +77,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    label: 'Administración',
-    items: [
-      { href: '/gestion/usuarios', label: 'Usuarios', icon: 'users', permission: 'users:read' },
-      { href: '/gestion/roles', label: 'Roles y permisos', icon: 'roles', permission: 'roles:read' },
-      { href: '/gestion/auditoria', label: 'Auditoría', icon: 'audit', permission: 'audit:read' },
-    ],
-  },
-  {
     label: 'PQRSD',
     items: [{ href: '/gestion/pqrsd', label: 'Bandeja', icon: 'pqrsd', permission: 'pqrsd:read' }],
   },
@@ -106,6 +90,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: 'transparency',
         permission: 'transparency:read',
       },
+    ],
+  },
+  {
+    label: 'Configuración',
+    items: [
+      { href: '/gestion/configuracion/menus', label: 'Menús', icon: 'menu', permission: 'menus:read' },
+      { href: '/gestion/configuracion/ajustes', label: 'Ajustes', icon: 'settings', permission: 'settings:read' },
+      { href: '/gestion/configuracion/redirecciones', label: 'Redirecciones', icon: 'redirect', permission: 'redirects:read' },
+      { href: '/gestion/usuarios', label: 'Usuarios', icon: 'users', permission: 'users:read' },
+      { href: '/gestion/roles', label: 'Roles y permisos', icon: 'roles', permission: 'roles:read' },
+      { href: '/gestion/auditoria', label: 'Auditoría', icon: 'audit', permission: 'audit:read' },
     ],
   },
 ]
