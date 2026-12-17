@@ -32,7 +32,7 @@ describe('RoleForm', () => {
     )
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Editor')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el nombre' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.click(screen.getByRole('button', { name: 'Crear rol' }))
 
     expect(mocks.adminMutate).toHaveBeenCalledTimes(1)

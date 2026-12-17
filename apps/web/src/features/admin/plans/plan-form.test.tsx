@@ -57,7 +57,7 @@ describe('PlanForm', () => {
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Plan de acción')
     await user.type(screen.getByLabelText('Periodo (obligatorio)'), '2024-2027')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el nombre' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
       screen.getByLabelText('Archivo del plan (obligatorio)'),
       new File(['contenido'], 'plan.pdf', { type: 'application/pdf' }),

@@ -11,9 +11,9 @@ import {
   type MenuLocation,
 } from '@cpgmae/contracts/content'
 import { Alert, Button, Select, TextField, useToast } from '@/components/ui'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LOCATION_LABELS: Record<MenuLocation, string> = {
@@ -93,20 +93,12 @@ export function MenuForm({ menu }: { menu?: Menu }) {
           onChange={(event) => setName(event.target.value)}
           error={errors.name}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={slug}
-            onChange={(event) => setSlug(event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => setSlug(slugify(name))}>
-            Generar desde el nombre
-          </Button>
-        </div>
+        <SlugField
+          value={slug}
+          source={name}
+          onChange={(value) => setSlug(value)}
+          error={errors.slug}
+        />
         <Select
           name="location"
           label="Ubicación"

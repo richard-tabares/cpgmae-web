@@ -9,9 +9,9 @@ import {
   type Role,
 } from '@cpgmae/contracts/rbac'
 import { Alert, Button, Textarea, TextField, useToast } from '@/components/ui'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function RoleForm({ role }: { role?: Role }) {
@@ -94,20 +94,12 @@ export function RoleForm({ role }: { role?: Role }) {
           error={errors.name}
         />
         {role === undefined ? (
-          <div className="flex flex-col gap-2">
-            <TextField
-              name="slug"
-              label="Slug"
-              description="Minúsculas, números y guiones."
-              required
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              error={errors.slug}
-            />
-            <Button variant="secondary" onClick={() => setSlug(slugify(name))}>
-              Generar desde el nombre
-            </Button>
-          </div>
+          <SlugField
+            value={slug}
+            source={name}
+            onChange={(value) => setSlug(value)}
+            error={errors.slug}
+          />
         ) : (
           <p className="flex items-end pb-2 font-body text-body text-muted">Slug: {role.slug}</p>
         )}

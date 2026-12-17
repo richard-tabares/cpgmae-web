@@ -13,9 +13,9 @@ import {
 import { Alert, Button, Select, TextField, useToast } from '@/components/ui'
 import { FileField } from '@/components/admin/file-field'
 import { HtmlEditor } from '@/components/admin/html-editor'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { uploadAdminMedia } from '@/features/admin/upload-media'
 import { toUserMessage } from '@/lib/api/errors'
 
@@ -201,20 +201,12 @@ export function ProjectForm({ project }: { project?: Project }) {
           onChange={(event) => update('budget', event.target.value)}
           error={errors.budget}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event) => update('slug', event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.name))}>
-            Generar desde el nombre
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.name}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
       </div>
 
       <HtmlEditor

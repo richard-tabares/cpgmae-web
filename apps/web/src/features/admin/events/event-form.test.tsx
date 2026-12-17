@@ -68,7 +68,7 @@ describe('EventForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Foro ciudadano')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     fireEvent.change(screen.getByLabelText('Fecha de inicio (obligatorio)'), {
       target: { value: '2026-12-10T10:00' },
     })

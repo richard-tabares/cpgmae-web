@@ -54,7 +54,7 @@ describe('NormForm', () => {
     await user.type(screen.getByLabelText('Año (obligatorio)'), '2026')
     await user.type(screen.getByLabelText('Entidad emisora (obligatorio)'), 'Congreso')
     await user.type(screen.getByLabelText('Título / epígrafe (obligatorio)'), 'Ley de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.type(screen.getByLabelText('URL oficial'), 'https://example.test/norma')
     await user.click(screen.getByRole('button', { name: 'Crear norma' }))
 

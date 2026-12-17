@@ -58,7 +58,7 @@ describe('ProjectForm', () => {
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Parque central')
     await user.type(screen.getByLabelText('Presupuesto'), '1250000.00')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el nombre' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
       screen.getByLabelText('Archivo del proyecto (obligatorio)'),
       new File(['contenido'], 'proyecto.pdf', { type: 'application/pdf' }),

@@ -53,7 +53,7 @@ describe('NewsForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Noticia de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.type(screen.getByLabelText('Cuerpo (obligatorio)'), '<p>Contenido</p>')
     await user.click(screen.getByRole('button', { name: 'Crear noticia' }))
 
@@ -71,7 +71,7 @@ describe('NewsForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Noticia de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.type(screen.getByLabelText('Cuerpo (obligatorio)'), '<p>Contenido</p>')
     const categoryCheckbox = screen.getByLabelText('Noticias')
     const tagCheckbox = screen.getByLabelText('Anuncio')

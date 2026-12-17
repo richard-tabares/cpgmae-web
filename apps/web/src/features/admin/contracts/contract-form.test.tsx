@@ -54,7 +54,7 @@ describe('ContractForm', () => {
     await user.type(screen.getByLabelText('Contratista (obligatorio)'), 'Proveedor SA')
     await user.type(screen.getByLabelText('Valor (obligatorio)'), '1250000.00')
     await user.type(screen.getByLabelText('Objeto (obligatorio)'), 'Prestación de servicios')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el número' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.click(screen.getByRole('button', { name: 'Crear contrato' }))
 
     expect(post).toHaveBeenCalledWith(

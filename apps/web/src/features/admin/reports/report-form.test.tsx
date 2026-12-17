@@ -44,7 +44,7 @@ describe('ReportForm', () => {
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Informe anual')
     await user.type(screen.getByLabelText('Periodo'), '2025')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
       screen.getByLabelText('Archivo del informe (obligatorio)'),
       new File(['contenido'], 'informe.pdf', { type: 'application/pdf' }),

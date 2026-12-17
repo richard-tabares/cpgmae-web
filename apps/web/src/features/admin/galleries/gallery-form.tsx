@@ -10,9 +10,9 @@ import {
 } from '@cpgmae/contracts/content'
 import { Alert, Button, Textarea, TextField, useToast } from '@/components/ui'
 import { MediaPicker } from '@/components/admin/media-picker'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 export function GalleryForm({ gallery }: { gallery?: Gallery }) {
@@ -101,20 +101,12 @@ export function GalleryForm({ gallery }: { gallery?: Gallery }) {
           onChange={(event) => setTitle(event.target.value)}
           error={errors.title}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={slug}
-            onChange={(event) => setSlug(event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => setSlug(slugify(title))}>
-            Generar desde el título
-          </Button>
-        </div>
+        <SlugField
+          value={slug}
+          source={title}
+          onChange={(value) => setSlug(value)}
+          error={errors.slug}
+        />
       </div>
       <Textarea
         name="description"

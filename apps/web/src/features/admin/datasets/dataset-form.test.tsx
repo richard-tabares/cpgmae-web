@@ -54,7 +54,7 @@ describe('DatasetForm', () => {
       screen.getByLabelText('Fecha de publicación (obligatorio)'),
       '2026-01-15',
     )
-    await user.click(screen.getByRole('button', { name: 'Generar desde el nombre' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.click(screen.getByRole('button', { name: 'Crear dataset' }))
 
     expect(post).toHaveBeenCalledWith(

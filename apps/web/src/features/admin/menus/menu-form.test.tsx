@@ -48,7 +48,7 @@ describe('MenuForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Menú principal')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el nombre' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.selectOptions(screen.getByLabelText('Ubicación (obligatorio)'), 'footer')
     await user.click(screen.getByRole('button', { name: 'Crear menú' }))
 

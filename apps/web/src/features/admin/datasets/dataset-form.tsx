@@ -9,9 +9,9 @@ import {
   type Dataset,
 } from '@cpgmae/contracts/mission'
 import { Alert, Button, Textarea, TextField, useToast } from '@/components/ui'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LIST_PATH = '/gestion/planeacion/datasets'
@@ -171,20 +171,12 @@ export function DatasetForm({ dataset }: { dataset?: Dataset }) {
           onChange={(event) => update('datosGovUrl', event.target.value)}
           error={errors.datosGovUrl}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event) => update('slug', event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.name))}>
-            Generar desde el nombre
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.name}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
       </div>
 
       <Textarea

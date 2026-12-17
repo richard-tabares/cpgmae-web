@@ -44,7 +44,10 @@ describe('PageForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Mi página de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    expect(screen.getByLabelText('Slug (obligatorio)')).toHaveValue('mi-pagina-de-prueba')
+
+    await user.clear(screen.getByLabelText('Slug (obligatorio)'))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
 
     expect(screen.getByLabelText('Slug (obligatorio)')).toHaveValue('mi-pagina-de-prueba')
   })
@@ -59,7 +62,7 @@ describe('PageForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Página de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.type(screen.getByLabelText('Cuerpo (obligatorio)'), '<p>Contenido</p>')
     await user.click(screen.getByRole('button', { name: 'Crear página' }))
 

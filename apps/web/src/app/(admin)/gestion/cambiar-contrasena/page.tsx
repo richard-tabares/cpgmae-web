@@ -17,7 +17,7 @@ export default async function ChangePasswordPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-10">
+    <div className="flex w-full flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8 2xl:px-10">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-2">
           <p className="font-body text-body font-semibold uppercase tracking-wide text-link">

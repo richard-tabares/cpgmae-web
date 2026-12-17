@@ -15,9 +15,9 @@ import {
 import { mediaUploadResponseSchema } from '@cpgmae/contracts/media'
 import { Alert, Button, Select, Textarea, TextField, useToast } from '@/components/ui'
 import { FileField } from '@/components/admin/file-field'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LIST_PATH = '/gestion/normatividad/normas'
@@ -252,20 +252,12 @@ export function NormForm({ norm }: { norm?: Norm }) {
       />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event) => update('slug', event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.epigraph))}>
-            Generar desde el título
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.epigraph}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
         <TextField
           name="officialUrl"
           type="url"

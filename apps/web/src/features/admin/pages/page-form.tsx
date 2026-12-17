@@ -13,9 +13,9 @@ import {
 import { Alert, Button, Select, TextField, useToast } from '@/components/ui'
 import { ContentDocumentsField } from '@/components/admin/content-documents-field'
 import { HtmlEditor } from '@/components/admin/html-editor'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const SECTION_LABELS: Record<PageSection, string> = {
@@ -175,20 +175,12 @@ export function PageForm({ page }: { page?: Page }) {
           onChange={(event) => update('title', event.target.value)}
           error={errors.title}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event) => update('slug', event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.title))}>
-            Generar desde el título
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.title}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
         <Select
           name="section"
           label="Sección"

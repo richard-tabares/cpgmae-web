@@ -48,7 +48,7 @@ describe('GalleryForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Galería de prueba')
-    await user.click(screen.getByRole('button', { name: 'Generar desde el título' }))
+    await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.type(screen.getByLabelText('Descripción'), 'Fotos del evento')
     await user.click(screen.getByRole('button', { name: 'Crear galería' }))
 

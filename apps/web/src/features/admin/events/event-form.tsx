@@ -11,9 +11,9 @@ import {
 import { Alert, Button, Checkbox, TextField, useToast } from '@/components/ui'
 import { HtmlEditor } from '@/components/admin/html-editor'
 import { MediaPicker } from '@/components/admin/media-picker'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LIST_PATH = '/gestion/contenido/eventos'
@@ -158,20 +158,12 @@ export function EventForm({ event }: { event?: Event }) {
           onChange={(event_) => update('title', event_.target.value)}
           error={errors.title}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event_) => update('slug', event_.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.title))}>
-            Generar desde el título
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.title}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
         <TextField
           name="startAt"
           type="datetime-local"

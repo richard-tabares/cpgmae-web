@@ -20,9 +20,9 @@ import {
   useToast,
 } from '@/components/ui'
 import { FileField } from '@/components/admin/file-field'
+import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
-import { slugify } from '@/features/admin/slug'
 import { toUserMessage } from '@/lib/api/errors'
 
 const LIST_PATH = '/gestion/contenido/documentos'
@@ -211,20 +211,12 @@ export function DocumentForm({
           onChange={(event) => update('title', event.target.value)}
           error={errors.title}
         />
-        <div className="flex flex-col gap-2">
-          <TextField
-            name="slug"
-            label="Slug"
-            description="Minúsculas, números y guiones."
-            required
-            value={form.slug}
-            onChange={(event) => update('slug', event.target.value)}
-            error={errors.slug}
-          />
-          <Button variant="secondary" onClick={() => update('slug', slugify(form.title))}>
-            Generar desde el título
-          </Button>
-        </div>
+        <SlugField
+          value={form.slug}
+          source={form.title}
+          onChange={(value) => update('slug', value)}
+          error={errors.slug}
+        />
         <TextField
           name="documentType"
           label="Tipo de documento"
