@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { createItemEnvelopeSchema, createListEnvelopeSchema } from '../common/envelope.js'
 import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
+import { contentDocumentSchema, contentDocumentsInputSchema } from './attachments.js'
 import { booleanQuerySchema, contentStatusSchema, slugSchema } from './shared.js'
 
 export const PAGE_SECTIONS = [
@@ -30,6 +31,7 @@ export const pageSchema = z.object({
   publishedAt: isoDateTimeSchema,
   status: contentStatusSchema,
   url: z.string().min(1),
+  documents: z.array(contentDocumentSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   deletedAt: isoDateTimeSchema.nullable(),
@@ -60,6 +62,7 @@ export const createPageSchema = z
     metaTitle: z.string().trim().max(200).optional(),
     metaDescription: z.string().trim().max(500).optional(),
     publishedAt: isoDateTimeSchema.optional(),
+    documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
 
@@ -73,6 +76,7 @@ export const updatePageSchema = z
     metaTitle: z.string().trim().max(200).nullable().optional(),
     metaDescription: z.string().trim().max(500).nullable().optional(),
     publishedAt: isoDateTimeSchema.optional(),
+    documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
 

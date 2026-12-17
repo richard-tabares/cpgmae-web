@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { createItemEnvelopeSchema, createListEnvelopeSchema } from '../common/envelope.js'
 import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
+import { contentDocumentSchema, contentDocumentsInputSchema } from './attachments.js'
 import { booleanQuerySchema, contentStatusSchema, slugSchema } from './shared.js'
 
 export const newsCategorySchema = z.object({
@@ -39,6 +40,7 @@ export const newsSchema = z.object({
   url: z.string().min(1),
   categories: z.array(newsCategorySchema),
   tags: z.array(newsTagSchema),
+  documents: z.array(contentDocumentSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   deletedAt: isoDateTimeSchema.nullable(),
@@ -76,6 +78,7 @@ export const createNewsSchema = z
     publishedAt: isoDateTimeSchema.optional(),
     categoryIds: z.array(uuidSchema).min(1),
     tagIds: z.array(uuidSchema).optional(),
+    documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
 
@@ -92,6 +95,7 @@ export const updateNewsSchema = z
     publishedAt: isoDateTimeSchema.optional(),
     categoryIds: z.array(uuidSchema).min(1).optional(),
     tagIds: z.array(uuidSchema).optional(),
+    documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
 

@@ -11,6 +11,7 @@ import type { Container } from '../../container.js'
 const USER_ID = '123e4567-e89b-42d3-a456-426614174000'
 
 function context(mustChangePassword = false): AuthContext {
+  const now = Date.now()
   return {
     user: {
       id: USER_ID,
@@ -22,8 +23,8 @@ function context(mustChangePassword = false): AuthContext {
     },
     session: {
       id: '223e4567-e89b-42d3-a456-426614174000',
-      createdAt: new Date('2026-11-20T10:00:00.000Z'),
-      expiresAt: new Date('2026-11-20T18:00:00.000Z'),
+      createdAt: new Date(now - 60_000),
+      expiresAt: new Date(now + 60 * 60_000),
     },
     roles: ['admin'],
     permissions: ['system:all'],
@@ -135,12 +136,15 @@ describe('rutas administrativas de usuarios', () => {
     const create = vi.fn().mockResolvedValue({ user: user(), temporaryPassword: 'temporal-12345' })
     const agent = request.agent(createAppWith({ create }))
     const headers = await csrf(agent)
-    const response = await agent.post('/api/v1/admin/users').set(headers).send({
-      name: 'Nuevo',
-      email: 'nuevo@example.test',
-      password: 'temporal-12345',
-      roleIds: ['323e4567-e89b-42d3-a456-426614174000'],
-    })
+    const response = await agent
+      .post('/api/v1/admin/users')
+      .set(headers)
+      .send({
+        name: 'Nuevo',
+        email: 'nuevo@example.test',
+        password: 'temporal-12345',
+        roleIds: ['323e4567-e89b-42d3-a456-426614174000'],
+      })
 
     expect(response.status).toBe(201)
     const body = response.body as unknown as { data: { temporaryPassword: string } }

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { newsResponseSchema } from '@cpgmae/contracts/content'
 import { Badge } from '@/components/ui'
+import { DocumentAttachments } from '@/components/content/document-attachments'
 import { MediaImage } from '@/components/content/media-image'
 import { RichText } from '@/components/content/rich-text'
 import { PageHeader } from '@/components/content/page-header'
@@ -65,6 +66,7 @@ export default async function NewsPreview({ params }: { params: Promise<{ id: st
           {news.source === null ? '' : ` · ${news.source}`}
         </p>
         <RichText html={news.bodyHtml} />
+        <DocumentAttachments documents={news.documents} />
       </article>
     </div>
   )

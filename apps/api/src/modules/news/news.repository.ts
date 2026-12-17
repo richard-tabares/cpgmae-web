@@ -1,7 +1,18 @@
-import { and, count, desc, eq, ilike, inArray, isNull, lte, ne } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, ne } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 import { purgeContentArtifacts } from '../../core/content/purge.js'
+
+type DocumentInput = { mediaId: string; title: string }
+
+function documentRows(newsId: string, documents: DocumentInput[]) {
+  return documents.map((document, position) => ({
+    newsId,
+    mediaId: document.mediaId,
+    title: document.title,
+    position,
+  }))
+}
 
 export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
   function categoryIdsForSlug(slug: string) {
@@ -83,6 +94,30 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
       ])
       return { rows, total: totals[0]?.total ?? 0 }
     },
+    documentsFor: async (newsIds: string[], publicOnly = false) => {
+      if (newsIds.length === 0) return []
+      return db
+        .select({
+          newsId: schema.newsDocuments.newsId,
+          mediaId: schema.newsDocuments.mediaId,
+          title: schema.newsDocuments.title,
+          position: schema.newsDocuments.position,
+          originalName: schema.media.originalName,
+          mimeType: schema.media.mimeType,
+          extension: schema.media.extension,
+          sizeBytes: schema.media.sizeBytes,
+        })
+        .from(schema.newsDocuments)
+        .innerJoin(schema.media, eq(schema.media.id, schema.newsDocuments.mediaId))
+        .where(
+          and(
+            inArray(schema.newsDocuments.newsId, newsIds),
+            publicOnly ? eq(schema.media.visibility, 'public') : undefined,
+            publicOnly ? isNull(schema.media.deletedAt) : undefined,
+          ),
+        )
+        .orderBy(asc(schema.newsDocuments.newsId), asc(schema.newsDocuments.position))
+    },
     findById: async (id: string) => {
       const [row] = await db.select().from(schema.news).where(eq(schema.news.id, id)).limit(1)
       return row
@@ -101,17 +136,36 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
         .limit(1)
       return row
     },
-    create: async (values: typeof schema.news.$inferInsert) => {
-      const [row] = await db.insert(schema.news).values(values).returning()
-      return row
+    create: async (values: typeof schema.news.$inferInsert, documents: DocumentInput[] = []) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx.insert(schema.news).values(values).returning()
+        if (row === undefined) return row
+        if (documents.length > 0) {
+          await tx.insert(schema.newsDocuments).values(documentRows(row.id, documents))
+        }
+        return row
+      })
     },
-    update: async (id: string, patch: Partial<typeof schema.news.$inferInsert>) => {
-      const [row] = await db
-        .update(schema.news)
-        .set({ ...patch, updatedAt: new Date() })
-        .where(eq(schema.news.id, id))
-        .returning()
-      return row
+    update: async (
+      id: string,
+      patch: Partial<typeof schema.news.$inferInsert>,
+      documents?: DocumentInput[],
+    ) => {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(schema.news)
+          .set({ ...patch, updatedAt: new Date() })
+          .where(eq(schema.news.id, id))
+          .returning()
+        if (row === undefined) return row
+        if (documents !== undefined) {
+          await tx.delete(schema.newsDocuments).where(eq(schema.newsDocuments.newsId, id))
+          if (documents.length > 0) {
+            await tx.insert(schema.newsDocuments).values(documentRows(id, documents))
+          }
+        }
+        return row
+      })
     },
     softDelete: async (id: string) => {
       const [row] = await db
@@ -451,7 +505,7 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
       return db.transaction(async (tx) => {
         const [row] = await tx.delete(schema.news).where(eq(schema.news.id, id)).returning()
         if (row !== undefined) {
-          await purgeContentArtifacts(tx, { contentType: 'news', contentId: id, url, })
+          await purgeContentArtifacts(tx, { contentType: 'news', contentId: id, url })
         }
         return row
       })

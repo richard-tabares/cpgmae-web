@@ -52,6 +52,58 @@ describe('contratos de contenido', () => {
     ).toThrow()
   })
 
+  it('valida documentos adjuntos en páginas y noticias', () => {
+    const document = { mediaId: categoryId, title: 'Informe anual' }
+    const page = createPageSchema.parse({
+      title: 'Página',
+      slug: 'pagina',
+      section: 'otra',
+      bodyHtml: '<p>Contenido</p>',
+      documents: [document],
+    })
+    expect(page.documents).toEqual([document])
+
+    const news = createNewsSchema.parse({
+      title: 'Noticia',
+      slug: 'noticia',
+      bodyHtml: '<p>Contenido</p>',
+      categoryIds: [categoryId],
+      documents: [document],
+    })
+    expect(news.documents).toEqual([document])
+
+    expect(() =>
+      createPageSchema.parse({
+        title: 'Página',
+        slug: 'pagina',
+        section: 'otra',
+        bodyHtml: '<p>Contenido</p>',
+        documents: [{ mediaId: categoryId, title: ' ' }],
+      }),
+    ).toThrow()
+    expect(() =>
+      createPageSchema.parse({
+        title: 'Página',
+        slug: 'pagina',
+        section: 'otra',
+        bodyHtml: '<p>Contenido</p>',
+        documents: [document, document],
+      }),
+    ).toThrow('dos veces')
+    expect(() =>
+      createPageSchema.parse({
+        title: 'Página',
+        slug: 'pagina',
+        section: 'otra',
+        bodyHtml: '<p>Contenido</p>',
+        documents: Array.from({ length: 21 }, (_item, index) => ({
+          mediaId: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+          title: `Documento ${index}`,
+        })),
+      }),
+    ).toThrow('20')
+  })
+
   it('valida menús, orden y configuración conocida', () => {
     expect(menuLocationSchema.parse('header')).toBe('header')
     expect(() => menuLocationSchema.parse('top')).toThrow()

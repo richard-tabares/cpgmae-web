@@ -51,11 +51,30 @@ function setup() {
     slugExists: vi.fn(async () => false),
     isUrlReserved: vi.fn(async () => false),
     createRedirect: vi.fn(async () => undefined),
+    documentsFor: vi.fn(async () => [] as Array<Record<string, unknown>>),
   }
+  const mediaService = { validatePublicDocuments: vi.fn(async () => undefined) }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const jobQueue = { enqueueContentRevalidation: vi.fn(async () => undefined) }
-  const service = createPagesService({ repository: repository as never, audit, jobQueue })
-  return { service, repository, audit, jobQueue }
+  const service = createPagesService({
+    repository: repository as never,
+    mediaService,
+    audit,
+    jobQueue,
+  })
+  return { service, repository, mediaService, audit, jobQueue }
+}
+
+const MEDIA_ID = '523e4567-e89b-42d3-a456-426614174000'
+const documentRow = {
+  pageId: PAGE_ID,
+  mediaId: MEDIA_ID,
+  title: 'Informe anual',
+  position: 0,
+  originalName: 'informe.pdf',
+  mimeType: 'application/pdf',
+  extension: 'pdf',
+  sizeBytes: 2048,
 }
 
 const input = {
@@ -200,6 +219,46 @@ describe('servicio de páginas', () => {
     await expect(service.create(input, actor)).resolves.toMatchObject({ id: PAGE_ID })
   })
 
+  it('persiste y devuelve documentos adjuntos en orden', async () => {
+    const { service, repository, mediaService } = setup()
+    const documents = [{ mediaId: MEDIA_ID, title: 'Informe anual' }]
+    repository.documentsFor.mockResolvedValue([documentRow])
+
+    const created = await service.create({ ...input, documents }, actor)
+    expect(created.documents).toEqual([
+      {
+        mediaId: MEDIA_ID,
+        title: 'Informe anual',
+        originalName: 'informe.pdf',
+        mimeType: 'application/pdf',
+        extension: 'pdf',
+        sizeBytes: 2048,
+      },
+    ])
+    expect(repository.create).toHaveBeenCalledWith(expect.any(Object), documents)
+    expect(mediaService.validatePublicDocuments).toHaveBeenCalledWith([MEDIA_ID])
+
+    await service.update(PAGE_ID, { documents: [] }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(PAGE_ID, expect.any(Object), [])
+    expect(mediaService.validatePublicDocuments).toHaveBeenCalledTimes(2)
+  })
+
+  it('conserva los adjuntos cuando la actualización omite el campo', async () => {
+    const { service, repository, mediaService } = setup()
+    await service.update(PAGE_ID, { title: 'Sin cambios de adjuntos' }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(PAGE_ID, expect.any(Object), undefined)
+    expect(mediaService.validatePublicDocuments).not.toHaveBeenCalled()
+  })
+
+  it('filtra adjuntos no públicos en la respuesta pública', async () => {
+    const { service, repository } = setup()
+    await service.getBySlug('institucional')
+    expect(repository.documentsFor).toHaveBeenCalledWith([PAGE_ID], true)
+
+    await service.getById(PAGE_ID)
+    expect(repository.documentsFor).toHaveBeenLastCalledWith([PAGE_ID], false)
+  })
+
   it('convierte HTML vacío o solo scripts en error de validación', async () => {
     const { service } = setup()
     await expect(
@@ -207,18 +266,15 @@ describe('servicio de páginas', () => {
     ).rejects.toThrow('vacío')
   })
 
-describe('servicio de páginas — eliminación definitiva', () => {
-  it('exige retirar antes de purgar y elimina definitivamente', async () => {
-    const { service, repository, audit } = setup()
-    await expect(service.permanentDelete(PAGE_ID, actor)).rejects.toThrow('retira')
+  describe('servicio de páginas — eliminación definitiva', () => {
+    it('exige retirar antes de purgar y elimina definitivamente', async () => {
+      const { service, repository, audit } = setup()
+      await expect(service.permanentDelete(PAGE_ID, actor)).rejects.toThrow('retira')
 
-    repository.findById.mockResolvedValueOnce(pageRow({ deletedAt: new Date() }))
-    await expect(service.permanentDelete(PAGE_ID, actor)).resolves.toBeUndefined()
-    expect(repository.hardDelete).toHaveBeenCalledWith(PAGE_ID, '/institucional/institucional')
-    expect(audit.record).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'page.purged' }),
-    )
+      repository.findById.mockResolvedValueOnce(pageRow({ deletedAt: new Date() }))
+      await expect(service.permanentDelete(PAGE_ID, actor)).resolves.toBeUndefined()
+      expect(repository.hardDelete).toHaveBeenCalledWith(PAGE_ID, '/institucional/institucional')
+      expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'page.purged' }))
+    })
   })
-})
-
 })

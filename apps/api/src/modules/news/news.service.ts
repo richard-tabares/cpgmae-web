@@ -1,4 +1,5 @@
 import type {
+  ContentDocument,
   CreateNewsCategoryInput,
   CreateNewsInput,
   CreateNewsTagInput,
@@ -29,6 +30,18 @@ type CategoryRow = Awaited<ReturnType<NewsRepository['categoriesFor']>>[number]
 type TagRow = Awaited<ReturnType<NewsRepository['tagsFor']>>[number]
 type CategoryListRow = Awaited<ReturnType<NewsRepository['listCategories']>>['rows'][number]
 type TagListRow = Awaited<ReturnType<NewsRepository['listTags']>>['rows'][number]
+type DocumentRow = Awaited<ReturnType<NewsRepository['documentsFor']>>[number]
+
+function toContentDocument(row: DocumentRow): ContentDocument {
+  return {
+    mediaId: row.mediaId,
+    title: row.title,
+    originalName: row.originalName,
+    mimeType: row.mimeType,
+    extension: row.extension,
+    sizeBytes: row.sizeBytes,
+  }
+}
 
 export function newsPath(slug: string): string {
   return `/noticias/${slug}`
@@ -97,6 +110,7 @@ export function createNewsService({
     row: NonNullable<Awaited<ReturnType<NewsRepository['findById']>>>,
     categories: NewsCategory[],
     tags: NewsTag[],
+    documents: ContentDocument[],
   ): News {
     return {
       id: row.id,
@@ -114,6 +128,7 @@ export function createNewsService({
       url: newsPath(row.slug),
       categories,
       tags,
+      documents,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
@@ -122,25 +137,29 @@ export function createNewsService({
 
   async function hydrate(
     rows: NonNullable<Awaited<ReturnType<NewsRepository['findById']>>>[],
+    publicOnly = false,
   ): Promise<News[]> {
     const ids = rows.map((row) => row.id)
-    const [categoryLinks, tagLinks] = await Promise.all([
+    const [categoryLinks, tagLinks, documentLinks] = await Promise.all([
       repository.categoriesFor(ids),
       repository.tagsFor(ids),
+      repository.documentsFor(ids, publicOnly),
     ])
     return rows.map((row) =>
       toNews(
         row,
         categoryLinks.filter((link) => link.newsId === row.id).map(articleCategory),
         tagLinks.filter((link) => link.newsId === row.id).map(articleTag),
+        documentLinks.filter((link) => link.newsId === row.id).map(toContentDocument),
       ),
     )
   }
 
   async function hydrateOne(
     row: NonNullable<Awaited<ReturnType<NewsRepository['findById']>>>,
+    publicOnly = false,
   ): Promise<News> {
-    const [news] = await hydrate([row])
+    const [news] = await hydrate([row], publicOnly)
     if (news === undefined) throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
     return news
   }
@@ -206,7 +225,7 @@ export function createNewsService({
         offset: paginationOffset(query),
         limit: query.pageSize,
       })
-      return { items: await hydrate(rows), meta: paginationMeta(query, total) }
+      return { items: await hydrate(rows, false), meta: paginationMeta(query, total) }
     },
     listPublic: async (query: PublicNewsListQuery) => {
       const { rows, total } = await repository.list({
@@ -218,7 +237,7 @@ export function createNewsService({
         offset: paginationOffset(query),
         limit: query.pageSize,
       })
-      return { items: await hydrate(rows), meta: paginationMeta(query, total) }
+      return { items: await hydrate(rows, true), meta: paginationMeta(query, total) }
     },
     getById: async (id: string) => {
       const row = await repository.findById(id)
@@ -228,7 +247,7 @@ export function createNewsService({
     getBySlug: async (slug: string) => {
       const row = await repository.findBySlug(slug, true)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
-      const news = await hydrateOne(row)
+      const news = await hydrateOne(row, true)
       if (news.categories.length === 0) {
         throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
       }
@@ -251,18 +270,23 @@ export function createNewsService({
       await assertSlugAvailable(input.slug)
       await assertTaxonomies(categoryIds, tagIds)
       await assertCover(input.coverMediaId)
+      const documents = input.documents ?? []
+      await mediaService.validatePublicDocuments(documents.map((document) => document.mediaId))
 
-      const row = await repository.create({
-        title: input.title,
-        slug: input.slug,
-        excerpt: input.excerpt ?? null,
-        ...content,
-        coverMediaId: input.coverMediaId ?? null,
-        author: input.author ?? null,
-        source: input.source ?? null,
-        isFeatured: input.isFeatured ?? false,
-        publishedAt: input.publishedAt === undefined ? new Date() : new Date(input.publishedAt),
-      })
+      const row = await repository.create(
+        {
+          title: input.title,
+          slug: input.slug,
+          excerpt: input.excerpt ?? null,
+          ...content,
+          coverMediaId: input.coverMediaId ?? null,
+          author: input.author ?? null,
+          source: input.source ?? null,
+          isFeatured: input.isFeatured ?? false,
+          publishedAt: input.publishedAt === undefined ? new Date() : new Date(input.publishedAt),
+        },
+        documents,
+      )
       if (row === undefined) throw new AppError('INTERNAL_ERROR', 'No se pudo crear la noticia.')
 
       await repository.replaceCategories(row.id, categoryIds)
@@ -305,18 +329,27 @@ export function createNewsService({
       const nextUrl = newsPath(nextSlug)
       const slugChanged = nextSlug !== current.slug
       if (slugChanged) await assertSlugAvailable(nextSlug, id)
+      if (input.documents !== undefined) {
+        await mediaService.validatePublicDocuments(
+          input.documents.map((document) => document.mediaId),
+        )
+      }
 
-      const row = await repository.update(id, {
-        ...(input.title === undefined ? {} : { title: input.title }),
-        ...(input.slug === undefined ? {} : { slug: input.slug }),
-        ...(input.excerpt === undefined ? {} : { excerpt: input.excerpt }),
-        ...(content ?? {}),
-        ...(input.coverMediaId === undefined ? {} : { coverMediaId: input.coverMediaId }),
-        ...(input.author === undefined ? {} : { author: input.author }),
-        ...(input.source === undefined ? {} : { source: input.source }),
-        ...(input.isFeatured === undefined ? {} : { isFeatured: input.isFeatured }),
-        ...(input.publishedAt === undefined ? {} : { publishedAt: new Date(input.publishedAt) }),
-      })
+      const row = await repository.update(
+        id,
+        {
+          ...(input.title === undefined ? {} : { title: input.title }),
+          ...(input.slug === undefined ? {} : { slug: input.slug }),
+          ...(input.excerpt === undefined ? {} : { excerpt: input.excerpt }),
+          ...(content ?? {}),
+          ...(input.coverMediaId === undefined ? {} : { coverMediaId: input.coverMediaId }),
+          ...(input.author === undefined ? {} : { author: input.author }),
+          ...(input.source === undefined ? {} : { source: input.source }),
+          ...(input.isFeatured === undefined ? {} : { isFeatured: input.isFeatured }),
+          ...(input.publishedAt === undefined ? {} : { publishedAt: new Date(input.publishedAt) }),
+        },
+        input.documents,
+      )
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
 
       if (categoryIds !== undefined) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { DocumentAttachments } from '@/components/content/document-attachments'
 import { RichText } from '@/components/content/rich-text'
 import { getPage } from '@/lib/api/content'
 import { formatDate } from '@/lib/dates'
@@ -37,6 +38,7 @@ export default async function CatchAllPage({ params }: Props) {
           Publicado el <time dateTime={page.publishedAt}>{formatDate(page.publishedAt)}</time>
         </p>
         <RichText html={page.bodyHtml} className="max-w-none" />
+        <DocumentAttachments documents={page.documents} />
       </article>
     </div>
   )

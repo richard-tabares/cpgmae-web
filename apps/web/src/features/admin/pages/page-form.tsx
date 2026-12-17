@@ -11,6 +11,7 @@ import {
   type PageSection,
 } from '@cpgmae/contracts/content'
 import { Alert, Button, Select, TextField, useToast } from '@/components/ui'
+import { ContentDocumentsField } from '@/components/admin/content-documents-field'
 import { HtmlEditor } from '@/components/admin/html-editor'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
@@ -45,6 +46,15 @@ function parseDate(value: string): string | null {
 
 type Errors = Record<string, string>
 
+function normalizeFieldErrors(errors: Errors): Errors {
+  const next: Errors = {}
+  for (const [key, message] of Object.entries(errors)) {
+    const field = key.startsWith('documents') ? 'documents' : key
+    if (next[field] === undefined) next[field] = message
+  }
+  return next
+}
+
 export function PageForm({ page }: { page?: Page }) {
   const router = useRouter()
   const { toast } = useToast()
@@ -54,6 +64,7 @@ export function PageForm({ page }: { page?: Page }) {
     section: page?.section ?? 'institucional',
     excerpt: page?.excerpt ?? '',
     bodyHtml: page?.bodyHtml ?? '',
+    documents: page?.documents ?? [],
     metaTitle: page?.metaTitle ?? '',
     metaDescription: page?.metaDescription ?? '',
     publishedAt: toLocalInput(page?.publishedAt),
@@ -85,6 +96,10 @@ export function PageForm({ page }: { page?: Page }) {
       slug: form.slug.trim(),
       section: form.section,
       bodyHtml: form.bodyHtml,
+      documents: form.documents.map((document) => ({
+        mediaId: document.mediaId,
+        title: document.title,
+      })),
     }
 
     const payload =
@@ -136,7 +151,7 @@ export function PageForm({ page }: { page?: Page }) {
       toast({ title: 'Cambios guardados', variant: 'success' })
       router.refresh()
     } catch (error) {
-      const fieldErrors = getFieldErrors(error)
+      const fieldErrors = normalizeFieldErrors(getFieldErrors(error))
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors)
       } else {
@@ -213,6 +228,13 @@ export function PageForm({ page }: { page?: Page }) {
         onChange={(value) => update('bodyHtml', value)}
         error={errors.bodyHtml}
         required
+      />
+
+      <ContentDocumentsField
+        value={form.documents}
+        onChange={(value) => update('documents', value)}
+        error={errors.documents}
+        disabled={loading}
       />
 
       <fieldset className="flex flex-col gap-4 rounded-md border border-border p-4">

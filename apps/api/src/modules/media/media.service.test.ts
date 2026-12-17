@@ -60,6 +60,8 @@ function setup() {
       if (created !== undefined) created.visibility = visibility
     }),
     countByChecksum: vi.fn(async () => 0),
+    findPublicDocumentsByIds: vi.fn(async () => [] as Array<Record<string, unknown>>),
+    countPageNewsReferences: vi.fn(async () => 0),
     countDocumentReferences: vi.fn(async () => 0),
     countAllReferences: vi.fn(async () => 0),
     hardDelete: vi.fn(async () => created),
@@ -164,6 +166,31 @@ describe('servicio de medios', () => {
     expect(file.mimeType).toBe('image/webp')
   })
 
+  it('valida documentos públicos y bloquea cambios sobre medios referenciados', async () => {
+    await uploadDir()
+    const { service, repository } = setup()
+    const uploaded = await service.upload(
+      { buffer: pdf(), originalName: 'informe.pdf', mimeType: 'application/pdf' },
+      actor,
+    )
+
+    repository.findPublicDocumentsByIds.mockResolvedValueOnce([{ id: uploaded.media.id }])
+    await expect(service.validatePublicDocuments([uploaded.media.id])).resolves.toBeUndefined()
+
+    repository.findPublicDocumentsByIds.mockResolvedValueOnce([])
+    await expect(service.validatePublicDocuments([uploaded.media.id])).rejects.toThrow(
+      'no son públicos',
+    )
+
+    repository.countPageNewsReferences.mockResolvedValueOnce(1)
+    await expect(
+      service.update(uploaded.media.id, { visibility: 'private' }, actor),
+    ).rejects.toThrow('página o noticia')
+
+    repository.countDocumentReferences.mockResolvedValueOnce(1)
+    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('página o noticia')
+  })
+
   it('impide eliminar medios referenciados y lista medios', async () => {
     await uploadDir()
     const { service, repository } = setup()
@@ -231,26 +258,25 @@ describe('servicio de medios', () => {
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.restored' }))
   })
 
-describe('servicio de medios — eliminación definitiva', () => {
-  it('exige retirar y bloquea medios referenciados', async () => {
-    const dir = await uploadDir()
-    const { service, repository } = setup()
-    const uploaded = await service.upload(
-      { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
-      actor,
-    )
-    const row = await repository.findByIdIncludingDeleted()
-    if (row === undefined) throw new Error('Falta el medio')
-    row.deletedAt = new Date('2026-11-21T12:00:00.000Z')
+  describe('servicio de medios — eliminación definitiva', () => {
+    it('exige retirar y bloquea medios referenciados', async () => {
+      const dir = await uploadDir()
+      const { service, repository } = setup()
+      const uploaded = await service.upload(
+        { buffer: await png(), originalName: 'foto.png', mimeType: 'image/png', altText: 'Foto' },
+        actor,
+      )
+      const row = await repository.findByIdIncludingDeleted()
+      if (row === undefined) throw new Error('Falta el medio')
+      row.deletedAt = new Date('2026-11-21T12:00:00.000Z')
 
-    repository.countAllReferences.mockResolvedValueOnce(1)
-    await expect(service.permanentDelete(uploaded.media.id, actor)).rejects.toThrow('en uso')
+      repository.countAllReferences.mockResolvedValueOnce(1)
+      await expect(service.permanentDelete(uploaded.media.id, actor)).rejects.toThrow('en uso')
 
-    repository.countAllReferences.mockResolvedValueOnce(0)
-    await expect(service.permanentDelete(uploaded.media.id, actor)).resolves.toBeUndefined()
-    expect(repository.hardDelete).toHaveBeenCalledWith(uploaded.media.id)
-    await expect(readFile(resolveMediaFile(dir, uploaded.media.storageKey))).rejects.toThrow()
+      repository.countAllReferences.mockResolvedValueOnce(0)
+      await expect(service.permanentDelete(uploaded.media.id, actor)).resolves.toBeUndefined()
+      expect(repository.hardDelete).toHaveBeenCalledWith(uploaded.media.id)
+      await expect(readFile(resolveMediaFile(dir, uploaded.media.storageKey))).rejects.toThrow()
+    })
   })
-})
-
 })

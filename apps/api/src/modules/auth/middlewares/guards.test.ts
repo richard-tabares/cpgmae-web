@@ -7,6 +7,7 @@ import { createRequireRole } from './require-role.js'
 import { createRequireSession } from './require-session.js'
 
 function createContext(overrides: Partial<AuthContext> = {}): AuthContext {
+  const now = Date.now()
   return {
     user: {
       id: '123e4567-e89b-42d3-a456-426614174000',
@@ -18,8 +19,8 @@ function createContext(overrides: Partial<AuthContext> = {}): AuthContext {
     },
     session: {
       id: '223e4567-e89b-42d3-a456-426614174000',
-      createdAt: new Date('2026-11-19T11:00:00.000Z'),
-      expiresAt: new Date('2026-11-19T19:00:00.000Z'),
+      createdAt: new Date(now - 60_000),
+      expiresAt: new Date(now + 60 * 60_000),
     },
     roles: ['admin'],
     permissions: ['system:all'],
@@ -76,7 +77,7 @@ describe('requireSession', () => {
     const context = createContext({
       session: {
         ...createContext().session,
-        createdAt: new Date('2026-11-01T12:00:00.000Z'),
+        createdAt: new Date(Date.now() - 8 * 86_400_000),
       },
     })
 

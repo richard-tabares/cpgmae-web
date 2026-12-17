@@ -147,6 +147,13 @@ export function createMediaService({
         )
       }
 
+      if (input.visibility === 'private' && (await repository.countPageNewsReferences(id)) > 0) {
+        throw new AppError(
+          'CONFLICT',
+          'El medio está asociado a una página o noticia. Retíralo antes de hacerlo privado.',
+        )
+      }
+
       const updated = await repository.update(id, {
         ...(input.altText === undefined ? {} : { altText: nextAltText }),
         ...(input.caption === undefined ? {} : { caption: normalizeText(input.caption) }),
@@ -204,12 +211,23 @@ export function createMediaService({
         credit: row.credit,
       }
     },
+    validatePublicDocuments: async (mediaIds: string[]) => {
+      const uniqueIds = [...new Set(mediaIds)]
+      if (uniqueIds.length === 0) return
+      const rows = await repository.findPublicDocumentsByIds(uniqueIds)
+      if (rows.length !== uniqueIds.length) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Uno o más documentos no existen, no son documentos o no son públicos.',
+        )
+      }
+    },
     delete: async (id: string, actor: Actor) => {
       const row = await repository.findById(id)
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
       const references = await repository.countDocumentReferences(id)
       if (references > 0) {
-        throw new AppError('CONFLICT', 'El medio está asociado a un documento.')
+        throw new AppError('CONFLICT', 'El medio está asociado a un documento, página o noticia.')
       }
       await repository.softDelete(id)
       await audit.record({
@@ -269,7 +287,10 @@ export function createMediaService({
       const files = [
         resolveMediaFile(uploadDir, row.storageKey),
         ...[320, 768, 1280].map((size) =>
-          resolveMediaFile(uploadDir, thumbnailStorageKey(row.storageKey, size as 320 | 768 | 1280)),
+          resolveMediaFile(
+            uploadDir,
+            thumbnailStorageKey(row.storageKey, size as 320 | 768 | 1280),
+          ),
         ),
       ]
       await Promise.allSettled(files.map((file) => unlink(file)))

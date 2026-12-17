@@ -1,3 +1,4 @@
+export * from './attachments.js'
 export * from './documents.js'
 export * from './events.js'
 export * from './faqs.js'

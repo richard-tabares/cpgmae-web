@@ -203,6 +203,7 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     dependencies.pagesService ??
     createPagesService({
       repository: createPagesRepository(database.db),
+      mediaService,
       audit: auditService,
       jobQueue,
     })

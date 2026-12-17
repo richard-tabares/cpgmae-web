@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, inArray, isNull } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 
@@ -18,9 +18,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
     }) => {
       const condition = and(
         filters.includeDeleted === true ? undefined : isNull(schema.media.deletedAt),
-        filters.q === undefined
-          ? undefined
-          : ilike(schema.media.originalName, `%${filters.q}%`),
+        filters.q === undefined ? undefined : ilike(schema.media.originalName, `%${filters.q}%`),
         filters.kind === undefined ? undefined : eq(schema.media.kind, filters.kind),
         filters.visibility === undefined
           ? undefined
@@ -49,12 +47,22 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return row
     },
     findByIdIncludingDeleted: async (id: string) => {
-      const [row] = await db
+      const [row] = await db.select().from(schema.media).where(eq(schema.media.id, id)).limit(1)
+      return row
+    },
+    findPublicDocumentsByIds: async (ids: string[]) => {
+      if (ids.length === 0) return []
+      return db
         .select()
         .from(schema.media)
-        .where(eq(schema.media.id, id))
-        .limit(1)
-      return row
+        .where(
+          and(
+            inArray(schema.media.id, ids),
+            eq(schema.media.kind, 'document'),
+            eq(schema.media.visibility, 'public'),
+            isNull(schema.media.deletedAt),
+          ),
+        )
     },
     update: async (id: string, patch: Partial<typeof schema.media.$inferInsert>) => {
       const [row] = await db
@@ -93,8 +101,21 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
         .where(and(eq(schema.media.checksumSha256, checksumSha256), isNull(schema.media.deletedAt)))
       return row?.total ?? 0
     },
+    countPageNewsReferences: async (mediaId: string) => {
+      const [pageDocuments, newsDocuments] = await Promise.all([
+        db
+          .select({ total: count() })
+          .from(schema.pageDocuments)
+          .where(eq(schema.pageDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsDocuments)
+          .where(eq(schema.newsDocuments.mediaId, mediaId)),
+      ])
+      return (pageDocuments[0]?.total ?? 0) + (newsDocuments[0]?.total ?? 0)
+    },
     countDocumentReferences: async (mediaId: string) => {
-      const [documents, versions] = await Promise.all([
+      const [documents, versions, pageDocuments, newsDocuments] = await Promise.all([
         db
           .select({ total: count() })
           .from(schema.documents)
@@ -103,13 +124,28 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.documentVersions)
           .where(eq(schema.documentVersions.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.pageDocuments)
+          .where(eq(schema.pageDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsDocuments)
+          .where(eq(schema.newsDocuments.mediaId, mediaId)),
       ])
-      return (documents[0]?.total ?? 0) + (versions[0]?.total ?? 0)
+      return (
+        (documents[0]?.total ?? 0) +
+        (versions[0]?.total ?? 0) +
+        (pageDocuments[0]?.total ?? 0) +
+        (newsDocuments[0]?.total ?? 0)
+      )
     },
     countAllReferences: async (mediaId: string) => {
       const [
         documents,
         versions,
+        pageDocuments,
+        newsDocuments,
         news,
         events,
         galleries,
@@ -123,24 +159,70 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
         datasetResources,
         pqrsdAttachments,
       ] = await Promise.all([
-        db.select({ total: count() }).from(schema.documents).where(eq(schema.documents.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.documentVersions).where(eq(schema.documentVersions.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.news).where(eq(schema.news.coverMediaId, mediaId)),
-        db.select({ total: count() }).from(schema.events).where(eq(schema.events.coverMediaId, mediaId)),
-        db.select({ total: count() }).from(schema.galleries).where(eq(schema.galleries.coverMediaId, mediaId)),
-        db.select({ total: count() }).from(schema.galleryItems).where(eq(schema.galleryItems.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.contractDocuments).where(eq(schema.contractDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.documents)
+          .where(eq(schema.documents.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.documentVersions)
+          .where(eq(schema.documentVersions.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.pageDocuments)
+          .where(eq(schema.pageDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsDocuments)
+          .where(eq(schema.newsDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.news)
+          .where(eq(schema.news.coverMediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.events)
+          .where(eq(schema.events.coverMediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.galleries)
+          .where(eq(schema.galleries.coverMediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.galleryItems)
+          .where(eq(schema.galleryItems.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.contractDocuments)
+          .where(eq(schema.contractDocuments.mediaId, mediaId)),
         db.select({ total: count() }).from(schema.norms).where(eq(schema.norms.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.normComments).where(eq(schema.normComments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.normComments)
+          .where(eq(schema.normComments.mediaId, mediaId)),
         db.select({ total: count() }).from(schema.plans).where(eq(schema.plans.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.reports).where(eq(schema.reports.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.projects).where(eq(schema.projects.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.datasetResources).where(eq(schema.datasetResources.mediaId, mediaId)),
-        db.select({ total: count() }).from(schema.pqrsdAttachments).where(eq(schema.pqrsdAttachments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.reports)
+          .where(eq(schema.reports.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.projects)
+          .where(eq(schema.projects.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.datasetResources)
+          .where(eq(schema.datasetResources.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.pqrsdAttachments)
+          .where(eq(schema.pqrsdAttachments.mediaId, mediaId)),
       ])
       return [
         documents,
         versions,
+        pageDocuments,
+        newsDocuments,
         news,
         events,
         galleries,

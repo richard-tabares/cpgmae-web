@@ -10,14 +10,8 @@ import {
   type NewsCategory,
   type NewsTag,
 } from '@cpgmae/contracts/content'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  TextField,
-  useToast,
-} from '@/components/ui'
+import { Alert, Button, Checkbox, CheckboxGroup, TextField, useToast } from '@/components/ui'
+import { ContentDocumentsField } from '@/components/admin/content-documents-field'
 import { HtmlEditor } from '@/components/admin/html-editor'
 import { MediaPicker } from '@/components/admin/media-picker'
 import { adminMutate } from '@/features/admin/client'
@@ -42,6 +36,15 @@ function parseDate(value: string): string | null {
 
 type Errors = Record<string, string>
 
+function normalizeFieldErrors(errors: Errors): Errors {
+  const next: Errors = {}
+  for (const [key, message] of Object.entries(errors)) {
+    const field = key.startsWith('documents') ? 'documents' : key
+    if (next[field] === undefined) next[field] = message
+  }
+  return next
+}
+
 export function NewsForm({
   news,
   categories,
@@ -58,6 +61,7 @@ export function NewsForm({
     slug: news?.slug ?? '',
     excerpt: news?.excerpt ?? '',
     bodyHtml: news?.bodyHtml ?? '',
+    documents: news?.documents ?? [],
     author: news?.author ?? '',
     source: news?.source ?? '',
     isFeatured: news?.isFeatured ?? false,
@@ -118,6 +122,10 @@ export function NewsForm({
       isFeatured: form.isFeatured,
       categoryIds: form.categoryIds,
       tagIds: form.tagIds,
+      documents: form.documents.map((document) => ({
+        mediaId: document.mediaId,
+        title: document.title,
+      })),
     }
 
     const payload =
@@ -169,7 +177,7 @@ export function NewsForm({
       toast({ title: 'Cambios guardados', variant: 'success' })
       router.refresh()
     } catch (error) {
-      const fieldErrors = getFieldErrors(error)
+      const fieldErrors = normalizeFieldErrors(getFieldErrors(error))
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors)
       } else {
@@ -291,6 +299,13 @@ export function NewsForm({
         onChange={(value) => update('bodyHtml', value)}
         error={errors.bodyHtml}
         required
+      />
+
+      <ContentDocumentsField
+        value={form.documents}
+        onChange={(value) => update('documents', value)}
+        error={errors.documents}
+        disabled={loading}
       />
 
       <div className="flex flex-wrap gap-3">

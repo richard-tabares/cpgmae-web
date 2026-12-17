@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { pageResponseSchema } from '@cpgmae/contracts/content'
 import { StatusBadge } from '@/components/admin/status-badge'
+import { DocumentAttachments } from '@/components/content/document-attachments'
 import { RichText } from '@/components/content/rich-text'
 import { PageHeader } from '@/components/content/page-header'
 import { readAdminDetail } from '@/lib/api/admin'
@@ -42,8 +43,9 @@ export default async function PagePreview({ params }: { params: Promise<{ id: st
           </div>
         }
       />
-      <article className="rounded-md border border-border bg-background p-6">
+      <article className="flex flex-col gap-6 rounded-md border border-border bg-background p-6">
         <RichText html={page.bodyHtml} />
+        <DocumentAttachments documents={page.documents} />
       </article>
     </div>
   )

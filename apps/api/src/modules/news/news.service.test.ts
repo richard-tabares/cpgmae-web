@@ -85,6 +85,7 @@ function setup() {
     createRedirect: vi.fn(async () => undefined),
     categoriesFor: vi.fn(async () => categoryLinks),
     tagsFor: vi.fn(async () => tagLinks),
+    documentsFor: vi.fn(async () => [] as Array<Record<string, unknown>>),
     findCategoriesByIds: vi.fn(async (ids: string[]) =>
       ids.includes(CATEGORY_ID) ? [category] : [],
     ),
@@ -124,6 +125,7 @@ function setup() {
       kind: 'image',
     })),
     setVisibility: vi.fn(async () => undefined),
+    validatePublicDocuments: vi.fn(async () => undefined),
   }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const jobQueue = { enqueueContentRevalidation: vi.fn(async () => undefined) }
@@ -135,6 +137,18 @@ function setup() {
     siteUrl: 'https://cpgmae.test',
   })
   return { service, repository, mediaService, audit, jobQueue }
+}
+
+const MEDIA_ID = '523e4567-e89b-42d3-a456-426614174000'
+const documentRow = {
+  newsId: NEWS_ID,
+  mediaId: MEDIA_ID,
+  title: 'Comunicado',
+  position: 0,
+  originalName: 'comunicado.pdf',
+  mimeType: 'application/pdf',
+  extension: 'pdf',
+  sizeBytes: 4096,
 }
 
 const input = {
@@ -159,6 +173,42 @@ describe('servicio de noticias', () => {
       '/noticias',
       '/',
     ])
+  })
+
+  it('persiste y devuelve documentos adjuntos en orden', async () => {
+    const { service, repository, mediaService } = setup()
+    const documents = [{ mediaId: MEDIA_ID, title: 'Comunicado' }]
+    repository.documentsFor.mockResolvedValue([documentRow])
+
+    const created = await service.create({ ...input, documents }, actor)
+    expect(created.documents).toEqual([
+      {
+        mediaId: MEDIA_ID,
+        title: 'Comunicado',
+        originalName: 'comunicado.pdf',
+        mimeType: 'application/pdf',
+        extension: 'pdf',
+        sizeBytes: 4096,
+      },
+    ])
+    expect(repository.create).toHaveBeenCalledWith(expect.any(Object), documents)
+    expect(mediaService.validatePublicDocuments).toHaveBeenCalledWith([MEDIA_ID])
+
+    await service.update(NEWS_ID, { documents: [] }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(NEWS_ID, expect.any(Object), [])
+    expect(mediaService.validatePublicDocuments).toHaveBeenCalledTimes(2)
+  })
+
+  it('conserva adjuntos al omitir el campo y filtra en la vista pública', async () => {
+    const { service, repository, mediaService } = setup()
+    await service.update(NEWS_ID, { title: 'Sin cambios de adjuntos' }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(NEWS_ID, expect.any(Object), undefined)
+    expect(mediaService.validatePublicDocuments).not.toHaveBeenCalled()
+
+    await service.getBySlug('noticias-y-mas')
+    expect(repository.documentsFor).toHaveBeenLastCalledWith([NEWS_ID], true)
+    await service.getById(NEWS_ID)
+    expect(repository.documentsFor).toHaveBeenLastCalledWith([NEWS_ID], false)
   })
 
   it('rechaza noticias sin categoría y categorías inexistentes', async () => {

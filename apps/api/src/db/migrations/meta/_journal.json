@@ -92,6 +92,13 @@
       "when": 1795216200000,
       "tag": "0012_search_restore_galleries",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797539537744,
+      "tag": "0013_content_documents",
+      "breakpoints": true
     }
   ]
 }
