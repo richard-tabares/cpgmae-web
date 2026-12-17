@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Archive, Pencil } from 'lucide-react'
 import { z } from 'zod'
 import {
   BUDGET_ITEM_CATEGORIES,
@@ -28,6 +29,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { formatCurrency } from '@/lib/format'
@@ -314,12 +316,18 @@ export function BudgetItemsManager({
                 <TableCell>
                   {canWrite ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" onClick={() => openEdit(item)}>
-                        Editar
-                      </Button>
-                      <Button variant="danger" onClick={() => setDeleting(item)}>
-                        Retirar
-                      </Button>
+                      <IconActionButton
+                        icon={Pencil}
+                        label="Editar"
+                        variant="secondary"
+                        onClick={() => openEdit(item)}
+                      />
+                      <IconActionButton
+                        icon={Archive}
+                        label="Retirar"
+                        variant="danger"
+                        onClick={() => setDeleting(item)}
+                      />
                     </div>
                   ) : (
                     <span className="font-body text-body text-muted">—</span>

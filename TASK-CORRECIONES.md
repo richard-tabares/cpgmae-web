@@ -1,10 +1,10 @@
 # Por hacer
-
 ## Portal Administrativos
-- [] En todas las secciones donde se alisten elementos cargados, por ejemplo, páginas, noticias, documentos, cada uno de estos elementos tiene acciones, que es editar, subir, bajar, ver, retirar, eliminar. No vamos a utilizar texto, sino que vamos a utilizar un ícono relacionado a la acción.
 - [] Cuando ingreso al menú de proyectos normativos dispara un error y no carga la página.
 - [] En la sección de presupuestos, por lo general en esta sección se carga es un archivo, como las demas secciones de planes y proyectos. revisar para ajustar
 - [] En el apartado de administración, usuarios, se debe permitir eliminar usuarios que no sean admin y solo admin o administrador tiene permiso de eliminar usuarios. Acá también vamos a ajustar de que no se vea el texto en las acciones, sino iconos.
+- [] en la seccion de medios en el listado de archivos, el icono debe ser relacionado al archivo, no mostrar miniaturas
+- [] 
 
 ## Seccion transparencia
 - [] 
@@ -21,6 +21,7 @@
 
 
 # Finalizadas
+- [x] Las acciones por elemento en los listados del panel administrativo se muestran solo con íconos, con tooltip nativo y nombre accesible.
 - [x] En la sección de documentos, el check de revisión de accesibilidad inicia marcado por defecto al crear un documento y al crear una nueva versión.
 - [x] Se unificaron las secciones Configuración y Administración en una sola sección "Configuración" al final del menú lateral del panel administrativo.
 - [x] Cuando estoy creando una página nueva o una noticia nueva, debe permitir también apuntar documentos cargados en medios. 

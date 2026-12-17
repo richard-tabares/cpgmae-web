@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { KeyRound, Pencil, UserCheck, UserX } from 'lucide-react'
 import { z } from 'zod'
 import type { Role } from '@cpgmae/contracts/rbac'
 import {
@@ -20,6 +21,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
@@ -169,23 +171,31 @@ export function UserRowActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button variant="secondary" onClick={openEdit}>
-        Editar
-      </Button>
+      <IconActionButton icon={Pencil} label="Editar" variant="secondary" onClick={openEdit} />
       {user.isActive ? (
         isSelf ? null : (
-          <Button variant="danger" onClick={() => setConfirmingDeactivate(true)}>
-            Desactivar
-          </Button>
+          <IconActionButton
+            icon={UserX}
+            label="Desactivar"
+            variant="danger"
+            onClick={() => setConfirmingDeactivate(true)}
+          />
         )
       ) : (
-        <Button variant="secondary" onClick={() => void handleReactivate()} isLoading={working}>
-          Reactivar
-        </Button>
+        <IconActionButton
+          icon={UserCheck}
+          label="Reactivar"
+          variant="secondary"
+          onClick={() => void handleReactivate()}
+          isLoading={working}
+        />
       )}
-      <Button variant="secondary" onClick={() => setConfirmingReset(true)}>
-        Restablecer contraseña
-      </Button>
+      <IconActionButton
+        icon={KeyRound}
+        label="Restablecer contraseña"
+        variant="secondary"
+        onClick={() => setConfirmingReset(true)}
+      />
 
       <Dialog
         open={editing}

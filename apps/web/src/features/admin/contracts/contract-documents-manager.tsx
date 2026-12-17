@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Archive, Download } from 'lucide-react'
 import {
   contractDocumentResponseSchema,
   createContractDocumentSchema,
@@ -12,6 +13,7 @@ import { mediaUploadResponseSchema } from '@cpgmae/contracts/media'
 import { z } from 'zod'
 import { Alert, Button, ConfirmDialog, TextField, useToast } from '@/components/ui'
 import { FileField } from '@/components/admin/file-field'
+import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
@@ -153,16 +155,19 @@ export function ContractDocumentsManager({
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <a
+                <IconActionLink
                   href={`/api/v1/media/${document.mediaId}`}
-                  className="inline-flex min-h-11 items-center rounded-md px-3 py-2 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-                >
-                  Descargar
-                </a>
+                  icon={Download}
+                  label="Descargar"
+                  native
+                />
                 {canWrite ? (
-                  <Button variant="danger" onClick={() => setRemoving(document)}>
-                    Retirar
-                  </Button>
+                  <IconActionButton
+                    icon={Archive}
+                    label="Retirar"
+                    variant="danger"
+                    onClick={() => setRemoving(document)}
+                  />
                 ) : null}
               </div>
             </li>

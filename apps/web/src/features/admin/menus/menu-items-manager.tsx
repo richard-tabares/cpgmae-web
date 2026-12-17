@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { ArchiveRestore, ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import {
   createMenuItemSchema,
@@ -21,6 +22,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
@@ -319,33 +321,41 @@ export function MenuItemsManager({ menu, canWrite }: { menu: Menu; canWrite: boo
                   <div className="flex flex-wrap items-center gap-2">
                     {node.deletedAt === null ? (
                       <>
-                        <Button variant="tertiary" onClick={() => openEdit(node)}>
-                          Editar
-                        </Button>
-                        <Button
+                        <IconActionButton
+                          icon={Pencil}
+                          label="Editar"
                           variant="tertiary"
-                          aria-label={`Subir ${node.label}`}
+                          onClick={() => openEdit(node)}
+                        />
+                        <IconActionButton
+                          icon={ArrowUp}
+                          label="Subir"
+                          variant="tertiary"
                           onClick={() => void handleMove(node, 'up')}
                           disabled={index <= 0 || working}
-                        >
-                          Subir
-                        </Button>
-                        <Button
+                        />
+                        <IconActionButton
+                          icon={ArrowDown}
+                          label="Bajar"
                           variant="tertiary"
-                          aria-label={`Bajar ${node.label}`}
                           onClick={() => void handleMove(node, 'down')}
                           disabled={index === siblings.length - 1 || working}
-                        >
-                          Bajar
-                        </Button>
-                        <Button variant="danger" onClick={() => setDeleting(node)}>
-                          Eliminar
-                        </Button>
+                        />
+                        <IconActionButton
+                          icon={Trash2}
+                          label="Eliminar"
+                          variant="danger"
+                          onClick={() => setDeleting(node)}
+                        />
                       </>
                     ) : (
-                      <Button variant="secondary" onClick={() => void handleRestore(node)} isLoading={working}>
-                        Restaurar
-                      </Button>
+                      <IconActionButton
+                        icon={ArchiveRestore}
+                        label="Restaurar"
+                        variant="secondary"
+                        onClick={() => void handleRestore(node)}
+                        isLoading={working}
+                      />
                     )}
                   </div>
                 ) : null}

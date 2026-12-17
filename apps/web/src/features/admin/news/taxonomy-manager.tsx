@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import type { NewsCategory, NewsTag } from '@cpgmae/contracts/content'
 import {
@@ -20,6 +21,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
@@ -218,21 +220,19 @@ function TaxonomySection({
               {canWrite ? (
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="tertiary" onClick={() => openEdit(item)}>
-                      Editar
-                    </Button>
-                    <Button
+                    <IconActionButton
+                      icon={Pencil}
+                      label="Editar"
+                      variant="tertiary"
+                      onClick={() => openEdit(item)}
+                    />
+                    <IconActionButton
+                      icon={Trash2}
+                      label="Eliminar"
                       variant="danger"
                       onClick={() => setDeleting(item)}
                       disabled={item.newsCount > 0}
-                      title={
-                        item.newsCount > 0
-                          ? 'No se puede eliminar mientras tenga noticias asociadas.'
-                          : undefined
-                      }
-                    >
-                      Eliminar
-                    </Button>
+                    />
                   </div>
                 </TableCell>
               ) : null}

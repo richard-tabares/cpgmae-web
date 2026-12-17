@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Eye } from 'lucide-react'
 import {
   PQRSD_STATUSES,
   PQRSD_TYPES,
@@ -17,6 +18,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui'
+import { IconActionLink } from '@/components/admin/icon-action'
 import { ListFilters } from '@/components/admin/list-filters'
 import { PageHeader } from '@/components/content/page-header'
 import { Pagination } from '@/components/content/pagination'
@@ -281,12 +283,11 @@ export default async function PqrsdInboxPage({
                     {overdue ? <span className="block text-error">Vencida</span> : null}
                   </TableCell>
                   <TableCell>
-                    <Link
+                    <IconActionLink
                       href={`${BASE_PATH}/${item.id}`}
-                      className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-                    >
-                      Ver detalle
-                    </Link>
+                      icon={Eye}
+                      label="Ver detalle"
+                    />
                   </TableCell>
                 </TableRow>
               )

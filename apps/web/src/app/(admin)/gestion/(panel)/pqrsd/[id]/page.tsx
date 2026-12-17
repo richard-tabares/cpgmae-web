@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Download } from 'lucide-react'
 import {
   pqrsdAdminAssigneeListResponseSchema,
   pqrsdAdminDetailResponseSchema,
   type PqrsdAdminMessage,
 } from '@cpgmae/contracts/pqrsd'
 import { Alert, Badge } from '@/components/ui'
+import { IconActionLink } from '@/components/admin/icon-action'
 import { PageHeader } from '@/components/content/page-header'
 import { hasPermission } from '@/features/admin/permissions'
 import { PqrsdAssignForm } from '@/features/admin/pqrsd/pqrsd-assign-form'
@@ -238,12 +240,12 @@ export default async function PqrsdDetailPage({ params }: { params: Promise<{ id
                         {attachment.visibility === 'internal' ? 'Interno' : 'Público'}
                       </span>
                     </div>
-                    <a
+                    <IconActionLink
                       href={`/api/v1/admin/pqrsd/${detail.id}/attachments/${attachment.id}`}
-                      className="inline-flex min-h-11 items-center rounded-md border border-border-control px-3 py-2 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-                    >
-                      Descargar
-                    </a>
+                      icon={Download}
+                      label="Descargar"
+                      native
+                    />
                   </li>
                 ))}
               </ul>

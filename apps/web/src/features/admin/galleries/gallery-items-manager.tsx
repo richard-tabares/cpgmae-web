@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import {
   createGalleryItemSchema,
@@ -19,6 +20,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { MediaPicker } from '@/components/admin/media-picker'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
@@ -277,28 +279,32 @@ export function GalleryItemsManager({
               </div>
               {canWrite ? (
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="tertiary" onClick={() => openEdit(item)}>
-                    Editar
-                  </Button>
-                  <Button
+                  <IconActionButton
+                    icon={Pencil}
+                    label="Editar"
                     variant="tertiary"
-                    aria-label={`Subir ${item.altText}`}
+                    onClick={() => openEdit(item)}
+                  />
+                  <IconActionButton
+                    icon={ArrowUp}
+                    label="Subir"
+                    variant="tertiary"
                     onClick={() => void handleMove(item, 'up')}
                     disabled={index === 0 || working}
-                  >
-                    Subir
-                  </Button>
-                  <Button
+                  />
+                  <IconActionButton
+                    icon={ArrowDown}
+                    label="Bajar"
                     variant="tertiary"
-                    aria-label={`Bajar ${item.altText}`}
                     onClick={() => void handleMove(item, 'down')}
                     disabled={index === items.length - 1 || working}
-                  >
-                    Bajar
-                  </Button>
-                  <Button variant="danger" onClick={() => setDeleting(item)}>
-                    Eliminar
-                  </Button>
+                  />
+                  <IconActionButton
+                    icon={Trash2}
+                    label="Eliminar"
+                    variant="danger"
+                    onClick={() => setDeleting(item)}
+                  />
                 </div>
               ) : null}
             </li>

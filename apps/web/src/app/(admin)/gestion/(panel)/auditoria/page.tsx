@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { Eye } from 'lucide-react'
 import { auditListResponseSchema } from '@cpgmae/contracts/audit'
 import {
   Alert,
@@ -11,6 +11,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui'
+import { IconActionLink } from '@/components/admin/icon-action'
 import { ListFilters } from '@/components/admin/list-filters'
 import { PageHeader } from '@/components/content/page-header'
 import { Pagination } from '@/components/content/pagination'
@@ -162,12 +163,7 @@ export default async function AuditPage({
                 <TableCell>{item.entityId ?? '—'}</TableCell>
                 <TableCell>{item.actorUserId ?? 'Sistema'}</TableCell>
                 <TableCell>
-                  <Link
-                    href={`${BASE_PATH}/${item.id}`}
-                    className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-                  >
-                    Ver detalle
-                  </Link>
+                  <IconActionLink href={`${BASE_PATH}/${item.id}`} icon={Eye} label="Ver detalle" />
                 </TableCell>
               </TableRow>
             ))}

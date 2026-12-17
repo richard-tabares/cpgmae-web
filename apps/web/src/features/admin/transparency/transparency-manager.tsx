@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Archive, ArrowDown, ArrowUp, Pencil, Plus } from 'lucide-react'
 import { z } from 'zod'
 import {
   createTransparencyItemSchema,
@@ -36,6 +37,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { createBrowserApi } from '@/lib/api/client'
@@ -331,19 +333,18 @@ export function TransparencyManager({
                 </div>
                 {canWrite ? (
                   <div className="flex flex-wrap gap-2">
-                    <Button
+                    <IconActionButton
+                      icon={Pencil}
+                      label="Editar sección"
                       variant="secondary"
-                      aria-label={`Editar ${section.name}`}
                       onClick={() => openEdit(section)}
-                    >
-                      Editar sección
-                    </Button>
-                    <Button
-                      aria-label={`Agregar ítem a ${section.name}`}
+                    />
+                    <IconActionButton
+                      icon={Plus}
+                      label="Agregar ítem"
+                      variant="primary"
                       onClick={() => openCreate(section.id)}
-                    >
-                      Agregar ítem
-                    </Button>
+                    />
                   </div>
                 ) : null}
               </div>
@@ -406,25 +407,26 @@ export function TransparencyManager({
                         {canWrite ? (
                           <TableCell>
                             <div className="flex flex-wrap gap-2">
-                              <Button
+                              <IconActionButton
+                                icon={ArrowUp}
+                                label="Subir"
                                 variant="tertiary"
-                                aria-label={`Subir ${item.contentTitle}`}
                                 disabled={index === 0 || working}
                                 onClick={() => void handleMove(item, 'up')}
-                              >
-                                Subir
-                              </Button>
-                              <Button
+                              />
+                              <IconActionButton
+                                icon={ArrowDown}
+                                label="Bajar"
                                 variant="tertiary"
-                                aria-label={`Bajar ${item.contentTitle}`}
                                 disabled={index === sectionItems.length - 1 || working}
                                 onClick={() => void handleMove(item, 'down')}
-                              >
-                                Bajar
-                              </Button>
-                              <Button variant="danger" onClick={() => setDeleting(item)}>
-                                Retirar
-                              </Button>
+                              />
+                              <IconActionButton
+                                icon={Archive}
+                                label="Retirar"
+                                variant="danger"
+                                onClick={() => setDeleting(item)}
+                              />
                             </div>
                           </TableCell>
                         ) : null}

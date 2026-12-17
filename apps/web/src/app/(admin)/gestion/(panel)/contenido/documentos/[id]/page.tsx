@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Download } from 'lucide-react'
 import {
   documentResponseSchema,
   documentVersionListResponseSchema,
@@ -16,6 +17,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui'
+import { IconActionLink } from '@/components/admin/icon-action'
 import { PageHeader } from '@/components/content/page-header'
 import { DocumentForm } from '@/features/admin/documents/document-form'
 import { DocumentVersionForm } from '@/features/admin/documents/document-version-form'
@@ -109,12 +111,12 @@ export default async function EditDocumentPage({
                 <TableCell>{version.notes ?? '—'}</TableCell>
                 <TableCell>
                   {document.deletedAt === null ? (
-                    <a
+                    <IconActionLink
                       href={`/documentos/${document.slug}/versions/${version.version}/download`}
-                      className="font-body text-body font-semibold text-link underline underline-offset-4 focus-visible:focus-ring"
-                    >
-                      Descargar
-                    </a>
+                      icon={Download}
+                      label="Descargar"
+                      native
+                    />
                   ) : (
                     '—'
                   )}

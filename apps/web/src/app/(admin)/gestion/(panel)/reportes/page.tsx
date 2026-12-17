@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Eye } from 'lucide-react'
 import { PQRSD_STATUSES, PQRSD_TYPES, pqrsdReportResponseSchema } from '@cpgmae/contracts/pqrsd'
 import {
   Alert,
@@ -11,6 +12,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui'
+import { IconActionLink } from '@/components/admin/icon-action'
 import { PageHeader } from '@/components/content/page-header'
 import { hasPermission } from '@/features/admin/permissions'
 import { buildPqrsdExportHref } from '@/features/admin/pqrsd/export'
@@ -246,12 +248,7 @@ export default async function ComplianceReportsPage() {
                 <TableCell className="font-semibold">{row.total}</TableCell>
                 <TableCell>{row.latest === null ? 'Sin registros' : formatDateTime(row.latest)}</TableCell>
                 <TableCell>
-                  <Link
-                    href={row.href}
-                    className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-                  >
-                    Ver módulo
-                  </Link>
+                  <IconActionLink href={row.href} icon={Eye} label="Ver módulo" />
                 </TableCell>
               </TableRow>
             ))}

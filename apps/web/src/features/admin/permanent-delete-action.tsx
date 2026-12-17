@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
+import { Trash2 } from 'lucide-react'
 import { z } from 'zod'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { Alert, Button, Dialog, TextField, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
 import { toUserMessage } from '@/lib/api/errors'
@@ -61,9 +63,12 @@ export function PermanentDeleteAction({
 
   return (
     <>
-      <Button variant="danger" onClick={openDialog}>
-        Eliminar definitivamente
-      </Button>
+      <IconActionButton
+        icon={Trash2}
+        label="Eliminar definitivamente"
+        variant="danger"
+        onClick={openDialog}
+      />
       <Dialog
         open={open}
         onClose={() => {

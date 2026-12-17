@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Pencil } from 'lucide-react'
 import { z } from 'zod'
 import {
   createFaqSchema,
@@ -25,6 +26,7 @@ import {
   useToast,
 } from '@/components/ui'
 import { HtmlEditor } from '@/components/admin/html-editor'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
@@ -289,34 +291,42 @@ export function FaqManager({
                       <div className="flex flex-wrap gap-2">
                         {faq.deletedAt === null ? (
                           <>
-                            <Button variant="tertiary" onClick={() => openEdit(faq)}>
-                              Editar
-                            </Button>
-                            <Button
+                            <IconActionButton
+                              icon={Pencil}
+                              label="Editar"
                               variant="tertiary"
-                              aria-label={`Subir ${faq.question}`}
+                              onClick={() => openEdit(faq)}
+                            />
+                            <IconActionButton
+                              icon={ArrowUp}
+                              label="Subir"
+                              variant="tertiary"
                               onClick={() => void handleMove(faq, 'up')}
                               disabled={index <= 0 || working}
-                            >
-                              Subir
-                            </Button>
-                            <Button
+                            />
+                            <IconActionButton
+                              icon={ArrowDown}
+                              label="Bajar"
                               variant="tertiary"
-                              aria-label={`Bajar ${faq.question}`}
                               onClick={() => void handleMove(faq, 'down')}
                               disabled={index === siblings.length - 1 || working}
-                            >
-                              Bajar
-                            </Button>
-                            <Button variant="danger" onClick={() => setDeleting(faq)}>
-                              Retirar
-                            </Button>
+                            />
+                            <IconActionButton
+                              icon={Archive}
+                              label="Retirar"
+                              variant="danger"
+                              onClick={() => setDeleting(faq)}
+                            />
                           </>
                         ) : (
                           <>
-                            <Button variant="secondary" onClick={() => void handleRestore(faq)} isLoading={working}>
-                              Restaurar
-                            </Button>
+                            <IconActionButton
+                              icon={ArchiveRestore}
+                              label="Restaurar"
+                              variant="secondary"
+                              onClick={() => void handleRestore(faq)}
+                              isLoading={working}
+                            />
                             <PermanentDeleteAction
                               path={`/admin/faqs/${faq.id}/permanent`}
                               resourceLabel="pregunta frecuente"

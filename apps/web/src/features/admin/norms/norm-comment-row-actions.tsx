@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Check, X } from 'lucide-react'
 import { normCommentResponseSchema, type NormComment } from '@cpgmae/contracts/mission'
-import { Button, useToast } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
+import { useToast } from '@/components/ui'
 import { adminMutate } from '@/features/admin/client'
 import { toUserMessage } from '@/lib/api/errors'
 
@@ -51,22 +53,22 @@ export function NormCommentRowActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
+      <IconActionButton
+        icon={Check}
+        label="Aprobar"
         variant="primary"
         onClick={() => void moderate('aprobado')}
         isLoading={working === 'aprobado'}
         disabled={working !== null}
-      >
-        Aprobar
-      </Button>
-      <Button
+      />
+      <IconActionButton
+        icon={X}
+        label="Rechazar"
         variant="danger"
         onClick={() => void moderate('rechazado')}
         isLoading={working === 'rechazado'}
         disabled={working !== null}
-      >
-        Rechazar
-      </Button>
+      />
     </div>
   )
 }

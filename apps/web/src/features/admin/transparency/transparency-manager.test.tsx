@@ -79,7 +79,7 @@ describe('TransparencyManager', () => {
     )
 
     renderManager()
-    await user.click(screen.getByRole('button', { name: 'Editar Información de la entidad' }))
+    await user.click(screen.getByRole('button', { name: 'Editar sección' }))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByLabelText('Marcar como no aplica'))
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }))
@@ -130,9 +130,7 @@ describe('TransparencyManager', () => {
     })
 
     renderManager([])
-    await user.click(
-      screen.getByRole('button', { name: 'Agregar ítem a Información de la entidad' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Agregar ítem' }))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Buscar' }))
     await user.click(await within(dialog).findByRole('radio', { name: /Página de prueba/ }))
@@ -164,7 +162,9 @@ describe('TransparencyManager', () => {
     })
 
     renderManager([first, second])
-    await user.click(screen.getByRole('button', { name: 'Subir Segundo contenido' }))
+    const row = screen.getByText('Segundo contenido').closest('tr')
+    expect(row).not.toBeNull()
+    await user.click(within(row as HTMLElement).getByRole('button', { name: 'Subir' }))
 
     expect(put).toHaveBeenCalledWith(
       '/admin/transparency/items/order',

@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react'
 import type { ContentDocument } from '@cpgmae/contracts/content'
 import { mediaListResponseSchema, type Media } from '@cpgmae/contracts/media'
 import { Alert, Button, Dialog, LoadingState, TextField, VisuallyHidden } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { createBrowserApi } from '@/lib/api/client'
 import { toUserMessage } from '@/lib/api/errors'
 import { formatFileSize } from '@/lib/format'
@@ -143,30 +145,27 @@ export function ContentDocumentsField({
                 Archivo: {document.originalName} · {formatFileSize(document.sizeBytes)}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <IconActionButton
+                  icon={ArrowUp}
+                  label="Subir"
                   variant="tertiary"
                   onClick={() => move(index, -1)}
                   disabled={disabled || index === 0}
-                  aria-label={`Subir ${document.title || 'documento'}`}
-                >
-                  Subir
-                </Button>
-                <Button
+                />
+                <IconActionButton
+                  icon={ArrowDown}
+                  label="Bajar"
                   variant="tertiary"
                   onClick={() => move(index, 1)}
                   disabled={disabled || index === value.length - 1}
-                  aria-label={`Bajar ${document.title || 'documento'}`}
-                >
-                  Bajar
-                </Button>
-                <Button
+                />
+                <IconActionButton
+                  icon={X}
+                  label="Quitar"
                   variant="danger"
                   onClick={() => remove(index)}
                   disabled={disabled}
-                  aria-label={`Quitar ${document.title || 'documento'}`}
-                >
-                  Quitar
-                </Button>
+                />
               </div>
             </li>
           ))}
@@ -252,18 +251,13 @@ export function ContentDocumentsField({
                         {media.mimeType} · {formatFileSize(media.sizeBytes)}
                       </span>
                     </div>
-                    <Button
+                    <IconActionButton
+                      icon={selected ? Check : Plus}
+                      label={selected ? 'Agregado' : 'Agregar'}
                       variant={selected ? 'secondary' : 'primary'}
                       onClick={() => addDocument(media)}
                       disabled={selected || atLimit || disabled}
-                      aria-label={
-                        selected
-                          ? `${media.originalName} ya agregado`
-                          : `Agregar ${media.originalName}`
-                      }
-                    >
-                      {selected ? 'Agregado' : 'Agregar'}
-                    </Button>
+                    />
                   </li>
                 )
               })}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Faq } from '@cpgmae/contracts/content'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -93,7 +93,9 @@ describe('FaqManager', () => {
 
     renderManager([first, second])
 
-    await user.click(screen.getByRole('button', { name: 'Subir Segunda' }))
+    const row = screen.getByText('Segunda').closest('tr')
+    expect(row).not.toBeNull()
+    await user.click(within(row as HTMLElement).getByRole('button', { name: 'Subir' }))
 
     expect(put).toHaveBeenCalledWith(
       '/admin/faqs/order',

@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Archive, ArchiveRestore, Eye, Pencil } from 'lucide-react'
 import { z } from 'zod'
 import type { Dataset } from '@cpgmae/contracts/mission'
-import { Button, ConfirmDialog, useToast } from '@/components/ui'
+import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
+import { ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
@@ -57,30 +58,31 @@ export function DatasetRowActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {canWrite ? (
-        <Link
+        <IconActionLink
           href={`/gestion/planeacion/datasets/${dataset.id}`}
-          className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-        >
-          Editar
-        </Link>
+          icon={Pencil}
+          label="Editar"
+        />
       ) : null}
       {dataset.deletedAt === null ? (
-        <a
-          href={`/datos-abiertos/${dataset.slug}`}
-          className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-        >
-          Ver
-        </a>
+        <IconActionLink href={`/datos-abiertos/${dataset.slug}`} icon={Eye} label="Ver" native />
       ) : null}
       {canWrite ? (
         dataset.deletedAt === null ? (
-          <Button variant="danger" onClick={() => setConfirming(true)}>
-            Retirar
-          </Button>
+          <IconActionButton
+            icon={Archive}
+            label="Retirar"
+            variant="danger"
+            onClick={() => setConfirming(true)}
+          />
         ) : (
-          <Button variant="secondary" onClick={() => void handleRestore()} isLoading={working}>
-            Restaurar
-          </Button>
+          <IconActionButton
+            icon={ArchiveRestore}
+            label="Restaurar"
+            variant="secondary"
+            onClick={() => void handleRestore()}
+            isLoading={working}
+          />
         )
       ) : null}
       <PermanentDeleteAction

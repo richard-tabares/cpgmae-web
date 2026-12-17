@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import {
   mediaResponseSchema,
@@ -17,6 +18,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
@@ -124,17 +126,22 @@ export function MediaRowActions({ media, canWrite, canPurge = false }: { media: 
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button variant="tertiary" onClick={openEdit}>
-        Editar
-      </Button>
+      <IconActionButton icon={Pencil} label="Editar" variant="tertiary" onClick={openEdit} />
       {media.deletedAt === null ? (
-        <Button variant="danger" onClick={() => setConfirming(true)}>
-          Eliminar
-        </Button>
+        <IconActionButton
+          icon={Trash2}
+          label="Eliminar"
+          variant="danger"
+          onClick={() => setConfirming(true)}
+        />
       ) : (
-        <Button variant="secondary" onClick={() => void handleRestore()} isLoading={working}>
-          Restaurar
-        </Button>
+        <IconActionButton
+          icon={ArchiveRestore}
+          label="Restaurar"
+          variant="secondary"
+          onClick={() => void handleRestore()}
+          isLoading={working}
+        />
       )}
 
       <Dialog

@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Archive, ArchiveRestore, Eye, Pencil } from 'lucide-react'
 import { z } from 'zod'
-import { Button, ConfirmDialog, useToast } from '@/components/ui'
+import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
+import { ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { toUserMessage } from '@/lib/api/errors'
@@ -76,29 +77,24 @@ export function ContentRowActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {canWrite ? (
-        <Link
-          href={editHref}
-          className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-        >
-          Editar
-        </Link>
-      ) : null}
-      <Link
-        href={previewHref}
-        className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-body text-body font-semibold text-link hover:bg-surface focus-visible:focus-ring"
-      >
-        Vista previa
-      </Link>
+      {canWrite ? <IconActionLink href={editHref} icon={Pencil} label="Editar" /> : null}
+      <IconActionLink href={previewHref} icon={Eye} label="Vista previa" />
       {canWrite ? (
         deleted ? (
-          <Button variant="secondary" onClick={() => void handleRestore()} isLoading={working}>
-            Restaurar
-          </Button>
+          <IconActionButton
+            icon={ArchiveRestore}
+            label="Restaurar"
+            variant="secondary"
+            onClick={() => void handleRestore()}
+            isLoading={working}
+          />
         ) : (
-          <Button variant="danger" onClick={() => setConfirming(true)}>
-            Retirar
-          </Button>
+          <IconActionButton
+            icon={Archive}
+            label="Retirar"
+            variant="danger"
+            onClick={() => setConfirming(true)}
+          />
         )
       ) : null}
       <PermanentDeleteAction

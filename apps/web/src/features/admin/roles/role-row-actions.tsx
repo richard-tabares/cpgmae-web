@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import type { Role } from '@cpgmae/contracts/rbac'
-import { Button, ConfirmDialog, useToast } from '@/components/ui'
+import { IconActionButton } from '@/components/admin/icon-action'
+import { ConfirmDialog, useToast } from '@/components/ui'
 import { adminMutateVoid } from '@/features/admin/client'
 import { toUserMessage } from '@/lib/api/errors'
 
@@ -38,9 +40,12 @@ export function RoleRowActions({ role, canWrite }: { role: Role; canWrite: boole
 
   return (
     <>
-      <Button variant="danger" onClick={() => setConfirming(true)}>
-        Eliminar
-      </Button>
+      <IconActionButton
+        icon={Trash2}
+        label="Eliminar"
+        variant="danger"
+        onClick={() => setConfirming(true)}
+      />
       <ConfirmDialog
         open={confirming}
         title="Eliminar rol"

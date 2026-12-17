@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Menu, MenuItem } from '@cpgmae/contracts/content'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -116,7 +116,12 @@ describe('MenuItemsManager', () => {
 
     renderManager(menu([first, second]))
 
-    await user.click(screen.getByRole('button', { name: 'Subir Dos' }))
+    const card = screen
+      .getAllByText('Dos')
+      .map((element) => element.closest('li'))
+      .find((element) => element !== null)
+    expect(card).not.toBeNull()
+    await user.click(within(card as HTMLElement).getByRole('button', { name: 'Subir' }))
 
     expect(put).toHaveBeenCalledWith(
       `/admin/menus/${MENU_ID}/items/order`,

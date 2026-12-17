@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { Check } from 'lucide-react'
 import { mediaListResponseSchema, type Media } from '@cpgmae/contracts/media'
+import { IconActionButton } from '@/components/admin/icon-action'
 import { Alert, Button, Dialog, LoadingState, TextField } from '@/components/ui'
 import { createBrowserApi } from '@/lib/api/client'
 import { toUserMessage } from '@/lib/api/errors'
@@ -115,15 +117,15 @@ export function MediaPicker({
                 <p className="line-clamp-2 font-body text-body text-foreground">
                   {media.originalName}
                 </p>
-                <Button
+                <IconActionButton
+                  icon={Check}
+                  label={value === media.id ? 'Seleccionada' : 'Seleccionar'}
                   variant={value === media.id ? 'secondary' : 'primary'}
                   onClick={() => {
                     onChange(media.id)
                     setOpen(false)
                   }}
-                >
-                  {value === media.id ? 'Seleccionada' : 'Seleccionar'}
-                </Button>
+                />
               </li>
             ))}
           </ul>

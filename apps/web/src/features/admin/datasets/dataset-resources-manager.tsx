@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Archive, Download, ExternalLink, Pencil } from 'lucide-react'
 import { z } from 'zod'
 import {
   createDatasetResourceSchema,
@@ -26,6 +27,7 @@ import {
   useToast,
 } from '@/components/ui'
 import { FileField } from '@/components/admin/file-field'
+import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { uploadAdminMedia } from '@/features/admin/upload-media'
@@ -266,36 +268,45 @@ export function DatasetResourcesManager({
                     resource.url === null ? (
                       'Sin fuente'
                     ) : (
-                      <a
+                      <IconActionLink
                         href={resource.url}
-                        className="text-link underline underline-offset-4"
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        Enlace externo
-                      </a>
+                        icon={ExternalLink}
+                        label="Enlace externo"
+                        native
+                      />
                     )
                   ) : (
-                    <a
-                      href={`/api/v1/media/${resource.mediaId}`}
-                      className="text-link underline underline-offset-4"
-                    >
-                      {resource.mediaOriginalName ?? 'Descargar archivo'}
-                      {formatFileSize(resource.mediaSizeBytes) === ''
-                        ? ''
-                        : ` (${formatFileSize(resource.mediaSizeBytes)})`}
-                    </a>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>
+                        {resource.mediaOriginalName ?? 'Descargar archivo'}
+                        {formatFileSize(resource.mediaSizeBytes) === ''
+                          ? ''
+                          : ` (${formatFileSize(resource.mediaSizeBytes)})`}
+                      </span>
+                      <IconActionLink
+                        href={`/api/v1/media/${resource.mediaId}`}
+                        icon={Download}
+                        label="Descargar archivo"
+                        native
+                      />
+                    </div>
                   )}
                 </TableCell>
                 <TableCell>
                   {canWrite ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" onClick={() => openEdit(resource)}>
-                        Editar
-                      </Button>
-                      <Button variant="danger" onClick={() => setDeleting(resource)}>
-                        Retirar
-                      </Button>
+                      <IconActionButton
+                        icon={Pencil}
+                        label="Editar"
+                        variant="secondary"
+                        onClick={() => openEdit(resource)}
+                      />
+                      <IconActionButton
+                        icon={Archive}
+                        label="Retirar"
+                        variant="danger"
+                        onClick={() => setDeleting(resource)}
+                      />
                     </div>
                   ) : (
                     <span className="font-body text-body text-muted">—</span>

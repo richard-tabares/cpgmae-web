@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ContentDocument } from '@cpgmae/contracts/content'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -79,7 +79,7 @@ describe('ContentDocumentsField', () => {
       }),
     )
 
-    await user.click(screen.getByRole('button', { name: 'Agregar informe.pdf' }))
+    await user.click(screen.getByRole('button', { name: 'Agregar' }))
     expect(onChange).toHaveBeenCalledWith([
       {
         mediaId: firstDocument.mediaId,
@@ -102,11 +102,15 @@ describe('ContentDocumentsField', () => {
     await user.type(title, 'Título nuevo')
     expect(screen.getByLabelText('Título del documento 1')).toHaveValue('Título nuevo')
 
-    await user.click(screen.getByRole('button', { name: 'Subir Segundo' }))
+    const secondRow = screen.getByDisplayValue('Segundo').closest('li')
+    expect(secondRow).not.toBeNull()
+    await user.click(within(secondRow as HTMLElement).getByRole('button', { name: 'Subir' }))
     expect(screen.getByLabelText('Título del documento 1')).toHaveValue('Segundo')
     expect(screen.getByLabelText('Título del documento 2')).toHaveValue('Título nuevo')
 
-    await user.click(screen.getByRole('button', { name: 'Quitar Segundo' }))
+    const secondRowAfterMove = screen.getByDisplayValue('Segundo').closest('li')
+    expect(secondRowAfterMove).not.toBeNull()
+    await user.click(within(secondRowAfterMove as HTMLElement).getByRole('button', { name: 'Quitar' }))
     expect(screen.queryByLabelText('Título del documento 2')).not.toBeInTheDocument()
   })
 
@@ -142,7 +146,7 @@ describe('ContentDocumentsField', () => {
     })
     render(<ContentDocumentsField value={[firstDocument]} onChange={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Agregar documento' }))
-    expect(await screen.findByRole('button', { name: 'primero.pdf ya agregado' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Agregado' })).toBeDisabled()
   })
 
   it('muestra error de carga, permite reintentar y limita a 20 documentos', async () => {
