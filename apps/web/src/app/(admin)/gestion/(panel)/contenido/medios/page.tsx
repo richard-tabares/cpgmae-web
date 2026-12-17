@@ -1,6 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
-import { FileText, ImageOff } from 'lucide-react'
 import { mediaListResponseSchema } from '@cpgmae/contracts/media'
 import {
   Alert,
@@ -23,6 +21,7 @@ import { hasPermission } from '@/features/admin/permissions'
 import { readAdmin } from '@/lib/api/admin'
 import { buildListHref, parsePage, readBool, readParam, type SearchParams } from '@/lib/admin/url'
 import { requireAdminSession } from '@/lib/auth/guards'
+import { resolveMediaIcon } from '@/lib/media-icon'
 
 export const metadata: Metadata = {
   title: 'Medios — Panel administrativo CPGMAE',
@@ -41,11 +40,7 @@ function formatBytes(value: number): string {
   return `${(value / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export default async function MediaPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>
-}) {
+export default async function MediaPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await requireAdminSession()
   if (!hasPermission(session, 'media:read')) {
     return <Alert variant="error" title="No tienes permisos para ver medios." />
@@ -73,12 +68,15 @@ export default async function MediaPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Medios"
-        description="Biblioteca de imágenes y documentos del portal."
-      />
+      <PageHeader title="Medios" description="Biblioteca de imágenes y documentos del portal." />
 
-      {canWrite ? <MediaUploadForm /> : <Alert variant="info" title="Solo lectura">No tienes permiso para subir medios.</Alert>}
+      {canWrite ? (
+        <MediaUploadForm />
+      ) : (
+        <Alert variant="info" title="Solo lectura">
+          No tienes permiso para subir medios.
+        </Alert>
+      )}
 
       <ListFilters
         action={BASE_PATH}
@@ -147,27 +145,14 @@ export default async function MediaPage({
           <TableBody>
             {items.map((media) => {
               const isPublic = media.visibility === 'public' && media.deletedAt === null
+              const FileIcon = resolveMediaIcon(media)
               return (
                 <TableRow key={media.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      {media.kind === 'image' && isPublic ? (
-                        <Image
-                          src={`/api/v1/media/${media.id}/thumbnail/320`}
-                          alt={media.altText ?? media.originalName}
-                          width={48}
-                          height={48}
-                          unoptimized
-                          className="size-12 rounded-sm object-cover"
-                        />
-                      ) : (
-                        <span className="flex size-12 items-center justify-center rounded-sm bg-surface text-muted">
-                          <Icon
-                            icon={media.kind === 'image' ? ImageOff : FileText}
-                            decorative
-                          />
-                        </span>
-                      )}
+                      <span className="flex size-12 items-center justify-center rounded-sm bg-surface text-muted">
+                        <Icon icon={FileIcon} decorative />
+                      </span>
                       <div className="flex flex-col">
                         <span className="font-semibold">{media.originalName}</span>
                         <span className="text-muted">{media.mimeType}</span>

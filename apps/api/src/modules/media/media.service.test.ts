@@ -239,6 +239,31 @@ describe('servicio de medios', () => {
     ).rejects.toThrow('texto alternativo')
   })
 
+  it('resuelve la descarga administrativa de medios privados y eliminados', async () => {
+    const dir = await uploadDir()
+    const { service, repository } = setup()
+    const uploaded = await service.upload(
+      { buffer: pdf(), originalName: 'informe.pdf', mimeType: 'application/pdf' },
+      actor,
+    )
+
+    const file = await service.resolveAdminFile(uploaded.media.id)
+    expect(file.mimeType).toBe('application/pdf')
+    expect(file.downloadName).toBe('informe.pdf')
+    await expect(readFile(resolveMediaFile(dir, uploaded.media.storageKey))).resolves.toBeDefined()
+
+    const row = await repository.findByIdIncludingDeleted()
+    if (row === undefined) throw new Error('Falta el medio')
+    row.deletedAt = new Date('2026-11-21T12:00:00.000Z')
+
+    await expect(service.resolveAdminFile(uploaded.media.id)).resolves.toMatchObject({
+      downloadName: 'informe.pdf',
+    })
+
+    repository.findByIdIncludingDeleted.mockResolvedValueOnce(undefined)
+    await expect(service.resolveAdminFile(uploaded.media.id)).rejects.toThrow('No se encontró')
+  })
+
   it('restaura un medio eliminado y lo deja privado', async () => {
     await uploadDir()
     const { service, repository, audit } = setup()

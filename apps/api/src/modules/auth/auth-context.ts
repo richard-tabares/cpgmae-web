@@ -50,6 +50,7 @@ export function createAuthContextService({
         .select({
           isActive: schema.users.isActive,
           mustChangePassword: schema.users.mustChangePassword,
+          deletedAt: schema.users.deletedAt,
         })
         .from(schema.users)
         .where(eq(schema.users.id, userId))
@@ -76,7 +77,7 @@ export function createAuthContextService({
     ])
 
     const account = userRow[0]
-    if (account === undefined || !account.isActive) return null
+    if (account === undefined || !account.isActive || account.deletedAt != null) return null
 
     const roles = roleRows.map((row) => row.role)
     const twoFactorEnabled = Boolean(

@@ -1,8 +1,7 @@
 # Por hacer
 ## Portal Administrativos
-- [] En el apartado de administración, usuarios, se debe permitir eliminar usuarios que no sean admin y solo admin o administrador tiene permiso de eliminar usuarios. Acá también vamos a ajustar de que no se vea el texto en las acciones, sino iconos.
-- [] en la seccion de medios en el listado de archivos, el icono debe ser relacionado al archivo, no mostrar miniaturas
 - [] corregir modales que no salen centradas
+- [] los iconos no deberia desbordarse pueda de la tabla, revisar como podemos organizarlos de tal manera que queden todos en la misma fila
 
 ## Seccion transparencia
 - [] 
@@ -14,11 +13,14 @@
 
 
 # En progreso
+- [] 
 
 
 
 
 # Finalizadas
+- [x] En la sección de Medios, el listado de archivos muestra un icono relacionado con el tipo de archivo (sin miniaturas) y una acción para descargar el archivo original.
+- [x] En Usuarios se permite eliminar usuarios no administradores solo con rol admin, con acciones solo de íconos y estilos unificados con el resto del panel.
 - [x] En la sección de presupuestos se carga un archivo obligatorio como en Planes y Proyectos, sin gestión de rubros ni tabla pública de rubros.
 - [x] La página de proyectos normativos carga correctamente al usar la ruta de API `/admin/norm-comments`.
 - [x] Las acciones por elemento en los listados del panel administrativo se muestran solo con íconos, con tooltip nativo y nombre accesible.

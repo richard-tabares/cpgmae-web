@@ -46,6 +46,7 @@ export default async function UsersPage({
   const isActive =
     isActiveParam === 'true' ? true : isActiveParam === 'false' ? false : undefined
   const canWrite = hasPermission(session, 'users:write')
+  const canDelete = session.roles.includes('admin')
 
   const [response, rolesResponse] = await Promise.all([
     readAdmin('/admin/users', userListResponseSchema, {
@@ -155,6 +156,7 @@ export default async function UsersPage({
                     user={item}
                     roles={roles}
                     canWrite={canWrite}
+                    canDelete={canDelete}
                     isSelf={item.id === session.user.id}
                   />
                 </TableCell>

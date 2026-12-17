@@ -934,6 +934,13 @@ const operations: OperationSpec[] = [
     responses: [ok(contracts.mediaResponseSchema)],
   },
   {
+    method: 'get',
+    path: '/api/v1/admin/media/{id}/download',
+    tag: 'Medios',
+    summary: 'Descarga el archivo original de un medio.',
+    responses: [file('application/octet-stream')],
+  },
+  {
     method: 'delete',
     path: '/api/v1/admin/media/{id}',
     tag: 'Medios',
@@ -1608,6 +1615,13 @@ const operations: OperationSpec[] = [
     summary: 'Actualiza un usuario.',
     body: contracts.updateUserSchema,
     responses: [ok(contracts.userResponseSchema)],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/users/{id}',
+    tag: 'Usuarios',
+    summary: 'Elimina lógicamente un usuario (solo administrador).',
+    responses: [noContent()],
   },
   {
     method: 'post',

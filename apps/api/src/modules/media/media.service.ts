@@ -265,6 +265,18 @@ export function createMediaService({
         downloadName: `${row.originalName}-${size}.webp`,
       }
     },
+    resolveAdminFile: async (id: string) => {
+      const row = await repository.findByIdIncludingDeleted(id)
+      if (row === undefined) {
+        throw new AppError('NOT_FOUND', 'No se encontró el medio.')
+      }
+
+      return {
+        path: resolveMediaFile(uploadDir, row.storageKey),
+        mimeType: row.mimeType,
+        downloadName: row.originalName,
+      }
+    },
     setVisibility: (id: string, visibility: 'public' | 'private') =>
       repository.setVisibility(id, visibility),
     findById: (id: string) => repository.findById(id),

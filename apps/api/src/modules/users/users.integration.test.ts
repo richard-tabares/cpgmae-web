@@ -109,6 +109,43 @@ describe('administración de usuarios y RBAC', () => {
     })
   })
 
+  it('elimina lógicamente usuarios no administradores y conserva auditoría', async () => {
+    await withRollbackTransaction(async (db) => {
+      const actorId = await createAdmin(db)
+      const { users, auditViewer, actor } = createServices(db, actorId)
+
+      const created = await users.create(
+        { name: 'Temporal', email: 'temporal@example.test', password: PASSWORD, roleIds: [] },
+        actor,
+      )
+      await users.remove(created.user.id, actor)
+
+      const list = await users.list({ page: 1, pageSize: 20 })
+      expect(list.items.some((item) => item.id === created.user.id)).toBe(false)
+      await expect(users.getById(created.user.id)).rejects.toThrow('usuario')
+
+      const [row] = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, created.user.id))
+      expect(row).toMatchObject({
+        name: 'Usuario eliminado',
+        email: `eliminado-${created.user.id}@example.invalid`,
+        isActive: false,
+      })
+      expect(row?.deletedAt).not.toBeNull()
+
+      const audit = await auditViewer.list({ page: 1, pageSize: 50 })
+      expect(audit.items.some((event) => event.action === 'user.deleted')).toBe(true)
+
+      const reused = await users.create(
+        { name: 'Reuso', email: 'temporal@example.test', password: PASSWORD, roleIds: [] },
+        actor,
+      )
+      expect(reused.user.email).toBe('temporal@example.test')
+    })
+  })
+
   it('protege al último administrador al quitar roles', async () => {
     await withRollbackTransaction(async (db) => {
       const actorId = await createAdmin(db)

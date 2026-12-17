@@ -16,6 +16,7 @@ function userRow(overrides: Partial<Record<string, unknown>> = {}) {
     twoFactorEnabled: true,
     mustChangePassword: false,
     isActive: true,
+    deletedAt: null,
     createdAt: new Date('2026-11-20T12:00:00.000Z'),
     updatedAt: new Date('2026-11-20T12:00:00.000Z'),
     ...overrides,
@@ -33,6 +34,7 @@ function createRepository(overrides: Record<string, unknown> = {}) {
     findByEmail: vi.fn().mockResolvedValue(undefined),
     update: vi.fn().mockResolvedValue(userRow()),
     deleteSessions: vi.fn().mockResolvedValue(undefined),
+    softDelete: vi.fn().mockResolvedValue(userRow({ deletedAt: new Date() })),
     findRoleIds: vi.fn().mockResolvedValue([{ id: ROLE_ID, slug: 'admin' }]),
     replaceRoles: vi.fn().mockResolvedValue(undefined),
     roleLinks: vi.fn().mockResolvedValue([roleLink()]),
@@ -197,5 +199,37 @@ describe('servicio de usuarios', () => {
     const { service } = createService(repository)
 
     await expect(service.getById(USER_ID)).rejects.toThrow('usuario')
+  })
+
+  it('elimina lógicamente a un usuario no administrador y audita', async () => {
+    const repository = createRepository({
+      roleLinks: vi.fn().mockResolvedValue([roleLink('editor')]),
+    })
+    const { service, audit } = createService(repository)
+
+    await expect(service.remove(USER_ID, actor)).resolves.toBeUndefined()
+    expect(repository.softDelete).toHaveBeenCalledWith(USER_ID)
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'user.deleted', entityId: USER_ID }),
+    )
+  })
+
+  it('impide eliminar administradores, la propia cuenta y usuarios ya eliminados', async () => {
+    const adminRepository = createRepository()
+    const { service } = createService(adminRepository)
+    await expect(service.remove(USER_ID, actor)).rejects.toThrow('administrador')
+
+    const selfRepository = createRepository({
+      roleLinks: vi.fn().mockResolvedValue([roleLink('editor')]),
+    })
+    const selfService = createService(selfRepository).service
+    await expect(selfService.remove(actor.userId, actor)).rejects.toThrow('propia cuenta')
+
+    const deletedRepository = createRepository({
+      findById: vi.fn().mockResolvedValue(userRow({ deletedAt: new Date() })),
+    })
+    const deletedService = createService(deletedRepository).service
+    await expect(deletedService.remove(USER_ID, actor)).rejects.toThrow('usuario')
+    expect(adminRepository.softDelete).not.toHaveBeenCalled()
   })
 })

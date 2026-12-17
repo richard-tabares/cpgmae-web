@@ -10,7 +10,11 @@ import type { Container } from '../../container.js'
 
 const USER_ID = '123e4567-e89b-42d3-a456-426614174000'
 
-function context(mustChangePassword = false): AuthContext {
+function context(
+  mustChangePassword = false,
+  roles: string[] = ['admin'],
+  permissions: string[] = roles.includes('admin') ? ['system:all'] : ['users:read', 'users:write'],
+): AuthContext {
   const now = Date.now()
   return {
     user: {
@@ -26,8 +30,8 @@ function context(mustChangePassword = false): AuthContext {
       createdAt: new Date(now - 60_000),
       expiresAt: new Date(now + 60 * 60_000),
     },
-    roles: ['admin'],
-    permissions: ['system:all'],
+    roles,
+    permissions,
     mfaRequired: false,
     mustChangePassword,
   }
@@ -130,6 +134,28 @@ describe('rutas administrativas de usuarios', () => {
     })
 
     expect(response.status).toBe(400)
+  })
+
+  it('permite a un administrador eliminar un usuario', async () => {
+    const remove = vi.fn().mockResolvedValue(undefined)
+    const agent = request.agent(createAppWith({ remove }))
+    const headers = await csrf(agent)
+    const response = await agent.delete(`/api/v1/admin/users/${USER_ID}`).set(headers)
+
+    expect(response.status).toBe(204)
+    expect(remove).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ userId: USER_ID }))
+  })
+
+  it('bloquea la eliminación para roles distintos de admin', async () => {
+    const remove = vi.fn().mockResolvedValue(undefined)
+    const agent = request.agent(
+      createAppWith({ remove }, context(false, ['editor'], ['users:read', 'users:write'])),
+    )
+    const headers = await csrf(agent)
+    const response = await agent.delete(`/api/v1/admin/users/${USER_ID}`).set(headers)
+
+    expect(response.status).toBe(403)
+    expect(remove).not.toHaveBeenCalled()
   })
 
   it('crea un usuario y devuelve la contraseña temporal', async () => {

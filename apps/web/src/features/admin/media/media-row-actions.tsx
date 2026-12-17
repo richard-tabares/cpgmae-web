@@ -2,29 +2,25 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
+import { ArchiveRestore, Download, Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
-import {
-  mediaResponseSchema,
-  updateMediaSchema,
-  type Media,
-} from '@cpgmae/contracts/media'
-import {
-  Alert,
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Select,
-  TextField,
-  useToast,
-} from '@/components/ui'
-import { IconActionButton } from '@/components/admin/icon-action'
+import { mediaResponseSchema, updateMediaSchema, type Media } from '@cpgmae/contracts/media'
+import { Alert, Button, ConfirmDialog, Dialog, Select, TextField, useToast } from '@/components/ui'
+import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
 
-export function MediaRowActions({ media, canWrite, canPurge = false }: { media: Media; canWrite: boolean; canPurge?: boolean }) {
+export function MediaRowActions({
+  media,
+  canWrite,
+  canPurge = false,
+}: {
+  media: Media
+  canWrite: boolean
+  canPurge?: boolean
+}) {
   const router = useRouter()
   const { toast } = useToast()
   const [editing, setEditing] = useState(false)
@@ -122,27 +118,35 @@ export function MediaRowActions({ media, canWrite, canPurge = false }: { media: 
     }
   }
 
-  if (!canWrite) return null
-
   return (
     <div className="flex flex-wrap gap-2">
-      <IconActionButton icon={Pencil} label="Editar" variant="tertiary" onClick={openEdit} />
-      {media.deletedAt === null ? (
-        <IconActionButton
-          icon={Trash2}
-          label="Eliminar"
-          variant="danger"
-          onClick={() => setConfirming(true)}
-        />
-      ) : (
-        <IconActionButton
-          icon={ArchiveRestore}
-          label="Restaurar"
-          variant="secondary"
-          onClick={() => void handleRestore()}
-          isLoading={working}
-        />
-      )}
+      <IconActionLink
+        href={`/api/v1/admin/media/${media.id}/download`}
+        icon={Download}
+        label="Descargar"
+        native
+      />
+      {canWrite ? (
+        <>
+          <IconActionButton icon={Pencil} label="Editar" variant="tertiary" onClick={openEdit} />
+          {media.deletedAt === null ? (
+            <IconActionButton
+              icon={Trash2}
+              label="Eliminar"
+              variant="danger"
+              onClick={() => setConfirming(true)}
+            />
+          ) : (
+            <IconActionButton
+              icon={ArchiveRestore}
+              label="Restaurar"
+              variant="secondary"
+              onClick={() => void handleRestore()}
+              isLoading={working}
+            />
+          )}
+        </>
+      ) : null}
 
       <Dialog
         open={editing}
@@ -201,14 +205,16 @@ export function MediaRowActions({ media, canWrite, canPurge = false }: { media: 
         </form>
       </Dialog>
 
-      <PermanentDeleteAction
-        path={`/admin/media/${media.id}/permanent`}
-        resourceLabel="medio"
-        confirmText={media.originalName}
-        consequences="Se eliminarán el archivo original y todas sus miniaturas. No se permite si el medio está en uso."
-        deleted={media.deletedAt !== null}
-        canPurge={canPurge}
-      />
+      {canWrite ? (
+        <PermanentDeleteAction
+          path={`/admin/media/${media.id}/permanent`}
+          resourceLabel="medio"
+          confirmText={media.originalName}
+          consequences="Se eliminarán el archivo original y todas sus miniaturas. No se permite si el medio está en uso."
+          deleted={media.deletedAt !== null}
+          canPurge={canPurge}
+        />
+      ) : null}
       <ConfirmDialog
         open={confirming}
         title="Eliminar medio"

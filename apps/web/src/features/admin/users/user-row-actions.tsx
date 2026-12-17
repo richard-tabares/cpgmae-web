@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { KeyRound, Pencil, UserCheck, UserX } from 'lucide-react'
+import { KeyRound, Pencil, Trash2, UserCheck, UserX } from 'lucide-react'
 import { z } from 'zod'
 import type { Role } from '@cpgmae/contracts/rbac'
 import {
@@ -30,25 +30,31 @@ export function UserRowActions({
   user,
   roles,
   canWrite,
+  canDelete,
   isSelf,
 }: {
   user: User
   roles: Role[]
   canWrite: boolean
+  canDelete: boolean
   isSelf: boolean
 }) {
   const router = useRouter()
   const { toast } = useToast()
+  const editFormId = useId()
   const [editing, setEditing] = useState(false)
   const [confirmingDeactivate, setConfirmingDeactivate] = useState(false)
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [working, setWorking] = useState(false)
   const [name, setName] = useState(user.name)
   const [roleIds, setRoleIds] = useState(user.roles.map((role) => role.id))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
-  if (!canWrite) return null
+  if (!canWrite && !canDelete) return null
+
+  const isAdminTarget = user.roles.some((role) => role.slug === 'admin')
 
   function openEdit() {
     setName(user.name)
@@ -169,33 +175,67 @@ export function UserRowActions({
     }
   }
 
+  async function handleDelete() {
+    try {
+      setWorking(true)
+      await adminMutateVoid((api, headers) =>
+        api.delete(`/admin/users/${user.id}`, z.unknown(), { headers }),
+      )
+      toast({ title: 'Usuario eliminado', variant: 'success' })
+      setConfirmingDelete(false)
+      router.refresh()
+    } catch (error) {
+      toast({
+        title: 'No se pudo eliminar',
+        description: toUserMessage(error),
+        variant: 'error',
+      })
+    } finally {
+      setWorking(false)
+    }
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <IconActionButton icon={Pencil} label="Editar" variant="secondary" onClick={openEdit} />
-      {user.isActive ? (
-        isSelf ? null : (
+      {canWrite ? (
+        <IconActionButton icon={Pencil} label="Editar" variant="tertiary" onClick={openEdit} />
+      ) : null}
+      {canWrite ? (
+        user.isActive ? (
+          isSelf ? null : (
+            <IconActionButton
+              icon={UserX}
+              label="Desactivar"
+              variant="danger"
+              onClick={() => setConfirmingDeactivate(true)}
+            />
+          )
+        ) : (
           <IconActionButton
-            icon={UserX}
-            label="Desactivar"
-            variant="danger"
-            onClick={() => setConfirmingDeactivate(true)}
+            icon={UserCheck}
+            label="Reactivar"
+            variant="secondary"
+            onClick={() => void handleReactivate()}
+            isLoading={working}
           />
         )
-      ) : (
+      ) : null}
+      {canWrite ? (
         <IconActionButton
-          icon={UserCheck}
-          label="Reactivar"
-          variant="secondary"
-          onClick={() => void handleReactivate()}
-          isLoading={working}
+          icon={KeyRound}
+          label="Restablecer contraseña"
+          variant="tertiary"
+          onClick={() => setConfirmingReset(true)}
         />
-      )}
-      <IconActionButton
-        icon={KeyRound}
-        label="Restablecer contraseña"
-        variant="secondary"
-        onClick={() => setConfirmingReset(true)}
-      />
+      ) : null}
+      {canDelete && !isAdminTarget && !isSelf ? (
+        <IconActionButton
+          icon={Trash2}
+          label="Eliminar"
+          variant="danger"
+          onClick={() => setConfirmingDelete(true)}
+        />
+      ) : null}
 
       <Dialog
         open={editing}
@@ -207,14 +247,14 @@ export function UserRowActions({
             <Button variant="secondary" type="button" onClick={() => setEditing(false)}>
               Cancelar
             </Button>
-            <Button type="submit" form="editar-usuario" isLoading={working} loadingLabel="Guardando">
+            <Button type="submit" form={editFormId} isLoading={working} loadingLabel="Guardando">
               Guardar cambios
             </Button>
           </>
         }
       >
         <form
-          id="editar-usuario"
+          id={editFormId}
           onSubmit={(event) => void handleEdit(event)}
           noValidate
           className="flex flex-col gap-4"
@@ -262,6 +302,16 @@ export function UserRowActions({
         isLoading={working}
         onConfirm={() => void handleResetPassword()}
         onCancel={() => setConfirmingReset(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Eliminar usuario"
+        description="El usuario perderá el acceso al panel y se ocultará del listado. Su historial de auditoría se conservará."
+        confirmLabel="Eliminar"
+        isLoading={working}
+        onConfirm={() => void handleDelete()}
+        onCancel={() => setConfirmingDelete(false)}
       />
     </div>
   )

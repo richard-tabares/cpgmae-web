@@ -52,11 +52,7 @@ export function createMediaController(service: MediaService) {
     },
     update: async (request: Request, response: Response): Promise<void> => {
       const input = parseInput(updateMediaSchema, request.body)
-      const media = await service.update(
-        String(request.params.id),
-        input,
-        requestActor(request),
-      )
+      const media = await service.update(String(request.params.id), input, requestActor(request))
       response.status(200).json(mediaResponseSchema.parse({ data: media, meta: {} }))
     },
     restore: async (request: Request, response: Response): Promise<void> => {
@@ -78,6 +74,16 @@ export function createMediaController(service: MediaService) {
       response.setHeader(
         'Content-Disposition',
         `inline; filename="${sanitizeHeaderValue(file.downloadName)}"`,
+      )
+      response.sendFile(file.path)
+    },
+    download: async (request: Request, response: Response): Promise<void> => {
+      const file = await service.resolveAdminFile(String(request.params.id))
+      response.setHeader('Content-Type', file.mimeType)
+      response.setHeader('Cache-Control', 'private, no-store')
+      response.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${sanitizeHeaderValue(file.downloadName)}"`,
       )
       response.sendFile(file.path)
     },

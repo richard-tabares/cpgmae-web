@@ -54,7 +54,7 @@ export function createUsersService({
 
   async function getById(id: string): Promise<User> {
     const row = await repository.findById(id)
-    if (row === undefined) {
+    if (row === undefined || row.deletedAt != null) {
       throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
     }
     const links = await repository.roleLinks([id])
@@ -110,7 +110,7 @@ export function createUsersService({
     },
     update: async (id: string, input: UpdateUserInput, actor: Actor) => {
       const current = await repository.findById(id)
-      if (current === undefined) {
+      if (current === undefined || current.deletedAt != null) {
         throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
       }
 
@@ -143,6 +143,10 @@ export function createUsersService({
       return getById(id)
     },
     deactivate: async (id: string, actor: Actor) => {
+      const current = await repository.findById(id)
+      if (current === undefined || current.deletedAt != null) {
+        throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      }
       if (id === actor.userId) {
         throw new AppError('CONFLICT', 'No puedes desactivar tu propia cuenta.')
       }
@@ -154,14 +158,36 @@ export function createUsersService({
       return getById(id)
     },
     reactivate: async (id: string, actor: Actor) => {
+      const current = await repository.findById(id)
+      if (current === undefined || current.deletedAt != null) {
+        throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      }
       const updated = await repository.update(id, { isActive: true })
       if (updated === undefined) throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
       await recordAudit(audit, actor, 'user.reactivated', id, { isActive: true })
       return getById(id)
     },
+    remove: async (id: string, actor: Actor) => {
+      const current = await repository.findById(id)
+      if (current === undefined || current.deletedAt != null) {
+        throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      }
+      if (id === actor.userId) {
+        throw new AppError('CONFLICT', 'No puedes eliminar tu propia cuenta.')
+      }
+      const links = await repository.roleLinks([id])
+      if (links.some((link) => link.slug === 'admin')) {
+        throw new AppError('CONFLICT', 'No se puede eliminar a un usuario administrador.')
+      }
+      const deleted = await repository.softDelete(id)
+      if (deleted === undefined) throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      await recordAudit(audit, actor, 'user.deleted', id, { deleted: true })
+    },
     assignRoles: async (id: string, roleIds: string[], actor: Actor) => {
       const current = await repository.findById(id)
-      if (current === undefined) throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      if (current === undefined || current.deletedAt != null) {
+        throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      }
 
       await ensureRolesExist(repository, roleIds)
 
@@ -182,7 +208,9 @@ export function createUsersService({
     },
     requestPasswordReset: async (id: string, actor: Actor) => {
       const row = await repository.findById(id)
-      if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      if (row === undefined || row.deletedAt != null) {
+        throw new AppError('NOT_FOUND', 'No se encontró el usuario.')
+      }
       await requestPasswordReset(row.email)
       await recordAudit(audit, actor, 'user.password_reset_requested', id, {})
     },

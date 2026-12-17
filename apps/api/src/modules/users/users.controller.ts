@@ -43,6 +43,10 @@ export function createUsersController(service: ReturnType<typeof createUsersServ
       const user = await service.update(String(request.params.id), input, requestActor(request))
       response.status(200).json(userResponseSchema.parse({ data: user, meta: {} }))
     },
+    remove: async (request: Request, response: Response): Promise<void> => {
+      await service.remove(String(request.params.id), requestActor(request))
+      response.status(204).send()
+    },
     deactivate: async (request: Request, response: Response): Promise<void> => {
       const user = await service.deactivate(String(request.params.id), requestActor(request))
       response.status(200).json(userResponseSchema.parse({ data: user, meta: {} }))
