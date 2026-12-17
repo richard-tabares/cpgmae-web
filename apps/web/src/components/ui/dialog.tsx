@@ -68,13 +68,13 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description === undefined ? undefined : descriptionId}
       className={cn(
-        'w-[calc(100%-2rem)] rounded-lg border border-border bg-background p-0 text-foreground shadow-md backdrop:bg-overlay',
+        'fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-lg border border-border bg-background p-0 text-foreground shadow-md open:flex backdrop:bg-overlay',
         sizeClasses[size],
         className,
       )}
       onClose={onClose}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-4">
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="font-heading text-h2 font-bold text-foreground">
             {title}
@@ -93,9 +93,11 @@ export function Dialog({
           <Icon icon={X} label="Cerrar" />
         </button>
       </div>
-      <div className="max-h-[70vh] overflow-y-auto px-6 py-4 font-body text-body">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4 font-body text-body">
+        {children}
+      </div>
       {footer === undefined ? null : (
-        <div className="flex flex-wrap justify-end gap-3 border-t border-border px-6 py-4">
+        <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border px-6 py-4">
           {footer}
         </div>
       )}

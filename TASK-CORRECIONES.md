@@ -1,6 +1,5 @@
 # Por hacer
 ## Portal Administrativos
-- [] corregir modales que no salen centradas
 - [] los iconos no deberia desbordarse pueda de la tabla, revisar como podemos organizarlos de tal manera que queden todos en la misma fila
 
 ## Seccion transparencia
@@ -12,13 +11,8 @@
 - [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 
 
-# En progreso
-- [] 
-
-
-
-
 # Finalizadas
+- [x] Todas las modales del panel administrativo aparecen centradas y se ajustan al viewport con scroll interno.
 - [x] En la sección de Medios, el listado de archivos muestra un icono relacionado con el tipo de archivo (sin miniaturas) y una acción para descargar el archivo original.
 - [x] En Usuarios se permite eliminar usuarios no administradores solo con rol admin, con acciones solo de íconos y estilos unificados con el resto del panel.
 - [x] En la sección de presupuestos se carga un archivo obligatorio como en Planes y Proyectos, sin gestión de rubros ni tabla pública de rubros.
