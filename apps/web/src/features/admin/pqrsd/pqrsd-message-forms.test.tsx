@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '@/components/ui'
 import { PqrsdMessageForms } from './pqrsd-message-forms'
-import { pqrsdDetail } from './pqrsd-test-fixtures'
+import { pqrsdDetail, publicMessage } from './pqrsd-test-fixtures'
 
 const mocks = vi.hoisted(() => ({
   adminMutate: vi.fn(),
@@ -75,6 +75,29 @@ describe('PqrsdMessageForms', () => {
     expect(
       screen.queryByRole('button', { name: 'Responder públicamente' }),
     ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Guardar nota interna' })).toBeInTheDocument()
+  })
+
+  it('oculta la respuesta pública cuando ya existe y conserva la nota interna', () => {
+    render(
+      <ToastProvider>
+        <PqrsdMessageForms
+          detail={pqrsdDetail({
+            status: 'respondida',
+            effectiveStatus: 'respondida',
+            respondedAt: '2026-11-20T15:00:00.000Z',
+            messages: [publicMessage()],
+          })}
+          canWrite
+        />
+      </ToastProvider>,
+    )
+
+    expect(
+      screen.getByText(/Esta PQRSD ya tiene una respuesta pública registrada/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Responder públicamente' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Mensaje público (obligatorio)')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar nota interna' })).toBeInTheDocument()
   })
 

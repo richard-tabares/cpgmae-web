@@ -368,6 +368,12 @@ export function createPqrsdAdminService({
       if (row.status === 'cerrada') {
         throw new AppError('CONFLICT', 'No se puede agregar mensajes a una PQRSD cerrada.')
       }
+      if (
+        input.visibility === 'public' &&
+        (row.status === 'respondida' || (await repository.hasPublicResponse(id)))
+      ) {
+        throw new AppError('CONFLICT', 'La PQRSD ya tiene una respuesta pública registrada.')
+      }
 
       const messageTime = now()
       let nextStatus: PqrsdStatus = row.status as PqrsdStatus

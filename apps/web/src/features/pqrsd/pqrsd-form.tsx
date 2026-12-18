@@ -2,10 +2,12 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Upload, X } from 'lucide-react'
 import { PQRSD_TYPES, pqrsdSubmissionSchema, type PqrsdReceipt } from '@cpgmae/contracts/pqrsd'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Icon } from '@/components/ui/icon'
 import { Select } from '@/components/ui/select'
 import { TextField } from '@/components/ui/text-field'
 import { Textarea } from '@/components/ui/textarea'
@@ -33,6 +35,10 @@ function formValue(data: FormData, key: string): string {
   return typeof value === 'string' ? value : ''
 }
 
+function fileKey(file: File): string {
+  return `${file.name}:${file.size}:${file.lastModified}`
+}
+
 function validateFiles(files: File[]): string | null {
   if (files.length > MAX_FILES) return 'Puedes adjuntar máximo tres archivos.'
   for (const file of files) {
@@ -53,6 +59,7 @@ export function PqrsdForm() {
   const [message, setMessage] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<PqrsdReceipt | null>(null)
   const startedAt = useRef<number | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     startedAt.current = Date.now()
@@ -60,14 +67,39 @@ export function PqrsdForm() {
 
   function onFilesChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = [...(event.target.files ?? [])]
+    event.target.value = ''
+    if (selected.length === 0) return
+
     const error = validateFiles(selected)
     if (error !== null) {
       setErrors((current) => ({ ...current, attachments: error }))
-      setFiles([])
       return
     }
+
+    const seen = new Set(files.map(fileKey))
+    const next = [...files]
+    for (const file of selected) {
+      const key = fileKey(file)
+      if (seen.has(key)) continue
+      seen.add(key)
+      next.push(file)
+    }
+
+    if (next.length > MAX_FILES) {
+      setErrors((current) => ({
+        ...current,
+        attachments: 'Puedes adjuntar máximo tres archivos.',
+      }))
+      return
+    }
+
     setErrors((current) => ({ ...current, attachments: '' }))
-    setFiles(selected)
+    setFiles(next)
+  }
+
+  function removeFile(key: string) {
+    setFiles((current) => current.filter((file) => fileKey(file) !== key))
+    setErrors((current) => ({ ...current, attachments: '' }))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -283,20 +315,49 @@ export function PqrsdForm() {
           Máximo 3 archivos de 10 MB. Formatos: PDF, JPG o PNG.
         </p>
         <input
+          ref={fileInputRef}
           id="pqrsd-attachments"
           name="attachments"
           type="file"
           multiple
           accept=".pdf,.jpg,.jpeg,.png"
           aria-describedby="pqrsd-attachments-help"
+          tabIndex={-1}
           onChange={onFilesChange}
-          className="font-body text-body"
+          className="sr-only"
         />
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => fileInputRef.current?.click()}
+          aria-controls="pqrsd-attachments"
+          aria-describedby="pqrsd-attachments-help"
+          className="self-start"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Icon icon={Upload} decorative size="sm" />
+            Cargar archivos
+          </span>
+        </Button>
         {files.length > 0 ? (
           <ul className="flex flex-col gap-1 font-body text-body text-muted">
-            {files.map((file) => (
-              <li key={file.name}>{file.name}</li>
-            ))}
+            {files.map((file) => {
+              const key = fileKey(file)
+              return (
+                <li key={key} className="flex items-center justify-between gap-2">
+                  <span className="break-all">{file.name}</span>
+                  <Button
+                    type="button"
+                    variant="tertiary"
+                    onClick={() => removeFile(key)}
+                    aria-label={`Quitar archivo ${file.name}`}
+                    className="min-h-11 min-w-11 shrink-0 px-2"
+                  >
+                    <Icon icon={X} decorative size="sm" />
+                  </Button>
+                </li>
+              )
+            })}
           </ul>
         ) : null}
         {errors.attachments ? (

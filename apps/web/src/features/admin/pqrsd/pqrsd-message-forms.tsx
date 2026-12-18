@@ -49,8 +49,7 @@ export function PqrsdMessageForms({
     (message) => message.visibility === 'public' && message.direction === 'outbound',
   )
   const canRespondPublicly =
-    detail.status === 'respondida' ||
-    PQRSD_ALLOWED_TRANSITIONS[detail.status].includes('respondida')
+    !hasPublicResponse && PQRSD_ALLOWED_TRANSITIONS[detail.status].includes('respondida')
 
   async function submit(visibility: Visibility, body: string) {
     setErrors((current) => ({ ...current, [visibility]: {} }))
@@ -80,9 +79,7 @@ export function PqrsdMessageForms({
       toast({
         title: visibility === 'public' ? 'Respuesta pública registrada' : 'Nota interna guardada',
         description:
-          visibility === 'public' && !hasPublicResponse
-            ? 'La PQRSD quedó marcada como respondida.'
-            : undefined,
+          visibility === 'public' ? 'La PQRSD quedó marcada como respondida.' : undefined,
         variant: 'success',
       })
       if (visibility === 'public') setPublicBody('')
@@ -115,7 +112,12 @@ export function PqrsdMessageForms({
 
   return (
     <div className="flex flex-col gap-4">
-      {canRespondPublicly ? (
+      {hasPublicResponse ? (
+        <Alert variant="info" title="Respuesta pública registrada">
+          Esta PQRSD ya tiene una respuesta pública registrada. Puedes agregar notas internas o
+          cerrarla.
+        </Alert>
+      ) : canRespondPublicly ? (
         <form
           onSubmit={handlePublicSubmit}
           noValidate
@@ -124,9 +126,7 @@ export function PqrsdMessageForms({
           <div className="flex flex-col gap-1">
             <h3 className="font-heading text-h4 font-bold text-foreground">Respuesta pública</h3>
             <p className="font-body text-body text-muted">
-              {hasPublicResponse
-                ? 'La respuesta se publica en el portal y puede consultarse con el radicado.'
-                : 'La primera respuesta pública marca la PQRSD como respondida y se envía al ciudadano.'}
+              La respuesta pública marca la PQRSD como respondida y se envía al ciudadano.
             </p>
           </div>
           {formErrors.public === null ? null : (

@@ -391,6 +391,16 @@ describe('PQRSD administrativo', () => {
       const publicDetail = pqrsdPublicResponseSchema.parse(publicLookup.body).data
       expect(publicDetail.response?.body).toBe('Respuesta pública para la ciudadanía.')
 
+      const duplicateReply = await manager.agent
+        .post(`/api/v1/admin/pqrsd/${assigned.id}/messages`)
+        .send({ visibility: 'public', body: 'Segunda respuesta pública no permitida.' })
+      expect(duplicateReply.status).toBe(409)
+      expect(errorResponseSchema.parse(duplicateReply.body).error).toMatchObject({
+        code: 'CONFLICT',
+        message: 'La PQRSD ya tiene una respuesta pública registrada.',
+      })
+      expect(emails).toHaveLength(1)
+
       const internal = await manager.agent
         .post(`/api/v1/admin/pqrsd/${assigned.id}/messages`)
         .send({ visibility: 'internal', body: 'Nota interna reservada.' })

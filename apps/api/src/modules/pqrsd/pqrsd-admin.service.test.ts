@@ -186,7 +186,13 @@ function repository(current: TestRow) {
           mimeType: 'application/pdf',
         }),
     ),
-    hasPublicResponse: vi.fn(() => Promise.resolve(true)),
+    hasPublicResponse: vi.fn(() =>
+      Promise.resolve(
+        messages.some(
+          (message) => message.visibility === 'public' && message.direction === 'outbound',
+        ),
+      ),
+    ),
     assign: vi.fn((input: { changeStatus: boolean; toStatus: string; assignedTo: string }) => {
       value = {
         ...value,
@@ -406,12 +412,14 @@ describe('servicio PQRSD administrativo', () => {
     expect(fake.current().status).toBe('respondida')
     expect(jobQueue.enqueueEmail).toHaveBeenCalledTimes(1)
 
-    await admin.createMessage(
-      REQUEST_ID,
-      { visibility: 'public', body: 'Otra respuesta.' },
-      actor(),
-    )
+    await expect(
+      admin.createMessage(REQUEST_ID, { visibility: 'public', body: 'Otra respuesta.' }, actor()),
+    ).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'La PQRSD ya tiene una respuesta pública registrada.',
+    })
     expect(jobQueue.enqueueEmail).toHaveBeenCalledTimes(1)
+    expect(fake.repo.addMessage).toHaveBeenCalledTimes(2)
 
     fake.repo.adminFindById.mockResolvedValueOnce(row({ status: 'cerrada' }))
     await expect(
