@@ -6,6 +6,11 @@ test('la búsqueda institucional devuelve resultados con filtros', async ({ page
   await expect(page.getByText(/resultados encontrados/i)).toBeVisible()
 })
 
+test('la agenda de actividades está disponible', async ({ page }) => {
+  await page.goto('/eventos')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agenda de actividades' })).toBeVisible()
+})
+
 test('el sitemap y robots están disponibles', async ({ request }) => {
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.ok()).toBeTruthy()

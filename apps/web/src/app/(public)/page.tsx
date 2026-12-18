@@ -6,8 +6,16 @@ import { ContentCard, ContentGrid } from '@/components/content/content-card'
 import { MediaImage } from '@/components/content/media-image'
 import { JsonLd } from '@/components/seo/json-ld'
 import { EmptyState } from '@/components/ui/empty-state'
+import { EventCalendarSections } from '@/features/events/event-list'
 import { getLayoutData } from '@/features/layout/api'
-import { getContracts, getDatasets, getEvents, getNewsList, getProjects } from '@/lib/api/content'
+import {
+  getAllEvents,
+  getContracts,
+  getDatasets,
+  getEvents,
+  getNewsList,
+  getProjects,
+} from '@/lib/api/content'
 import { formatDate } from '@/lib/dates'
 import { QUICK_LINKS } from '@/lib/navigation'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -156,55 +164,51 @@ function DatasetsBlock({ items }: { items: Dataset[] }) {
   )
 }
 
-function EventsBlock({ items }: { items: Event[] }) {
+function EventsBlock({ upcoming, past }: { upcoming: Event[]; past: Event[] }) {
   return (
     <section aria-labelledby="home-eventos" className="flex flex-col gap-4">
-      <h2 id="home-eventos" className="font-heading text-h2 font-bold text-foreground">
-        Calendario de actividades
-      </h2>
-      {items.length === 0 ? (
-        <EmptyState title="No hay actividades próximas" headingLevel={3} />
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((event) => (
-            <li key={event.id} className="rounded-md border border-border bg-background p-4">
-              <p className="font-body text-body text-muted">
-                <time dateTime={event.startAt}>{formatDate(event.startAt)}</time>
-              </p>
-              <Link
-                href={event.url}
-                className="font-body text-body font-semibold text-link hover:underline"
-              >
-                {event.title}
-              </Link>
-              {event.location === null ? null : (
-                <p className="font-body text-body text-muted">{event.location}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="home-eventos" className="font-heading text-h2 font-bold text-foreground">
+          Calendario de actividades
+        </h2>
+        <Link
+          href="/eventos"
+          className="font-body text-body font-semibold text-link hover:underline"
+        >
+          Ver todas
+        </Link>
+      </div>
+      <EventCalendarSections upcoming={upcoming} past={past} headingLevel={3} />
     </section>
   )
 }
 
 export default async function HomePage() {
-  const [layoutResult, newsResult, projectsResult, contractsResult, datasetsResult, eventsResult] =
-    await Promise.allSettled([
-      getLayoutData(),
-      getNewsList({ pageSize: 3 }),
-      getProjects({ pageSize: 3 }),
-      getContracts({ contractType: 'convenio', pageSize: 3 }),
-      getDatasets({ pageSize: 3 }),
-      getEvents({ period: 'upcoming', pageSize: 4 }),
-    ])
+  const [
+    layoutResult,
+    newsResult,
+    projectsResult,
+    contractsResult,
+    datasetsResult,
+    upcomingEventsResult,
+    pastEventsResult,
+  ] = await Promise.allSettled([
+    getLayoutData(),
+    getNewsList({ pageSize: 3 }),
+    getProjects({ pageSize: 3 }),
+    getContracts({ contractType: 'convenio', pageSize: 3 }),
+    getDatasets({ pageSize: 3 }),
+    getEvents({ period: 'upcoming', pageSize: 4 }),
+    getAllEvents('past'),
+  ])
 
   const settings = layoutResult.status === 'fulfilled' ? layoutResult.value.settings : {}
   const news = fulfilled<News>(newsResult)
   const projects = fulfilled<Project>(projectsResult)
   const contracts = fulfilled<Contract>(contractsResult)
   const datasets = fulfilled<Dataset>(datasetsResult)
-  const events = fulfilled<Event>(eventsResult)
+  const upcomingEvents = fulfilled<Event>(upcomingEventsResult)
+  const pastEvents = pastEventsResult.status === 'fulfilled' ? pastEventsResult.value : []
   const siteSettings: PublicSettings = settings
 
   return (
@@ -255,7 +259,7 @@ export default async function HomePage() {
       <NewsBlock items={news} />
       <ProjectsBlock projects={projects} contracts={contracts} />
       <DatasetsBlock items={datasets} />
-      <EventsBlock items={events} />
+      <EventsBlock upcoming={upcomingEvents} past={pastEvents} />
     </div>
   )
 }

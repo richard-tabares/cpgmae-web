@@ -26,6 +26,7 @@ const staticRoutes = [
   '/presupuesto',
   '/datos-abiertos',
   '/noticias',
+  '/eventos',
   '/atencion-y-servicios',
   '/atencion-y-servicios/canales',
   '/atencion-y-servicios/citas',

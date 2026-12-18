@@ -37,6 +37,7 @@ import {
 } from '@cpgmae/contracts/mission'
 import { publicMediaMetaResponseSchema } from '@cpgmae/contracts/media'
 import { searchResponseSchema } from '@cpgmae/contracts/search'
+import type { Event } from '@cpgmae/contracts/content'
 import type { z } from 'zod'
 import { createServerApi } from './server'
 
@@ -122,6 +123,20 @@ export async function getGallery(slug: string) {
 export async function getEvents(query: Query = {}) {
   const response = await read(['events'], '/events', eventListResponseSchema, query)
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+const ALL_EVENTS_PAGE_SIZE = 100
+const MAX_ALL_EVENTS_PAGES = 100
+
+export async function getAllEvents(period: 'upcoming' | 'past'): Promise<Event[]> {
+  const first = await getEvents({ period, page: 1, pageSize: ALL_EVENTS_PAGE_SIZE })
+  const items = [...first.data]
+  const totalPages = Math.min(first.meta.totalPages, MAX_ALL_EVENTS_PAGES)
+  for (let page = 2; page <= totalPages; page += 1) {
+    const response = await getEvents({ period, page, pageSize: ALL_EVENTS_PAGE_SIZE })
+    items.push(...response.data)
+  }
+  return items
 }
 
 export async function getEvent(slug: string) {
