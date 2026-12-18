@@ -8,7 +8,12 @@ import type {
 } from '@cpgmae/contracts/search'
 import type { PaginationMeta } from '@cpgmae/contracts'
 import { paginationMeta, paginationOffset } from '../../http/pagination.js'
-import { sanitizeSearchHighlight, searchSection } from '../../core/search/query.js'
+import {
+  buildSearchHighlight,
+  sanitizeSearchHighlight,
+  searchSection,
+  splitSearchTerms,
+} from '../../core/search/query.js'
 import type { SearchFilters, SearchMode } from './search.repository.js'
 import type { createSearchRepository } from './search.repository.js'
 
@@ -39,7 +44,7 @@ function toFilters(query: SearchQuery): SearchFilters {
   }
 }
 
-function toResult(row: ResultRow): SearchResult {
+function toResult(row: ResultRow, terms: string[]): SearchResult {
   return {
     id: row.id,
     contentId: row.contentId,
@@ -50,7 +55,14 @@ function toResult(row: ResultRow): SearchResult {
     publishedAt: row.publishedAt?.toISOString() ?? null,
     category: row.category,
     section: searchSection(row.sectionCode),
-    highlight: sanitizeSearchHighlight(row.highlight),
+    highlight: sanitizeSearchHighlight(
+      buildSearchHighlight({
+        title: row.title,
+        summary: row.summary,
+        bodyText: row.bodyText,
+        terms,
+      }),
+    ),
   }
 }
 
@@ -90,13 +102,9 @@ export function createSearchService({ repository }: { repository: SearchReposito
   return {
     search: async (query: SearchQuery): Promise<{ data: SearchData; meta: PaginationMeta }> => {
       const filters = toFilters(query)
-      let mode: SearchMode = query.q === undefined ? 'filtered' : 'fulltext'
-      let result = await run(filters, mode, query)
-
-      if (query.q !== undefined && result.total === 0) {
-        mode = 'similarity'
-        result = await run(filters, mode, query)
-      }
+      const mode: SearchMode = query.q === undefined ? 'filtered' : 'partial'
+      const terms = query.q === undefined ? [] : splitSearchTerms(query.q)
+      const result = await run(filters, mode, query)
 
       const meta = paginationMeta(query, result.total)
       if (result.total === 0) {
@@ -107,7 +115,7 @@ export function createSearchService({ repository }: { repository: SearchReposito
 
       return {
         data: {
-          items: result.rows.map(toResult),
+          items: result.rows.map((row) => toResult(row, terms)),
           facets: toFacets(facets),
         },
         meta,

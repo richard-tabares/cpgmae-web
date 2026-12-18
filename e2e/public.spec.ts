@@ -6,6 +6,13 @@ test('la búsqueda institucional devuelve resultados con filtros', async ({ page
   await expect(page.getByText(/resultados encontrados/i)).toBeVisible()
 })
 
+test('la búsqueda encuentra coincidencias parciales y las resalta', async ({ page }) => {
+  await page.goto('/buscar?q=inform')
+  await expect(page.getByRole('heading', { level: 1, name: 'Buscar en el portal' })).toBeVisible()
+  await expect(page.getByText(/resultados encontrados/i)).toBeVisible()
+  await expect(page.locator('mark').first()).toBeVisible()
+})
+
 test('la agenda de actividades está disponible', async ({ page }) => {
   await page.goto('/eventos')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenda de actividades' })).toBeVisible()

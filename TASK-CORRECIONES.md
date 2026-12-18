@@ -6,11 +6,11 @@
 - [] 
 
 ## Portal web
-- [] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 - [] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
 - [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 
 # En progeso
+- [] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 
 # Finalizadas
 - [x] En la sección Calendario de Actividades se muestran las actividades próximas y todas las pasadas, con etiquetas de estado y enlace `Ver todas` a la nueva página `/eventos`.

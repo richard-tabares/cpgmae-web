@@ -8,11 +8,11 @@ const row = {
   type: 'page',
   title: 'Transparencia',
   summary: 'Información pública',
+  bodyText: 'Información pública',
   url: '/transparencia/transparencia',
   publishedAt: new Date('2026-01-10T12:00:00.000Z'),
   category: null,
   sectionCode: 'transparencia',
-  highlight: '<mark>Transparencia</mark><script>alert(1)</script>',
 }
 
 const facets = {
@@ -37,7 +37,7 @@ describe('createSearchService', () => {
     const result = await service.search(query())
 
     expect(repository.search).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: 'fulltext', offset: 0, limit: 20 }),
+      expect.objectContaining({ mode: 'partial', offset: 0, limit: 20 }),
     )
     expect(result.data.items[0]).toMatchObject({
       contentId: '223e4567-e89b-42d3-a456-426614174000',
@@ -55,26 +55,17 @@ describe('createSearchService', () => {
     expect(result.meta).toEqual({ page: 1, pageSize: 20, total: 1, totalPages: 1 })
   })
 
-  it('usa similitud cuando la búsqueda exacta no devuelve resultados', async () => {
+  it('busca con coincidencia parcial sin reintentar con similitud', async () => {
     const repository = {
-      search: vi
-        .fn()
-        .mockResolvedValueOnce({ rows: [], total: 0 })
-        .mockResolvedValueOnce({ rows: [row], total: 1 }),
+      search: vi.fn().mockResolvedValue({ rows: [row], total: 1 }),
       facets: vi.fn().mockResolvedValue(facets),
     }
     const service = createSearchService({ repository: repository })
 
-    const result = await service.search(query({ q: 'transparencia' }))
+    const result = await service.search(query({ q: 'transp' }))
 
-    expect(repository.search).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({ mode: 'fulltext' }),
-    )
-    expect(repository.search).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ mode: 'similarity' }),
-    )
+    expect(repository.search).toHaveBeenCalledTimes(1)
+    expect(repository.search).toHaveBeenCalledWith(expect.objectContaining({ mode: 'partial' }))
     expect(result.data.items).toHaveLength(1)
   })
 

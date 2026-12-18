@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { searchQuerySchema } from '@cpgmae/contracts/search'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
+import { SearchHighlight } from '@/components/content/search-highlight'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Alert } from '@/components/ui/alert'
 import { searchContent } from '@/lib/api/content'
@@ -194,7 +195,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   <p className="font-body text-body text-muted">{item.summary}</p>
                 )}
                 {item.highlight.length === 0 ? null : (
-                  <p className="font-body text-body text-foreground">{item.highlight}</p>
+                  <p className="font-body text-body text-foreground">
+                    <SearchHighlight text={item.highlight} />
+                  </p>
                 )}
               </li>
             ))}

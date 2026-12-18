@@ -53,7 +53,7 @@ async function seed(db: Db) {
 
   await db.insert(schema.pages).values([
     {
-      title: 'Transparencia programada',
+      title: 'Transparencia programada zzprogramada019',
       slug: 'transparencia-programada-search',
       section: 'transparencia',
       bodyHtml: '<p>Contenido futuro.</p>',
@@ -61,7 +61,7 @@ async function seed(db: Db) {
       publishedAt: new Date('2030-01-01T00:00:00.000Z'),
     },
     {
-      title: 'Transparencia eliminada',
+      title: 'Transparencia eliminada zzeliminada019',
       slug: 'transparencia-eliminada-search',
       section: 'transparencia',
       bodyHtml: '<p>Contenido eliminado.</p>',
@@ -102,9 +102,9 @@ async function seed(db: Db) {
     .returning({ id: schema.media.id })
   if (media === undefined) throw new Error('No se creó el medio.')
   await db.insert(schema.documents).values({
-    title: 'Documento privado de transparencia',
+    title: 'Documento privado de transparencia zzprivado019',
     slug: 'documento-privado-search',
-    description: 'Documento con medio privado',
+    description: 'Documento con medio privado zzprivado019',
     documentType: 'informe',
     publicationDate: '2026-05-01',
     mediaId: media.id,
@@ -173,28 +173,90 @@ describe('búsqueda', () => {
       await seed(db)
       const search = service(db)
 
-      expect((await search.search(searchQuerySchema.parse({ q: 'programada' }))).meta.total).toBe(0)
-      expect((await search.search(searchQuerySchema.parse({ q: 'eliminada' }))).meta.total).toBe(0)
       expect(
-        (await search.search(searchQuerySchema.parse({ q: 'documento privado', type: 'document' })))
-          .meta.total,
+        (await search.search(searchQuerySchema.parse({ q: 'zzprogramada019' }))).meta.total,
+      ).toBe(0)
+      expect(
+        (await search.search(searchQuerySchema.parse({ q: 'zzeliminada019' }))).meta.total,
+      ).toBe(0)
+      expect(
+        (await search.search(searchQuerySchema.parse({ q: 'zzprivado019', type: 'document' }))).meta
+          .total,
       ).toBe(0)
     })
   })
 
-  it('usa similitud cuando no hay coincidencia exacta y encuentra el año del presupuesto', async () => {
+  it('busca por coincidencia parcial sin distinguir tildes ni mayúsculas', async () => {
     await withRollbackTransaction(async (db) => {
       await seed(db)
       const search = service(db)
 
-      const approximate = await search.search(
-        searchQuerySchema.parse({ q: 'participacion ciudadana' }),
+      const partial = await search.search(searchQuerySchema.parse({ q: 'transp' }))
+      expect(partial.meta.total).toBe(3)
+      expect(new Set(partial.data.items.map((item) => item.type))).toEqual(
+        new Set(['page', 'news', 'norm']),
       )
-      expect(approximate.data.items[0]?.title).toBe('Participación ciudadana')
+      expect(partial.data.items.every((item) => item.highlight.includes('<mark>'))).toBe(true)
+
+      const withoutAccent = await search.search(searchQuerySchema.parse({ q: 'participacion' }))
+      expect(withoutAccent.data.items[0]?.title).toBe('Participación ciudadana')
+      expect(withoutAccent.data.items[0]?.highlight).toContain('<mark>participación</mark>')
 
       const budget = await search.search(searchQuerySchema.parse({ q: 'presupuesto', year: 2025 }))
       expect(budget.data.items[0]?.type).toBe('budget')
       expect(budget.data.facets.year).toContainEqual({ value: '2025', count: 1 })
+    })
+  })
+
+  it('combina términos con OR y prioriza coincidencias en el título', async () => {
+    await withRollbackTransaction(async (db) => {
+      await seed(db)
+      const search = service(db)
+
+      const combined = await search.search(
+        searchQuerySchema.parse({ q: 'participacion presupuesto' }),
+      )
+      expect(combined.meta.total).toBe(2)
+      expect(new Set(combined.data.items.map((item) => item.type))).toEqual(
+        new Set(['page', 'budget']),
+      )
+
+      await db.insert(schema.pages).values([
+        {
+          title: 'Agenda institucional general',
+          slug: 'agenda-general-search',
+          section: 'otra',
+          bodyHtml: '<p>Calendario escolar interno.</p>',
+          bodyText: 'Calendario escolar interno.',
+          publishedAt: new Date('2026-06-01T12:00:00.000Z'),
+        },
+        {
+          title: 'Calendario institucional',
+          slug: 'calendario-institucional-search',
+          section: 'otra',
+          bodyHtml: '<p>Contenido adicional.</p>',
+          bodyText: 'Contenido adicional.',
+          publishedAt: new Date('2026-05-01T12:00:00.000Z'),
+        },
+      ])
+
+      const byTitle = await search.search(searchQuerySchema.parse({ q: 'calendario' }))
+      expect(byTitle.meta.total).toBe(2)
+      expect(byTitle.data.items[0]?.title).toBe('Calendario institucional')
+      expect(byTitle.data.items[0]?.highlight).toContain('<mark>Calendario</mark>')
+    })
+  })
+
+  it('trata comodines LIKE como caracteres literales', async () => {
+    await withRollbackTransaction(async (db) => {
+      await seed(db)
+      const search = service(db)
+
+      expect((await search.search(searchQuerySchema.parse({ q: '%%' }))).meta.total).toBe(0)
+      expect((await search.search(searchQuerySchema.parse({ q: '__' }))).meta.total).toBe(0)
+      expect(
+        (await search.search(searchQuerySchema.parse({ q: 'trans%parencia' }))).meta.total,
+      ).toBe(0)
     })
   })
 

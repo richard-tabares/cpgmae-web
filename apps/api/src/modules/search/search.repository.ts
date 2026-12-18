@@ -16,7 +16,13 @@ import {
 } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import type { SQL } from 'drizzle-orm'
-import { searchTextExpression, searchYearExpression } from '../../core/search/query.js'
+import {
+  escapeLikePattern,
+  normalizeSearchText,
+  searchTextExpression,
+  searchYearExpression,
+  splitSearchTerms,
+} from '../../core/search/query.js'
 import * as schema from '../../db/schema/index.js'
 
 export type SearchFilters = {
@@ -29,7 +35,7 @@ export type SearchFilters = {
   to?: string
 }
 
-export type SearchMode = 'fulltext' | 'similarity' | 'filtered'
+export type SearchMode = 'partial' | 'filtered'
 
 function publicDocumentCondition(documents: typeof schema.searchDocuments): SQL {
   return sql`exists (
@@ -84,57 +90,45 @@ function visibilityConditions(): SQL[] {
   ]
 }
 
-function rankExpression(filters: SearchFilters, mode: SearchMode): SQL<number> {
-  if (mode === 'similarity' && filters.q !== undefined) {
-    return sql<number>`similarity(
-      immutable_unaccent(lower(${searchTextExpression(schema.searchDocuments)})),
-      immutable_unaccent(lower(${filters.q}))
-    )`
-  }
-  if (mode === 'fulltext' && filters.q !== undefined) {
-    return sql<number>`ts_rank_cd(
-      ${schema.searchDocuments.searchVector},
-      websearch_to_tsquery('spanish', ${filters.q})
-    )`
-  }
-  return sql<number>`0`
+function likePattern(term: string): string {
+  return `%${escapeLikePattern(normalizeSearchText(term))}%`
 }
 
-function highlightExpression(filters: SearchFilters, mode: SearchMode): SQL<string> {
-  if (mode === 'fulltext' && filters.q !== undefined) {
-    return sql<string>`ts_headline(
-      'spanish',
-      ${schema.searchDocuments.title} || ' ' || coalesce(${schema.searchDocuments.summary}, '') || ' ' || coalesce(${schema.searchDocuments.bodyText}, ''),
-      websearch_to_tsquery('spanish', ${filters.q}),
-      'StartSel=<mark>, StopSel=</mark>, MaxFragments=2, MinWords=8, MaxWords=24'
-    )`
-  }
+function foldedTextExpression(): SQL<string> {
+  return sql<string>`immutable_unaccent(lower(${searchTextExpression(schema.searchDocuments)}))`
+}
 
-  return sql<string>`coalesce(
-    nullif(${schema.searchDocuments.summary}, ''),
-    left(${schema.searchDocuments.bodyText}, 300),
-    ${schema.searchDocuments.title},
-    ''
-  )`
+function foldedTitleExpression(): SQL<string> {
+  return sql<string>`immutable_unaccent(lower(${schema.searchDocuments.title}))`
+}
+
+function searchTerms(filters: SearchFilters, mode: SearchMode): string[] {
+  if (mode !== 'partial' || filters.q === undefined) return []
+  return splitSearchTerms(filters.q)
+}
+
+function matchCountExpression(expression: SQL<string>, terms: string[]): SQL<number> {
+  if (terms.length === 0) return sql<number>`0`
+
+  const matches = terms.map(
+    (term) => sql`case when ${expression} like ${likePattern(term)} then 1 else 0 end`,
+  )
+
+  return sql<number>`(${sql.join(matches, sql` + `)})`
 }
 
 export function createSearchRepository(db: NodePgDatabase<typeof schema>) {
   function whereClause(filters: SearchFilters, mode: SearchMode) {
     const conditions = [...visibilityConditions(), ...filterConditions(filters)]
 
-    if (mode === 'fulltext' && filters.q !== undefined) {
-      conditions.push(
-        sql`${schema.searchDocuments.searchVector} @@ websearch_to_tsquery('spanish', ${filters.q})`,
-      )
-    }
-
-    if (mode === 'similarity' && filters.q !== undefined) {
-      conditions.push(
-        sql`similarity(
-          immutable_unaccent(lower(${searchTextExpression(schema.searchDocuments)})),
-          immutable_unaccent(lower(${filters.q}))
-        ) > 0.2`,
-      )
+    if (mode === 'partial' && filters.q !== undefined) {
+      const terms = searchTerms(filters, mode)
+      if (terms.length === 0) {
+        conditions.push(sql`false`)
+      } else {
+        const text = foldedTextExpression()
+        conditions.push(or(...terms.map((term) => sql`${text} like ${likePattern(term)}`)) as SQL)
+      }
     }
 
     return and(...conditions) as SQL
@@ -153,7 +147,7 @@ export function createSearchRepository(db: NodePgDatabase<typeof schema>) {
       limit: number
     }) => {
       const where = whereClause(filters, mode)
-      const rank = rankExpression(filters, mode)
+      const terms = searchTerms(filters, mode)
       const order =
         mode === 'filtered'
           ? [
@@ -161,7 +155,8 @@ export function createSearchRepository(db: NodePgDatabase<typeof schema>) {
               asc(schema.searchDocuments.title),
             ]
           : [
-              desc(rank),
+              desc(matchCountExpression(foldedTitleExpression(), terms)),
+              desc(matchCountExpression(foldedTextExpression(), terms)),
               sql`${schema.searchDocuments.publishedAt} desc nulls last`,
               asc(schema.searchDocuments.title),
             ]
@@ -174,11 +169,11 @@ export function createSearchRepository(db: NodePgDatabase<typeof schema>) {
             type: schema.searchDocuments.contentType,
             title: schema.searchDocuments.title,
             summary: schema.searchDocuments.summary,
+            bodyText: schema.searchDocuments.bodyText,
             url: schema.searchDocuments.url,
             publishedAt: schema.searchDocuments.publishedAt,
             category: schema.searchDocuments.category,
             sectionCode: schema.searchDocuments.sectionCode,
-            highlight: highlightExpression(filters, mode),
           })
           .from(schema.searchDocuments)
           .where(where)

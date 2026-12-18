@@ -1,0 +1,1 @@
+CREATE INDEX "search_documents_text_trgm_idx" ON "search_documents" USING gin (immutable_unaccent(lower(coalesce("title", '') || ' ' || coalesce("summary", '') || ' ' || coalesce("body_text", ''))) gin_trgm_ops);
