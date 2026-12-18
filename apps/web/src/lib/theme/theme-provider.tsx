@@ -47,9 +47,10 @@ export function PortalTheme({ portal, initialTheme, children, className }: Porta
     <ThemeContext.Provider value={value}>
       <div
         data-theme={theme}
+        data-portal={portal}
         style={{ colorScheme: theme }}
         className={cn(
-          'min-h-screen bg-background text-foreground transition-colors duration-fast ease-standard',
+          'min-h-screen bg-page text-foreground transition-colors duration-fast ease-standard',
           className,
         )}
       >

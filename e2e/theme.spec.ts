@@ -76,7 +76,7 @@ test('la impresión usa tema claro aunque el tema oscuro esté activo', async ({
   const screenBackground = await wrapper.evaluate((element) => {
     return getComputedStyle(element).backgroundColor
   })
-  expect(screenBackground).toBe('rgb(10, 14, 12)')
+  expect(screenBackground).toBe('rgb(17, 23, 20)')
 
   await page.emulateMedia({ media: 'print' })
 

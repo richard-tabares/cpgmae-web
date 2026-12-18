@@ -6,6 +6,14 @@
   --font-heading: var(--font-lato), var(--font-heading-family);
 }
 
+:root {
+  --page-background: var(--color-background);
+}
+
+[data-portal='public'][data-theme='dark'] {
+  --page-background: var(--color-surface);
+}
+
 @layer base {
   :root {
     color-scheme: light;
@@ -47,7 +55,15 @@
       color-scheme: light;
       transition: none !important;
     }
+
+    [data-portal='public'][data-theme='dark'] {
+      --page-background: var(--color-background);
+    }
   }
+}
+
+@utility bg-page {
+  background-color: var(--page-background);
 }
 
 @utility focus-ring {

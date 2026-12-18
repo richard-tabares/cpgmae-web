@@ -12,7 +12,7 @@ export function SiteHeader({ items, settings }: { items: NavItem[]; settings: Pu
   const siteName = readStringSetting(settings, 'site.name') ?? APP_NAME
 
   return (
-    <header className="relative border-b border-border bg-background">
+    <header className="relative border-b border-border bg-page">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <Link

@@ -1,7 +1,6 @@
 # Por hacer
 ## Portal Administrativos
-- [] Los botones del panel el cual tiene la acción de generar desde el último título el Slag. Vamos a reducirle el texto a Generar Slag. Este va ubicado siempre al lado del campo del Slag como una acción. 
-- [] los iconos no deberia desbordarse pueda de la tabla, revisar como podemos organizarlos de tal manera que queden todos en la misma fila
+- [] 
 
 ## Seccion transparencia
 - [] 
@@ -12,6 +11,10 @@
 - [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 - [] Al intentar radicar una PQRS, genera un error que dice ocurrió un error inesperado y en consola dice lo siguiente: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
 - [] En la radicación de pqrs en la sección de Ajunta archivos no sale el icono que diga Cargar archivos Debemos reemplazarlo porque por el que dice Elegí ningún archivo seleccionado, eso no va, debe ir un botón en vez de
+- [] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
+- [] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
+
+# En progeso
 
 # Finalizadas
 - [x] El campo Slug del panel administrativo se genera automáticamente mientras se escribe el título, manteniendo la edición manual y el botón `Generar Slug`.
