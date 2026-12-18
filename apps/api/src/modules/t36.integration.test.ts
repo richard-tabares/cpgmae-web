@@ -87,6 +87,7 @@ describe('transparencia, normatividad y contratación', () => {
           issuingEntity: 'Entidad',
           epigraph: 'Norma de prueba T3.6',
           publicationDate: '2026-01-10',
+          officialUrl: 'https://example.test/norma-t36',
           slug: 'norma-t36',
         },
         actor,
@@ -125,7 +126,14 @@ describe('transparencia, normatividad y contratación', () => {
       const landing = await transparency.landing()
       expect(landing.sections.find((section) => section.id === normSection.id)?.itemCount).toBe(1)
       expect(
+        landing.sections.find((section) => section.id === normSection.id)?.items[0]?.contentUrl,
+      ).toBe('/normatividad/norma-t36')
+      expect(
         landing.sections.find((section) => section.id === contractSection.id)?.recentItems[0]
+          ?.contentUrl,
+      ).toBe('/contratacion/contrato-t36')
+      expect(
+        landing.sections.find((section) => section.id === contractSection.id)?.items[0]
           ?.contentUrl,
       ).toBe('/contratacion/contrato-t36')
 

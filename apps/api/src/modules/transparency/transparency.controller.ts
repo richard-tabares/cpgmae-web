@@ -3,6 +3,7 @@ import {
   reorderTransparencyItemsSchema,
   transparencyItemResponseSchema,
   transparencyItemsResponseSchema,
+  transparencyLandingItemsResponseSchema,
   transparencyLandingResponseSchema,
   transparencyActiveContentQuerySchema,
   transparencyActiveContentResponseSchema,
@@ -21,7 +22,7 @@ export function createTransparencyController(service: TransparencyService) {
       const landing = await service.landing()
       response
         .status(200)
-        .json(transparencyLandingResponseSchema.parse({ data: landing, meta: {} }))
+        .json(transparencyLandingItemsResponseSchema.parse({ data: landing, meta: {} }))
     },
     listSections: async (_request: Request, response: Response): Promise<void> => {
       const landing = await service.listSections()

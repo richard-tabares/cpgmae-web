@@ -53,6 +53,14 @@ export const transparencyLandingSchema = z.object({
   sections: z.array(transparencySectionSchema),
 })
 
+export const transparencyLandingSectionSchema = transparencySectionSchema.extend({
+  items: z.array(transparencyItemSchema),
+})
+
+export const transparencyLandingItemsSchema = z.object({
+  sections: z.array(transparencyLandingSectionSchema),
+})
+
 export const updateTransparencySectionSchema = z
   .object({
     name: z.string().trim().min(1).max(300).optional(),
@@ -109,6 +117,9 @@ export const transparencySectionResponseSchema = createItemEnvelopeSchema(
   transparencySectionDetailSchema,
 )
 export const transparencyLandingResponseSchema = createItemEnvelopeSchema(transparencyLandingSchema)
+export const transparencyLandingItemsResponseSchema = createItemEnvelopeSchema(
+  transparencyLandingItemsSchema,
+)
 export const transparencyItemResponseSchema = createItemEnvelopeSchema(transparencyItemSchema)
 export const transparencyItemsSchema = z.object({ items: z.array(transparencyItemSchema) })
 export const transparencyItemsResponseSchema = createItemEnvelopeSchema(transparencyItemsSchema)
@@ -116,6 +127,7 @@ export const transparencyItemsResponseSchema = createItemEnvelopeSchema(transpar
 export type TransparencyContentType = z.infer<typeof transparencyContentTypeSchema>
 export type TransparencyItem = z.infer<typeof transparencyItemSchema>
 export type TransparencySection = z.infer<typeof transparencySectionSchema>
+export type TransparencyLandingSection = z.infer<typeof transparencyLandingSectionSchema>
 export type TransparencySectionDetail = z.infer<typeof transparencySectionDetailSchema>
 export type UpdateTransparencySectionInput = z.infer<typeof updateTransparencySectionSchema>
 export type CreateTransparencyItemInput = z.infer<typeof createTransparencyItemSchema>

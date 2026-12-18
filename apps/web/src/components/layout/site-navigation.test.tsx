@@ -30,12 +30,15 @@ function getDesktopNav() {
 }
 
 describe('SiteNavigation de escritorio', () => {
-  it('muestra el submenú al pasar el puntero y lo oculta al salir', async () => {
+  it('enlaza la opción principal a su página y muestra el submenú al pasar el puntero', async () => {
     const user = userEvent.setup()
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const trigger = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
+    const link = within(nav).getByRole('link', { name: 'Planes y Proyectos' })
+    const trigger = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
+
+    expect(link).toHaveAttribute('href', '/planes')
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(within(nav).queryByRole('link', { name: 'Planes de Acción' })).not.toBeInTheDocument()
@@ -56,8 +59,8 @@ describe('SiteNavigation de escritorio', () => {
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const plans = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
-    const services = within(nav).getByRole('button', { name: 'Atención y Servicios' })
+    const plans = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
+    const services = within(nav).getByRole('button', { name: 'Submenú de Atención y Servicios' })
     const plansItem = plans.closest('li')
 
     expect(plansItem).not.toBeNull()
@@ -86,7 +89,7 @@ describe('SiteNavigation de escritorio', () => {
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const trigger = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
+    const trigger = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
@@ -102,9 +105,13 @@ describe('SiteNavigation de escritorio', () => {
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const trigger = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
+    const link = within(nav).getByRole('link', { name: 'Planes y Proyectos' })
+    const trigger = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
 
     await user.tab()
+    await user.tab()
+    expect(link).toHaveFocus()
+
     await user.tab()
     expect(trigger).toHaveFocus()
 
@@ -126,8 +133,8 @@ describe('SiteNavigation de escritorio', () => {
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const trigger = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
-    const services = within(nav).getByRole('button', { name: 'Atención y Servicios' })
+    const trigger = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
+    const services = within(nav).getByRole('link', { name: 'Atención y Servicios' })
 
     await user.click(trigger)
     await user.tab()
@@ -143,7 +150,7 @@ describe('SiteNavigation de escritorio', () => {
     render(<SiteNavigation items={items} />)
 
     const nav = getDesktopNav()
-    const trigger = within(nav).getByRole('button', { name: 'Planes y Proyectos' })
+    const trigger = within(nav).getByRole('button', { name: 'Submenú de Planes y Proyectos' })
     const item = trigger.closest('li')
 
     expect(item).not.toBeNull()

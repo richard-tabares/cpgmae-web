@@ -32,7 +32,7 @@ import {
   projectListResponseSchema,
   datasetResponseSchema,
   datasetListResponseSchema,
-  transparencyLandingResponseSchema,
+  transparencyLandingItemsResponseSchema,
   transparencySectionResponseSchema,
 } from '@cpgmae/contracts/mission'
 import { publicMediaMetaResponseSchema } from '@cpgmae/contracts/media'
@@ -150,7 +150,11 @@ export async function getFaqs(query: Query = {}) {
 }
 
 export async function getTransparency() {
-  const response = await read(['transparency'], '/transparency', transparencyLandingResponseSchema)
+  const response = await read(
+    ['transparency'],
+    '/transparency',
+    transparencyLandingItemsResponseSchema,
+  )
   return response?.data.sections ?? []
 }
 

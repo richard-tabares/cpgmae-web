@@ -111,7 +111,7 @@ function setup() {
   }
   const audit = { record: vi.fn(async () => undefined) } as unknown as AuditService
   const service = createTransparencyService({ repository: repository as never, audit })
-  return { service, repository, items }
+  return { service, repository, items, contents }
 }
 
 describe('servicio de transparencia', () => {
@@ -120,7 +120,61 @@ describe('servicio de transparencia', () => {
     const landing = await service.landing()
     expect(landing.sections[0]).toMatchObject({ itemCount: 1, code: 'normatividad' })
     expect(landing.sections[0]?.recentItems[0]?.contentTitle).toBe('Norma')
+    expect(landing.sections[0]?.items[0]?.contentTitle).toBe('Norma')
     await expect(service.getSection('normatividad')).resolves.toMatchObject({ itemCount: 1 })
+    const summaries = await service.listSections()
+    expect(summaries.sections[0]).not.toHaveProperty('items')
+    expect(summaries.sections[0]?.itemCount).toBe(1)
+  })
+
+  it('devuelve todos los ítems visibles ordenados y excluye contenido no publicado', async () => {
+    const { service, items, contents } = setup()
+    const SECOND_ITEM_ID = '623e4567-e89b-42d3-a456-426614174000'
+    const SECOND_CONTENT_ID = '723e4567-e89b-42d3-a456-426614174000'
+    const HIDDEN_ITEM_ID = '823e4567-e89b-42d3-a456-426614174000'
+    const HIDDEN_CONTENT_ID = '923e4567-e89b-42d3-a456-426614174000'
+    items.push(
+      itemRow({
+        id: SECOND_ITEM_ID,
+        contentType: 'page',
+        contentId: SECOND_CONTENT_ID,
+        position: 1,
+      }),
+      itemRow({
+        id: HIDDEN_ITEM_ID,
+        contentType: 'page',
+        contentId: HIDDEN_CONTENT_ID,
+        position: 2,
+      }),
+    )
+    contents.push(
+      {
+        contentType: 'page',
+        contentId: SECOND_CONTENT_ID,
+        title: 'Página reciente',
+        summary: 'Resumen de la página.',
+        url: '/institucional/reciente',
+        publishedAt: new Date('2026-02-01T00:00:00.000Z'),
+      },
+      {
+        contentType: 'page',
+        contentId: HIDDEN_CONTENT_ID,
+        title: 'Contenido futuro',
+        summary: null,
+        url: '/institucional/futuro',
+        publishedAt: new Date('2099-01-01T00:00:00.000Z'),
+      },
+    )
+
+    const landing = await service.landing()
+    const section = landing.sections[0]
+
+    expect(section?.itemCount).toBe(2)
+    expect(section?.items.map((item) => item.contentTitle)).toEqual(['Página reciente', 'Norma'])
+    expect(section?.recentItems.map((item) => item.contentTitle)).toEqual([
+      'Página reciente',
+      'Norma',
+    ])
   })
 
   it('exige justificación y protege la eliminación de secciones', async () => {

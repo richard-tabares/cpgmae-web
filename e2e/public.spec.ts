@@ -28,6 +28,31 @@ test('el sitemap y robots están disponibles', async ({ request }) => {
   expect(await robots.text()).toContain('Sitemap:')
 })
 
+test('la transparencia pública funciona como acordeón exclusivo', async ({ page }) => {
+  await page.goto('/transparencia')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Transparencia y acceso a la información pública' }),
+  ).toBeVisible()
+
+  const triggers = page.locator('main button[aria-controls]')
+  const first = triggers.nth(0)
+  const second = triggers.nth(1)
+
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+  await expect(second).toHaveAttribute('aria-expanded', 'false')
+
+  await first.click()
+  await expect(first).toHaveAttribute('aria-expanded', 'true')
+  await expect(second).toHaveAttribute('aria-expanded', 'false')
+
+  await second.click()
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+  await expect(second).toHaveAttribute('aria-expanded', 'true')
+
+  await second.click()
+  await expect(second).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('el formulario PQRSD expone los campos mínimos', async ({ page }) => {
   await page.goto('/pqrsd')
   await expect(page.getByLabel('Tipo de PQRSD')).toBeVisible()

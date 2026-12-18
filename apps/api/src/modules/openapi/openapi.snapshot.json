@@ -13799,6 +13799,51 @@
         ],
         "type": "object"
       },
+      "transparencyLandingItemsResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/transparencyLandingItemsSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "transparencyLandingItemsSchema": {
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyLandingSectionSchema"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "type": "object"
+      },
+      "transparencyLandingItemsSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyLandingSectionSchemaOutput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "type": "object"
+      },
       "transparencyLandingResponseSchema": {
         "additionalProperties": false,
         "properties": {
@@ -13841,6 +13886,175 @@
         },
         "required": [
           "sections"
+        ],
+        "type": "object"
+      },
+      "transparencyLandingSectionSchema": {
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "isMandatory": {
+            "type": "boolean"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchema"
+            },
+            "type": "array"
+          },
+          "justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legalBasis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "notApplicable": {
+            "type": "boolean"
+          },
+          "position": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchema"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "position",
+          "isMandatory",
+          "legalBasis",
+          "notApplicable",
+          "justification",
+          "itemCount",
+          "recentItems",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ],
+        "type": "object"
+      },
+      "transparencyLandingSectionSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "isMandatory": {
+            "type": "boolean"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
+            },
+            "type": "array"
+          },
+          "justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legalBasis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "notApplicable": {
+            "type": "boolean"
+          },
+          "position": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "position",
+          "isMandatory",
+          "legalBasis",
+          "notApplicable",
+          "justification",
+          "itemCount",
+          "recentItems",
+          "createdAt",
+          "updatedAt",
+          "items"
         ],
         "type": "object"
       },
@@ -34901,7 +35115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/transparencyLandingResponseSchema"
+                  "$ref": "#/components/schemas/transparencyLandingItemsResponseSchema"
                 }
               }
             },
@@ -34936,7 +35150,7 @@
           }
         },
         "security": [],
-        "summary": "Obtiene la landing de Transparencia con conteos.",
+        "summary": "Obtiene la landing de Transparencia con conteos e ítems publicados.",
         "tags": [
           "Transparencia"
         ]

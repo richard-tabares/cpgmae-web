@@ -1205,8 +1205,8 @@ const operations: OperationSpec[] = [
     method: 'get',
     path: '/api/v1/transparency',
     tag: 'Transparencia',
-    summary: 'Obtiene la landing de Transparencia con conteos.',
-    responses: [ok(contracts.transparencyLandingResponseSchema)],
+    summary: 'Obtiene la landing de Transparencia con conteos e ítems publicados.',
+    responses: [ok(contracts.transparencyLandingItemsResponseSchema)],
   },
   {
     method: 'get',

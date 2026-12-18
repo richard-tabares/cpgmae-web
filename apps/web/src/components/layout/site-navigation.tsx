@@ -79,31 +79,40 @@ function DesktopMenuItem({
         </Link>
       ) : (
         <>
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={id}
-            onClick={() => {
-              if (!expanded) {
-                openedByHoverRef.current = false
-                onOpen()
-                return
-              }
-              if (openedByHoverRef.current) {
-                openedByHoverRef.current = false
-                return
-              }
-              onClose()
-            }}
-            className={cn(
-              'inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring',
-              active ? 'text-link' : '',
-            )}
-          >
-            {item.label}
-            <Icon icon={ChevronDown} decorative size="sm" />
-          </button>
+          <div className="flex items-center rounded-md hover:bg-surface">
+            <Link
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'inline-flex min-h-11 items-center py-2 pl-3 pr-1 font-body text-body font-semibold text-foreground focus-visible:focus-ring',
+                active ? 'text-link' : '',
+              )}
+            >
+              {item.label}
+            </Link>
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={id}
+              aria-label={`Submenú de ${item.label}`}
+              onClick={() => {
+                if (!expanded) {
+                  openedByHoverRef.current = false
+                  onOpen()
+                  return
+                }
+                if (openedByHoverRef.current) {
+                  openedByHoverRef.current = false
+                  return
+                }
+                onClose()
+              }}
+              className="inline-flex min-h-11 items-center px-2 py-2 focus-visible:focus-ring"
+            >
+              <Icon icon={ChevronDown} decorative size="sm" />
+            </button>
+          </div>
           {expanded ? (
             <ul
               id={id}

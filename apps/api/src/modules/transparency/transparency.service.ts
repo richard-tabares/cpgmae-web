@@ -5,6 +5,7 @@ import type {
   TransparencyActiveContentQuery,
   TransparencyContentType,
   TransparencyItem,
+  TransparencyLandingSection,
   TransparencySection,
   TransparencySectionDetail,
   UpdateTransparencySectionInput,
@@ -91,7 +92,25 @@ export function createTransparencyService({
     }
   }
 
-  async function buildSections() {
+  function omitItems(section: TransparencyLandingSection): TransparencySection {
+    return {
+      id: section.id,
+      code: section.code,
+      name: section.name,
+      description: section.description,
+      position: section.position,
+      isMandatory: section.isMandatory,
+      legalBasis: section.legalBasis,
+      notApplicable: section.notApplicable,
+      justification: section.justification,
+      itemCount: section.itemCount,
+      recentItems: section.recentItems,
+      createdAt: section.createdAt,
+      updatedAt: section.updatedAt,
+    }
+  }
+
+  async function buildSections(): Promise<TransparencyLandingSection[]> {
     const [sections, itemRows] = await Promise.all([
       repository.listSections(),
       repository.listItems(),
@@ -103,19 +122,22 @@ export function createTransparencyService({
         .map((content) => contentKey(content.contentType, content.contentId)),
     )
     return sections.map((section) => {
-      const sectionItems = items.filter(
-        (item) =>
-          item.sectionId === section.id &&
-          visibleKeys.has(contentKey(item.contentType, item.contentId)),
-      )
-      const recentItems = sectionItems
+      const sectionItems = items
+        .filter(
+          (item) =>
+            item.sectionId === section.id &&
+            visibleKeys.has(contentKey(item.contentType, item.contentId)),
+        )
         .sort((left, right) => {
           const leftDate = left.contentPublishedAt ?? left.createdAt
           const rightDate = right.contentPublishedAt ?? right.createdAt
           return rightDate.localeCompare(leftDate)
         })
-        .slice(0, 3)
-      return toSection(section, sectionItems.length, recentItems)
+      const recentItems = sectionItems.slice(0, 3)
+      return {
+        ...toSection(section, sectionItems.length, recentItems),
+        items: sectionItems,
+      }
     })
   }
 
@@ -184,7 +206,9 @@ export function createTransparencyService({
   return {
     landing: async () => ({ sections: await buildSections() }),
     getSection: buildDetail,
-    listSections: async () => ({ sections: await buildSections() }),
+    listSections: async () => ({
+      sections: (await buildSections()).map(omitItems),
+    }),
     updateSection: async (id: string, input: UpdateTransparencySectionInput, actor: Actor) => {
       const current = await repository.findSectionById(id)
       if (current === undefined) throw new AppError('NOT_FOUND', 'No se encontró la sección.')

@@ -6,13 +6,14 @@
 - [] 
 
 ## Portal web
-- [] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
+- [] La sección de transparencia debe verse tipo acordeón. Dentro del acordeón debe estar cada uno de sus ítems que tenga agregados. No se deben de ver como cards, sino como tipo acordeón. si le doy click encima se expande el contenido y los demás puntos se contraen y cada que le da algún punto se va a expandir y los demás se contraen
 - [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 
 # En progeso
-- [] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 
 # Finalizadas
+- [x] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
+- [x] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 - [x] En la sección Calendario de Actividades se muestran las actividades próximas y todas las pasadas, con etiquetas de estado y enlace `Ver todas` a la nueva página `/eventos`.
 - [x] El campo Slug del panel administrativo se genera automáticamente mientras se escribe el título, manteniendo la edición manual y el botón `Generar Slug`.
 - [x] El botón de generación de slug del panel administrativo dice `Generar Slug` y se ubica siempre al lado del campo `Slug`.
