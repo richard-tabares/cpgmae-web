@@ -28,9 +28,11 @@ export function LogoutButton() {
       onClick={() => void handleLogout()}
       isLoading={loading}
       loadingLabel="Cerrando sesión"
+      aria-label={loading ? 'Cerrando sesión' : 'Cerrar sesión'}
+      title={loading ? 'Cerrando sesión' : 'Cerrar sesión'}
+      className="h-11 w-11 px-0"
     >
       <LogOut aria-hidden="true" focusable="false" className="size-4" />
-      <span>Salir</span>
     </Button>
   )
 }

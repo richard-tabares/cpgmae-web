@@ -10,7 +10,7 @@ test('el portal público inicia en claro y alterna a oscuro de forma persistente
   await page.goto('/')
 
   const wrapper = page.locator('[data-theme]').first()
-  const toggle = page.getByRole('button', { name: 'Tema oscuro' })
+  const toggle = page.getByRole('button', { name: /Cambiar a tema/ })
 
   await expect(wrapper).toHaveAttribute('data-theme', 'light')
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
@@ -26,7 +26,7 @@ test('el portal público inicia en claro y alterna a oscuro de forma persistente
 
   await page.reload()
   await expect(page.locator('[data-theme]').first()).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByRole('button', { name: 'Tema oscuro' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: /Cambiar a tema/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -40,14 +40,14 @@ test('las preferencias del portal público y del panel administrativo son indepe
   context,
 }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tema oscuro' }).click()
+  await page.getByRole('button', { name: /Cambiar a tema/ }).click()
   await expect(page.locator('[data-theme]').first()).toHaveAttribute('data-theme', 'dark')
 
   await page.goto('/restablecer-contrasena')
   const adminWrapper = page.locator('[data-theme]').first()
   await expect(adminWrapper).toHaveAttribute('data-theme', 'light')
 
-  await page.getByRole('button', { name: 'Tema oscuro' }).click()
+  await page.getByRole('button', { name: /Cambiar a tema/ }).click()
   await expect(adminWrapper).toHaveAttribute('data-theme', 'dark')
 
   const cookies = await context.cookies()

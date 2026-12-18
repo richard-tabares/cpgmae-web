@@ -32,7 +32,7 @@ describe('PortalTheme y ThemeToggle', () => {
     expect(wrapper).toHaveAttribute('data-theme', 'light')
     expect(wrapper).toHaveStyle({ colorScheme: 'light' })
 
-    const button = screen.getByRole('button', { name: 'Tema oscuro' })
+    const button = screen.getByRole('button', { name: 'Cambiar a tema oscuro' })
     expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 
@@ -40,7 +40,7 @@ describe('PortalTheme y ThemeToggle', () => {
     const { container } = renderPortal('dark')
 
     expect(container.querySelector('[data-theme]')).toHaveAttribute('data-theme', 'dark')
-    expect(screen.getByRole('button', { name: 'Tema oscuro' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Cambiar a tema claro' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -49,7 +49,7 @@ describe('PortalTheme y ThemeToggle', () => {
   it('alterna el tema, guarda solo la cookie del portal y conserva el foco', async () => {
     const user = userEvent.setup()
     const { container } = renderPortal()
-    const button = screen.getByRole('button', { name: 'Tema oscuro' })
+    const button = screen.getByRole('button', { name: 'Cambiar a tema oscuro' })
 
     await user.click(button)
 
@@ -73,7 +73,7 @@ describe('PortalTheme y ThemeToggle', () => {
   it('opera con teclado y mantiene el foco en el botón', async () => {
     const user = userEvent.setup()
     const { container } = renderPortal()
-    const button = screen.getByRole('button', { name: 'Tema oscuro' })
+    const button = screen.getByRole('button', { name: 'Cambiar a tema oscuro' })
 
     await user.tab()
     expect(button).toHaveFocus()
@@ -92,10 +92,10 @@ describe('PortalTheme y ThemeToggle', () => {
     })
     const { container } = renderPortal()
 
-    await user.click(screen.getByRole('button', { name: 'Tema oscuro' }))
+    await user.click(screen.getByRole('button', { name: 'Cambiar a tema oscuro' }))
 
     expect(container.querySelector('[data-theme]')).toHaveAttribute('data-theme', 'dark')
-    expect(screen.getByRole('button', { name: 'Tema oscuro' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Cambiar a tema claro' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
