@@ -6,11 +6,10 @@
 - [] 
 
 ## Portal web
-- [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
-- [] Al intentar radicar una PQRS, genera un error que dice ocurrió un error inesperado y en consola dice lo siguiente: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
 - [] En la radicación de pqrs en la sección de Ajunta archivos no sale el icono que diga Cargar archivos Debemos reemplazarlo porque por el que dice Elegí ningún archivo seleccionado, eso no va, debe ir un botón en vez de
 - [] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 - [] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
+- [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 
 # En progeso
 
@@ -29,3 +28,4 @@
 - [x] Se unificaron las secciones Configuración y Administración en una sola sección "Configuración" al final del menú lateral del panel administrativo.
 - [x] El contenido de las páginas del portal público se adecua al ancho por defecto del sitio web.
 - [x] Cuando estoy creando una página nueva o una noticia nueva, debe permitir también apuntar documentos cargados en medios. 
+- [x] Al intentar radicar una PQRS ya no se genera el error 500: la secuencia anual de radicado se reconcilia con los radicados existentes y el sembrado de fixtures no la reinicia; además los adjuntos quedan restringidos a PDF, JPG o PNG en cliente y servidor.

@@ -1,3 +1,4 @@
+import { reconcilePqrsdSequence } from '../../modules/pqrsd/pqrsd-sequence.js'
 import type { Database } from '../client.js'
 import * as schema from '../schema/index.js'
 import {
@@ -414,13 +415,7 @@ export async function seedFixturesWithDrizzle(database: Database): Promise<Fixtu
       rows += 1
     }
 
-    await transaction
-      .insert(schema.pqrsdSequences)
-      .values({ year: 2026, lastValue: 1 })
-      .onConflictDoUpdate({
-        target: schema.pqrsdSequences.year,
-        set: { lastValue: 1, updatedAt: new Date() },
-      })
+    await reconcilePqrsdSequence(transaction, 2026, 1)
     rows += 1
 
     return { rows }

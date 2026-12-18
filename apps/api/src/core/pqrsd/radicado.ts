@@ -3,8 +3,12 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
 export const CONSULT_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export const CONSULT_CODE_LENGTH = 16
 
+export function radicadoPrefix(year: number): string {
+  return `PQRSD-${year}-`
+}
+
 export function formatRadicado(year: number, sequence: number): string {
-  return `PQRSD-${year}-${String(sequence).padStart(6, '0')}`
+  return `${radicadoPrefix(year)}${String(sequence).padStart(6, '0')}`
 }
 
 export function radicadoYear(date = new Date()): number {

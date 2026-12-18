@@ -15,6 +15,7 @@ import type { Database } from '../../db/client.js'
 import * as schema from '../../db/schema/index.js'
 import { withRollbackTransaction } from '../../db/test/helpers.js'
 import type { EmailJobPayload } from '../../jobs/schemas.js'
+import { radicadoYear } from '../../core/pqrsd/radicado.js'
 import { createAuth } from '../auth/auth.js'
 import { createPqrsdRepository } from './pqrsd.repository.js'
 import { createPqrsdService } from './pqrsd-public.service.js'
@@ -310,6 +311,44 @@ describe('PQRSD público', () => {
         .attach('attachments', Buffer.alloc(10 * 1024 * 1024 + 1), 'grande.pdf')
       expect(oversized.status).toBe(413)
       expect(errorResponseSchema.parse(oversized.body).error.code).toBe('PAYLOAD_TOO_LARGE')
+    })
+  })
+
+  it('reconcilia la secuencia anual cuando está por debajo del mayor radicado existente', async () => {
+    const dir = await uploadDir()
+    await withRollbackTransaction(async (db) => {
+      const { app, env } = createTestApp(db, dir, [])
+      const security = await csrfHeaders(app, env)
+      const year = radicadoYear(new Date())
+      const prefix = `PQRSD-${year}-`
+
+      await db.insert(schema.pqrsdRequests).values({
+        radicado: `${prefix}000900`,
+        consultCode: 'STALE00000000001',
+        type: 'peticion',
+        subject: 'Radicado previo existente',
+        body: 'Radicado previo que obliga a reconciliar la secuencia anual.',
+        dueAt: new Date(),
+      })
+      await db
+        .insert(schema.pqrsdSequences)
+        .values({ year, lastValue: 1 })
+        .onConflictDoUpdate({
+          target: schema.pqrsdSequences.year,
+          set: { lastValue: 1 },
+        })
+
+      const response = await request(app).post('/api/v1/pqrsd').set(security).field(identification())
+
+      expect(response.status).toBe(201)
+      const receipt = pqrsdReceiptResponseSchema.parse(response.body).data
+      expect(receipt.radicado).toBe(`${prefix}000901`)
+
+      const [sequence] = await db
+        .select({ lastValue: schema.pqrsdSequences.lastValue })
+        .from(schema.pqrsdSequences)
+        .where(eq(schema.pqrsdSequences.year, year))
+      expect(sequence?.lastValue).toBe(901)
     })
   })
 

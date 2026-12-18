@@ -113,6 +113,34 @@ describe('servicio PQRSD público', () => {
     expect(repo.createSubmission).not.toHaveBeenCalled()
   })
 
+  it('rechaza adjuntos que no sean PDF, JPG o PNG', async () => {
+    const repo = repository()
+    const service = createPqrsdService({
+      repository: repo,
+      jobQueue: { enqueueEmail: () => Promise.resolve() },
+      logger: logger(),
+      uploadDir: '/tmp/cpgmae-pqrsd-unit',
+      siteUrl: 'https://example.test',
+    })
+
+    await expect(
+      service.submit(submission(), [
+        {
+          buffer: Buffer.from(
+            'UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoBAAEAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=',
+            'base64',
+          ),
+          originalName: 'imagen.webp',
+          mimeType: 'image/webp',
+        },
+      ]),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'Solo se permiten adjuntos PDF, JPG o PNG.',
+    })
+    expect(repo.createSubmission).not.toHaveBeenCalled()
+  })
+
   it('oculta si falló el radicado o el código', async () => {
     const service = createPqrsdService({
       repository: repository(),

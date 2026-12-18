@@ -24,7 +24,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 const MAX_FILES = 3
 const MAX_FILE_BYTES = 10 * 1024 * 1024
-const ALLOWED_EXTENSIONS = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg', 'png', 'webp']
+const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png']
 
 type FieldErrors = Record<string, string>
 
@@ -39,7 +39,7 @@ function validateFiles(files: File[]): string | null {
     if (file.size > MAX_FILE_BYTES) return 'Cada archivo debe pesar máximo 10 MB.'
     const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
     if (!ALLOWED_EXTENSIONS.includes(extension)) {
-      return 'Solo se permiten PDF, DOCX, XLSX, JPG, PNG o WEBP.'
+      return 'Solo se permiten PDF, JPG o PNG.'
     }
   }
   return null
@@ -280,14 +280,14 @@ export function PqrsdForm() {
           Adjuntos (opcional)
         </label>
         <p id="pqrsd-attachments-help" className="font-body text-body text-muted">
-          Máximo 3 archivos de 10 MB. Formatos: PDF, DOCX, XLSX, JPG, PNG o WEBP.
+          Máximo 3 archivos de 10 MB. Formatos: PDF, JPG o PNG.
         </p>
         <input
           id="pqrsd-attachments"
           name="attachments"
           type="file"
           multiple
-          accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.webp"
+          accept=".pdf,.jpg,.jpeg,.png"
           aria-describedby="pqrsd-attachments-help"
           onChange={onFilesChange}
           className="font-body text-body"

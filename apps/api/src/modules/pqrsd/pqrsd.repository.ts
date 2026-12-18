@@ -5,6 +5,7 @@ import { alias } from 'drizzle-orm/pg-core'
 import * as schema from '../../db/schema/index.js'
 import { formatRadicado } from '../../core/pqrsd/radicado.js'
 import { withTransaction } from '../../db/transaction.js'
+import { reconcilePqrsdSequence } from './pqrsd-sequence.js'
 
 type StoredAttachment = {
   storageKey: string
@@ -39,6 +40,8 @@ export function createPqrsdRepository(db: NodePgDatabase<typeof schema>) {
   return {
     createSubmission: async (input: CreatePqrsdSubmission) => {
       return withTransaction(db, async (tx) => {
+        await reconcilePqrsdSequence(tx, input.sequenceYear, 0)
+
         const [sequence] = await tx
           .insert(schema.pqrsdSequences)
           .values({ year: input.sequenceYear, lastValue: 1 })
