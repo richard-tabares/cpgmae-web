@@ -15,7 +15,7 @@ export default async function ProceduresPage() {
   const section = await getTransparencySection('tramites').catch(() => null)
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Atención y Servicios', href: '/atencion-y-servicios' }, { label: 'Trámites y servicios' }]} />
       <PageHeader
         title="Trámites y servicios"

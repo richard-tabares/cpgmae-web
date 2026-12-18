@@ -30,7 +30,7 @@ export default async function DocumentDetailPage({ params }: Props) {
   const versions = await getDocumentVersions(slug).catch(() => [])
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[{ label: 'Inicio', href: '/' }, { label: 'Documentos' }, { label: document.title }]}
       />

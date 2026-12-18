@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function PqrsdPage() {
   return (
-    <div className="mx-auto flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Atención y Servicios', href: '/atencion-y-servicios' }, { label: 'PQRSD' }]} />
       <PageHeader
         title="Radicar PQRSD"

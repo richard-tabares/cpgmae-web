@@ -30,7 +30,7 @@ export default async function CatchAllPage({ params }: Props) {
   if (page === null || page.url !== path) notFound()
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: page.title }]} />
       <article className="flex flex-col gap-4">
         <h1 className="font-heading text-h1 font-black text-foreground">{page.title}</h1>

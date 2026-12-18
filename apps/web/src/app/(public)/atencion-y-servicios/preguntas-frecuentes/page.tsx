@@ -21,7 +21,7 @@ export default async function FaqsPage() {
   }
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Atención y Servicios', href: '/atencion-y-servicios' }, { label: 'Preguntas frecuentes' }]} />
       <PageHeader title="Preguntas frecuentes" description="Respuestas a las consultas más comunes." />
       {faqs.length === 0 ? (

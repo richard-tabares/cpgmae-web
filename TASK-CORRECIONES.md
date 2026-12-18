@@ -6,7 +6,6 @@
 - [] 
 
 ## Portal web
-- [] El contenido de las páginas se muestra reducido, como en una columna. Revisar para que el contenido se adecue al ancho por defecto del sitio web.
 - [] En la sección Calendario de Actividades, debemos mostrar también las actividades pasadas, no solo las próximas. 
 - [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
 - [] Al intentar radicar una PQRS, genera un error que dice ocurrió un error inesperado y en consola dice lo siguiente: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
@@ -28,4 +27,5 @@
 - [x] Las acciones por elemento en los listados del panel administrativo se muestran solo con íconos, con tooltip nativo y nombre accesible.
 - [x] En la sección de documentos, el check de revisión de accesibilidad inicia marcado por defecto al crear un documento y al crear una nueva versión.
 - [x] Se unificaron las secciones Configuración y Administración en una sola sección "Configuración" al final del menú lateral del panel administrativo.
+- [x] El contenido de las páginas del portal público se adecua al ancho por defecto del sitio web.
 - [x] Cuando estoy creando una página nueva o una noticia nueva, debe permitir también apuntar documentos cargados en medios. 

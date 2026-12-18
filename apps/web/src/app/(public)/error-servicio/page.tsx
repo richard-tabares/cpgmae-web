@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 
 export default function ServiceErrorPage() {
   return (
-    <div className="mx-auto max-w-measure">
+    <div className="w-full">
       <EmptyState
         title="No fue posible resolver esta dirección"
         description="El servicio de redirecciones no está disponible en este momento. Inténtalo de nuevo."

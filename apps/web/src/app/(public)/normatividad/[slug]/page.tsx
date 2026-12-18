@@ -35,7 +35,7 @@ export default async function NormDetailPage({ params }: Props) {
       project.commentPeriodEnd >= new Date().toISOString().slice(0, 10))
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
           { label: 'Inicio', href: '/' },

@@ -31,13 +31,13 @@ export default async function DatasetDetailPage({ params }: Props) {
       <div className="flex flex-col gap-6">
         <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Datos abiertos', href: '/datos-abiertos' }, { label: page.title }]} />
         <h1 className="font-heading text-h1 font-black text-foreground">{page.title}</h1>
-        <RichText html={page.bodyHtml} />
+        <RichText html={page.bodyHtml} className="max-w-none" />
       </div>
     )
   }
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Datos abiertos', href: '/datos-abiertos' }, { label: dataset.name }]} />
       <PageHeader
         title={dataset.name}

@@ -18,7 +18,7 @@ export default async function ForumsPage() {
   const events = (result?.data ?? []) as Event[]
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Participa', href: '/participa' }, { label: 'Consultas y foros' }]} />
       <PageHeader title="Consultas y foros" description="Espacios de consulta y diálogo con la ciudadanía." />
       {events.length === 0 ? (

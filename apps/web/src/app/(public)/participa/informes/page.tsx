@@ -17,7 +17,7 @@ export default async function ParticipationReportsPage() {
   const reports = (result?.data ?? []) as Report[]
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Participa', href: '/participa' }, { label: 'Informes de participación' }]} />
       <PageHeader title="Informes de participación" />
       {reports.length === 0 ? (

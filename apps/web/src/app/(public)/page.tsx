@@ -220,7 +220,7 @@ export default async function HomePage() {
           <h1 className="font-heading text-display font-black text-foreground">
             Información pública al alcance de la ciudadanía
           </h1>
-          <p className="max-w-measure font-body text-lead text-muted">
+          <p className="font-body text-lead text-muted">
             Consulta la información institucional, los proyectos, la normatividad y los servicios de
             la entidad.
           </p>

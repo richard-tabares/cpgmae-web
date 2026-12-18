@@ -28,7 +28,7 @@ export default async function ReportDetailPage({ params }: Props) {
   if (report === null) notFound()
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
           { label: 'Inicio', href: '/' },

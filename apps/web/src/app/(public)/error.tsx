@@ -5,7 +5,7 @@ import { ErrorState } from '@/components/ui/error-state'
 
 export default function PublicError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <div className="mx-auto max-w-measure">
+    <div className="w-full">
       <ErrorState
         title="No fue posible cargar esta página"
         description="Ocurrió un error al consultar la información. Inténtalo de nuevo."

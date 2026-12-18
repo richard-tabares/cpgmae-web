@@ -25,7 +25,7 @@ export default async function EventDetailPage({ params }: Props) {
   if (event === null) notFound()
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
           { label: 'Inicio', href: '/' },
@@ -60,7 +60,9 @@ export default async function EventDetailPage({ params }: Props) {
           <MediaImage mediaId={event.coverMediaId} alt={event.title} size={1280} />
         </div>
       )}
-      {event.descriptionHtml === null ? null : <RichText html={event.descriptionHtml} />}
+      {event.descriptionHtml === null ? null : (
+        <RichText html={event.descriptionHtml} className="max-w-none" />
+      )}
       {event.virtualUrl === null ? null : (
         <a
           href={event.virtualUrl}

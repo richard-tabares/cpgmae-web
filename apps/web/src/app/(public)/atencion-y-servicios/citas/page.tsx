@@ -18,7 +18,7 @@ export default async function AppointmentsPage() {
   const events = (result?.data ?? []) as Event[]
 
   return (
-    <div className="flex max-w-measure flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Atención y Servicios', href: '/atencion-y-servicios' }, { label: 'Agenda de citas' }]} />
       <PageHeader
         title="Agenda de citas"

@@ -20,7 +20,7 @@ export function PageHeader({
       )}
       <h1 className="font-heading text-h1 font-black text-foreground">{title}</h1>
       {description === null || description === undefined || description.length === 0 ? null : (
-        <p className="max-w-measure font-body text-lead text-muted">{description}</p>
+        <p className="font-body text-lead text-muted">{description}</p>
       )}
       {actions === undefined ? null : <div className="flex flex-wrap gap-3">{actions}</div>}
     </header>

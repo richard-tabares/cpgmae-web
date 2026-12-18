@@ -34,9 +34,7 @@ export function ErrorState({
       <Heading id={titleId} className="font-heading text-h2 font-bold text-foreground">
         {title}
       </Heading>
-      {description ? (
-        <p className="max-w-measure font-body text-lead text-muted">{description}</p>
-      ) : null}
+      {description ? <p className="font-body text-lead text-muted">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </section>
   )

@@ -37,7 +37,7 @@ export default async function NewsDetailPage({ params }: Props) {
   const publisherName = readStringSetting(settings, 'site.name') ?? APP_NAME
 
   return (
-    <article className="mx-auto flex max-w-measure flex-col gap-5">
+    <article className="flex flex-col gap-5">
       <JsonLd data={newsArticleJsonLd(news, publisherName)} />
       <Breadcrumbs
         items={[

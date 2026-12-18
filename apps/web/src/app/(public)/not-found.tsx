@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 
 export default function PublicNotFound() {
   return (
-    <div className="mx-auto max-w-measure">
+    <div className="w-full">
       <EmptyState
         title="Página no encontrada"
         description="La dirección solicitada no existe o el contenido ya no está disponible."
