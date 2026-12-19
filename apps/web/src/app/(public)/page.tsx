@@ -41,7 +41,7 @@ function NewsBlock({ items }: { items: News[] }) {
           href="/noticias"
           className="font-body text-body font-semibold text-link hover:underline"
         >
-          Ver todas
+          Ver todas las noticias
         </Link>
       </div>
       {items.length === 0 ? (
@@ -107,7 +107,7 @@ function ProjectsBlock({ projects, contracts }: { projects: Project[]; contracts
           href="/planes-y-proyectos"
           className="font-body text-body font-semibold text-link hover:underline"
         >
-          Ver más
+          Ver todos los proyectos y convenios
         </Link>
       </div>
       {items.length === 0 ? (
@@ -140,7 +140,7 @@ function DatasetsBlock({ items }: { items: Dataset[] }) {
           href="/datos-abiertos"
           className="font-body text-body font-semibold text-link hover:underline"
         >
-          Ver todos
+          Ver todos los datos abiertos
         </Link>
       </div>
       {items.length === 0 ? (
@@ -175,7 +175,7 @@ function EventsBlock({ upcoming, past }: { upcoming: Event[]; past: Event[] }) {
           href="/eventos"
           className="font-body text-body font-semibold text-link hover:underline"
         >
-          Ver todas
+          Ver todas las actividades
         </Link>
       </div>
       <EventCalendarSections upcoming={upcoming} past={past} headingLevel={3} />

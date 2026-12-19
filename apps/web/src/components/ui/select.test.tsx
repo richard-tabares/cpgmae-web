@@ -28,6 +28,24 @@ describe('Select', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Debes seleccionar un departamento')
   })
 
+  it('renderiza una acción asociada a la etiqueta del selector', () => {
+    render(
+      <Select
+        label="Departamento"
+        labelAction={
+          <button type="button" aria-label="Ayuda de departamentos">
+            ?
+          </button>
+        }
+      >
+        <option value="antioquia">Antioquia</option>
+      </Select>,
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Departamento' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ayuda de departamentos' })).toBeInTheDocument()
+  })
+
   it('permite seleccionar una opción', async () => {
     const user = userEvent.setup()
     render(

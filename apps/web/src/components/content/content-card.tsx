@@ -39,6 +39,7 @@ export function ContentCard({
         )}
         <Link
           href={href}
+          aria-label={title.trim().length > 0 ? `Leer más sobre ${title}` : 'Leer más'}
           className="mt-auto inline-flex min-h-11 items-center gap-1 font-body text-body font-semibold text-link hover:underline focus-visible:focus-ring"
         >
           Leer más

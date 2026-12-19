@@ -60,6 +60,16 @@ test('el buscador del header prellena filtros desde la URL de búsqueda', async 
   await expect(page).toHaveURL(/\/buscar\?q=informe&type=news/)
 })
 
+test('la portada usa enlaces descriptivos en sus secciones', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Ver todas las noticias' })).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Ver todos los proyectos y convenios' }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver todos los datos abiertos' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver todas las actividades' })).toBeVisible()
+})
+
 test('la agenda de actividades está disponible', async ({ page }) => {
   await page.goto('/eventos')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenda de actividades' })).toBeVisible()
@@ -100,10 +110,32 @@ test('la transparencia pública funciona como acordeón exclusivo', async ({ pag
   await expect(second).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('el formulario PQRSD expone los campos mínimos', async ({ page }) => {
+test('el formulario PQRSD expone los campos mínimos y la ayuda al pasar el mouse', async ({
+  page,
+}) => {
   await page.goto('/pqrsd')
-  await expect(page.getByLabel('Tipo de PQRSD')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: /Tipo de PQRSD/ })).toBeVisible()
   await expect(page.getByLabel('Asunto')).toBeVisible()
   await expect(page.getByLabel('Descripción de la solicitud')).toBeVisible()
   await expect(page.getByLabel('Acepto el tratamiento de mis datos personales')).toBeVisible()
+
+  const helpTrigger = page.getByRole('button', { name: 'Ayuda para elegir el tipo de PQRSD' })
+  const helpHeading = page.getByRole('heading', {
+    level: 2,
+    name: 'Ayuda para elegir el tipo de PQRSD',
+  })
+  await expect(helpTrigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(helpHeading).toHaveCount(0)
+
+  await helpTrigger.hover()
+  await expect(helpTrigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(helpHeading).toBeVisible()
+  await expect(
+    page.getByText(
+      'Solicito conocer el presupuesto ejecutado, los contratos o la información pública de la entidad.',
+    ),
+  ).toBeVisible()
+
+  await page.getByRole('heading', { level: 1 }).hover()
+  await expect(helpHeading).toHaveCount(0)
 })

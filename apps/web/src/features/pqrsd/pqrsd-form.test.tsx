@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { PqrsdForm } from './pqrsd-form'
 
@@ -7,6 +8,73 @@ function makeFile(name: string, type = 'application/pdf'): File {
 }
 
 describe('PqrsdForm', () => {
+  it('muestra la ayuda con ejemplos al pasar el mouse por el icono', async () => {
+    const user = userEvent.setup()
+    render(<PqrsdForm />)
+
+    const select = screen.getByRole('combobox', { name: /Tipo de PQRSD/ })
+    expect(select).toHaveAccessibleDescription(
+      'Usa el icono de ayuda junto al título para ver ejemplos de cada tipología.',
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Ayuda para elegir el tipo de PQRSD' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Ayuda para elegir el tipo de PQRSD' }),
+    ).not.toBeInTheDocument()
+
+    await user.hover(trigger)
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Ayuda para elegir el tipo de PQRSD' }),
+    ).toBeVisible()
+    const help = screen.getByRole('region', {
+      name: 'Ayuda para elegir el tipo de PQRSD',
+    })
+
+    const expected = [
+      ['Petición', 'Solicito que se me informe el estado de un trámite o se expida una copia de un documento.'],
+      ['Queja', 'Presento una inconformidad por el trato recibido o por la forma en que se prestó un servicio.'],
+      ['Reclamo', 'Reclamo porque no se respondió una solicitud dentro del término o porque se presentó un error en la atención.'],
+      ['Solicitud de información', 'Solicito conocer el presupuesto ejecutado, los contratos o la información pública de la entidad.'],
+      ['Denuncia', 'Denuncio una posible irregularidad o conducta que afecta el interés público.'],
+      ['Sugerencia o propuesta', 'Sugiero una mejora en los servicios, canales de atención o contenidos del portal.'],
+    ] as const
+
+    for (const [label, example] of expected) {
+      expect(within(help).getByText(label)).toBeInTheDocument()
+      expect(within(help).getByText(example)).toBeInTheDocument()
+    }
+
+    await user.unhover(trigger)
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Ayuda para elegir el tipo de PQRSD' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('muestra la ayuda al enfocar el icono con teclado y la oculta al salir', async () => {
+    const user = userEvent.setup()
+    render(<PqrsdForm />)
+
+    const trigger = screen.getByRole('button', { name: 'Ayuda para elegir el tipo de PQRSD' })
+    await user.tab()
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Ayuda para elegir el tipo de PQRSD' }),
+    ).toBeVisible()
+
+    await user.tab()
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Ayuda para elegir el tipo de PQRSD' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('muestra el botón Cargar archivos y valida formatos permitidos', () => {
     render(<PqrsdForm />)
 

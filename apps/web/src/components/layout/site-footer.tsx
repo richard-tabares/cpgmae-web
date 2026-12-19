@@ -8,6 +8,7 @@ import { APP_NAME } from '@/lib/app-info'
 import { readStringArraySetting, readStringSetting } from '@/features/layout/api'
 import type { NavItem } from '@/lib/navigation'
 import { POLICY_LINKS, TRANSPARENCY_SECTION_LINKS } from '@/lib/navigation'
+import { socialLinkEntries } from '@/lib/social-links'
 
 function ContactLine({ icon, children }: { icon: typeof Mail; children: ReactNode }) {
   return (
@@ -28,6 +29,7 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
   const schedule = readStringSetting(settings, 'site.contact.schedule')
   const corruptionLine = readStringSetting(settings, 'site.contact.corruptionLine')
   const socialLinks = readStringArraySetting(settings, 'site.social.links')
+  const socialEntries = socialLinkEntries(socialLinks)
   const footerText = readStringSetting(settings, 'site.footer.text')
   const footerLinks = items.length > 0 ? items : POLICY_LINKS
 
@@ -111,17 +113,18 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
               </li>
             ))}
           </ul>
-          {socialLinks.length === 0 ? null : (
+          {socialEntries.length === 0 ? null : (
             <ul className="flex flex-wrap gap-2" aria-label="Redes sociales oficiales">
-              {socialLinks.map((url) => (
+              {socialEntries.map(({ url, label, accessibleName }) => (
                 <li key={url}>
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={accessibleName === label ? undefined : accessibleName}
                     className="inline-flex min-h-11 items-center gap-1 font-body text-body text-link hover:underline"
                   >
-                    Red social
+                    {label}
                     <Icon icon={ExternalLink} decorative size="sm" />
                   </a>
                 </li>

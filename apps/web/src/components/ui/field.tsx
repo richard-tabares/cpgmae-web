@@ -25,6 +25,7 @@ export function getFieldDescribedBy(
 export type FieldProps = {
   id: string
   label: string
+  labelAction?: ReactNode
   description?: string
   error?: string
   required?: boolean
@@ -35,6 +36,7 @@ export type FieldProps = {
 export function Field({
   id,
   label,
+  labelAction,
   description,
   error,
   required = false,
@@ -43,10 +45,13 @@ export function Field({
 }: FieldProps) {
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="font-body text-body font-semibold text-foreground">
-        {label}
-        {required ? <span className="font-normal text-muted"> (obligatorio)</span> : null}
-      </label>
+      <div className="relative flex flex-wrap items-center gap-2">
+        <label htmlFor={id} className="font-body text-body font-semibold text-foreground">
+          {label}
+          {required ? <span className="font-normal text-muted"> (obligatorio)</span> : null}
+        </label>
+        {labelAction === undefined ? null : <div className="shrink-0">{labelAction}</div>}
+      </div>
       {children}
       {description ? (
         <p id={getFieldDescriptionId(id)} className="font-body text-body text-muted">

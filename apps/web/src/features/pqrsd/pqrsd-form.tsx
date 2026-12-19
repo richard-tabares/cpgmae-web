@@ -2,8 +2,13 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Upload, X } from 'lucide-react'
-import { PQRSD_TYPES, pqrsdSubmissionSchema, type PqrsdReceipt } from '@cpgmae/contracts/pqrsd'
+import { Info, Upload, X } from 'lucide-react'
+import {
+  PQRSD_TYPES,
+  pqrsdSubmissionSchema,
+  type PqrsdReceipt,
+  type PqrsdType,
+} from '@cpgmae/contracts/pqrsd'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,13 +20,27 @@ import { toUserMessage } from '@/lib/api/errors'
 import { formatDateTime } from '@/lib/dates'
 import { submitPqrsd, type PqrsdPayload } from './api'
 
-const TYPE_LABELS: Record<string, string> = {
+const TYPE_LABELS: Record<PqrsdType, string> = {
   peticion: 'Petición',
   queja: 'Queja',
   reclamo: 'Reclamo',
   solicitud_informacion: 'Solicitud de información',
   denuncia: 'Denuncia',
   sugerencia: 'Sugerencia o propuesta',
+}
+
+const TYPE_EXAMPLES: Record<PqrsdType, string> = {
+  peticion:
+    'Solicito que se me informe el estado de un trámite o se expida una copia de un documento.',
+  queja:
+    'Presento una inconformidad por el trato recibido o por la forma en que se prestó un servicio.',
+  reclamo:
+    'Reclamo porque no se respondió una solicitud dentro del término o porque se presentó un error en la atención.',
+  solicitud_informacion:
+    'Solicito conocer el presupuesto ejecutado, los contratos o la información pública de la entidad.',
+  denuncia: 'Denuncio una posible irregularidad o conducta que afecta el interés público.',
+  sugerencia:
+    'Sugiero una mejora en los servicios, canales de atención o contenidos del portal.',
 }
 
 const MAX_FILES = 3
@@ -53,6 +72,7 @@ function validateFiles(files: File[]): string | null {
 
 export function PqrsdForm() {
   const [isAnonymous, setIsAnonymous] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -227,13 +247,71 @@ export function PqrsdForm() {
         <input id="pqrsd-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <Select name="type" label="Tipo de PQRSD" required defaultValue="" error={errors.type}>
+      <Select
+        name="type"
+        label="Tipo de PQRSD"
+        description="Usa el icono de ayuda junto al título para ver ejemplos de cada tipología."
+        required
+        defaultValue=""
+        error={errors.type}
+        labelAction={
+          <div
+            onMouseEnter={() => setHelpOpen(true)}
+            onMouseLeave={() => setHelpOpen(false)}
+          >
+            <Button
+              type="button"
+              variant="tertiary"
+              aria-label="Ayuda para elegir el tipo de PQRSD"
+              title="Ayuda para elegir el tipo de PQRSD"
+              aria-expanded={helpOpen}
+              aria-controls="pqrsd-type-help"
+              onFocus={() => setHelpOpen(true)}
+              onBlur={() => setHelpOpen(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setHelpOpen(false)
+              }}
+              className="min-h-11 min-w-11 px-2"
+            >
+              <Icon icon={Info} decorative size="md" />
+            </Button>
+            {helpOpen ? (
+              <div className="absolute left-0 top-full z-30 w-[28rem] max-w-full pt-2">
+                <section
+                  id="pqrsd-type-help"
+                  aria-labelledby="pqrsd-type-help-title"
+                  className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-md"
+                >
+                  <h2
+                    id="pqrsd-type-help-title"
+                    className="font-heading text-h2 font-bold text-foreground"
+                  >
+                    Ayuda para elegir el tipo de PQRSD
+                  </h2>
+                  <p className="font-body text-body text-muted">
+                    Selecciona la tipología que mejor describa tu solicitud. Estos son algunos
+                    ejemplos:
+                  </p>
+                  <dl className="flex flex-col gap-2 font-body text-body">
+                    {PQRSD_TYPES.map((type) => (
+                      <div key={type}>
+                        <dt className="font-semibold text-foreground">{TYPE_LABELS[type]}</dt>
+                        <dd className="text-muted">{TYPE_EXAMPLES[type]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              </div>
+            ) : null}
+          </div>
+        }
+      >
         <option value="" disabled>
           Selecciona una opción
         </option>
         {PQRSD_TYPES.map((type) => (
           <option key={type} value={type}>
-            {TYPE_LABELS[type] ?? type}
+            {TYPE_LABELS[type]}
           </option>
         ))}
       </Select>
