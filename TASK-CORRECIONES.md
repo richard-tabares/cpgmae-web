@@ -2,16 +2,13 @@
 ## Portal Administrativos
 - [] 
 
-## Seccion transparencia
-- [] 
-
 ## Portal web
-- [] La sección de transparencia debe verse tipo acordeón. Dentro del acordeón debe estar cada uno de sus ítems que tenga agregados. No se deben de ver como cards, sino como tipo acordeón. si le doy click encima se expande el contenido y los demás puntos se contraen y cada que le da algún punto se va a expandir y los demás se contraen
-- [] En el menú planes y proyectos hay un submenú que se llama planes de acción. Cuando se listan los planes de acción, éste no debe llevar a otra página si clico en alguno. Si clico en alguno de los planes debe descargar el plan. Simplemente se listan los planes, pero no lleva a ninguna otra página adicional. asi mismo con los demas submenus de este menu
+- [] Vamos a modificar la barra de búsqueda en el portal. Cuando yo dé clic en el campo de búsqueda, debe abrir desde arriba a deslizar una especie de modal encima, el cual traiga todos los campos de búsqueda y sus filtros que no navegue a buscar solo navega a buscar cuando le damos buscar.
 
 # En progeso
 
 # Finalizadas
+- [x] La sección de transparencia debe verse tipo acordeón. Dentro del acordeón debe estar cada uno de sus ítems que tenga agregados. No se deben de ver como cards, sino como tipo acordeón. si le doy click encima se expande el contenido y los demás puntos se contraen y cada que le da algún punto se va a expandir y los demás se contraen
 - [x] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
 - [x] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.
 - [x] En la sección Calendario de Actividades se muestran las actividades próximas y todas las pasadas, con etiquetas de estado y enlace `Ver todas` a la nueva página `/eventos`.

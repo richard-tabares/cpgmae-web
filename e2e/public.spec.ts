@@ -13,6 +13,53 @@ test('la búsqueda encuentra coincidencias parciales y las resalta', async ({ pa
   await expect(page.locator('mark').first()).toBeVisible()
 })
 
+test('el buscador del header muestra resultados en un modal sin cambiar la URL', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const urlBefore = page.url()
+  const trigger = page.getByRole('button', { name: /Buscar en el portal/ })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Buscar en el portal' })
+  await expect(dialog).toBeVisible()
+  await expect(page).toHaveURL(urlBefore)
+  await expect(dialog.getByLabel('Texto')).toBeFocused()
+
+  await dialog.getByRole('button', { name: 'Buscar' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Ingresa al menos dos caracteres')
+  await expect(page).toHaveURL(urlBefore)
+
+  await dialog.getByLabel('Texto').fill('informe')
+  await dialog.getByRole('button', { name: 'Buscar' }).click()
+  await expect(dialog.getByText(/resultados encontrados/i)).toBeVisible()
+  await expect(dialog.locator('mark').first()).toBeVisible()
+  await expect(page).toHaveURL(urlBefore)
+
+  await dialog.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+
+  await trigger.click()
+  const reopened = page.getByRole('dialog', { name: 'Buscar en el portal' })
+  await expect(reopened.getByText(/resultados encontrados/i)).toBeVisible()
+  await expect(page).toHaveURL(urlBefore)
+
+  await reopened.locator('h3 a').first().click()
+  await expect(page).not.toHaveURL(urlBefore)
+  await expect(page.getByRole('dialog', { name: 'Buscar en el portal' })).toBeHidden()
+})
+
+test('el buscador del header prellena filtros desde la URL de búsqueda', async ({ page }) => {
+  await page.goto('/buscar?q=informe&type=news')
+  const trigger = page.getByRole('button', { name: /Buscar en el portal: informe/ })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Buscar en el portal' })
+  await expect(dialog.getByLabel('Texto')).toHaveValue('informe')
+  await expect(dialog.getByLabel('Tipo')).toHaveValue('news')
+  await expect(dialog.getByLabel('Sección')).toHaveValue('')
+  await expect(page).toHaveURL(/\/buscar\?q=informe&type=news/)
+})
+
 test('la agenda de actividades está disponible', async ({ page }) => {
   await page.goto('/eventos')
   await expect(page.getByRole('heading', { level: 1, name: 'Agenda de actividades' })).toBeVisible()

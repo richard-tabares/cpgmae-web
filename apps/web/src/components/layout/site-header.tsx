@@ -1,7 +1,8 @@
+import { Suspense } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { PublicSettings } from '@cpgmae/contracts/content'
-import { SearchForm } from '@/components/layout/search-form'
+import { HeaderSearch } from '@/features/search/header-search'
 import { SiteNavigation } from '@/components/layout/site-navigation'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { APP_NAME } from '@/lib/app-info'
@@ -34,7 +35,16 @@ export function SiteHeader({ items, settings }: { items: NavItem[]; settings: Pu
         <div className="flex flex-col gap-3 lg:items-end">
           <div className="flex w-full items-center gap-3 lg:justify-end">
             <div className="min-w-0 flex-1 lg:max-w-sm">
-              <SearchForm compact />
+              <Suspense
+                fallback={
+                  <div
+                    aria-hidden="true"
+                    className="min-h-11 w-full rounded-md border border-border-control bg-background"
+                  />
+                }
+              >
+                <HeaderSearch />
+              </Suspense>
             </div>
             <ThemeToggle />
           </div>
