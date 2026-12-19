@@ -34,7 +34,7 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
   const footerLinks = items.length > 0 ? items : POLICY_LINKS
 
   return (
-    <footer className="mt-16 border-t border-border bg-surface">
+    <footer className="mt-16 border-t border-border bg-footer">
       <div
         className={`mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2 ${
           socialEntries.length === 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-5'

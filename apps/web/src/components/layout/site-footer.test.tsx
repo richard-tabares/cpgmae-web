@@ -26,6 +26,7 @@ describe('SiteFooter', () => {
       />,
     )
 
+    expect(screen.getByRole('contentinfo')).toHaveClass('bg-footer')
     expect(screen.getByText('contacto@cpgmae.gov.co').closest('p')).toHaveClass('text-link')
 
     const heading = screen.getByRole('heading', { name: 'Redes' })

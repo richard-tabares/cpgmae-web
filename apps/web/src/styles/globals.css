@@ -8,10 +8,12 @@
 
 :root {
   --page-background: var(--color-background);
+  --footer-background: var(--color-neutral-100);
 }
 
 [data-portal='public'][data-theme='dark'] {
   --page-background: var(--color-surface);
+  --footer-background: var(--color-background);
 }
 
 @layer base {
@@ -58,12 +60,17 @@
 
     [data-portal='public'][data-theme='dark'] {
       --page-background: var(--color-background);
+      --footer-background: var(--color-neutral-100);
     }
   }
 }
 
 @utility bg-page {
   background-color: var(--page-background);
+}
+
+@utility bg-footer {
+  background-color: var(--footer-background);
 }
 
 @utility focus-ring {
