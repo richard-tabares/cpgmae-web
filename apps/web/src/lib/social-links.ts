@@ -1,61 +1,60 @@
-const NETWORK_LABELS: Record<string, string> = {
-  'facebook.com': 'Facebook',
-  'instagram.com': 'Instagram',
-  'x.com': 'X',
-  'twitter.com': 'X',
-  'youtube.com': 'YouTube',
-  'youtu.be': 'YouTube',
-  'linkedin.com': 'LinkedIn',
-  'tiktok.com': 'TikTok',
-}
+export const SOCIAL_NETWORKS = [
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'linkedin', label: 'LinkedIn' },
+  { id: 'youtube', label: 'YouTube' },
+  { id: 'twitter', label: 'X' },
+] as const
+
+export type SocialNetworkId = (typeof SOCIAL_NETWORKS)[number]['id']
+
+export type SocialLinksValue = Record<SocialNetworkId, string>
 
 export type SocialLinkEntry = {
-  url: string
+  network: SocialNetworkId
   label: string
-  accessibleName: string
+  url: string
 }
 
-function parseSocialUrl(url: string): URL | null {
+function emptySocialLinks(): SocialLinksValue {
+  return SOCIAL_NETWORKS.reduce(
+    (links, network) => ({ ...links, [network.id]: '' }),
+    {} as SocialLinksValue,
+  )
+}
+
+export function normalizeSocialLinks(value: SocialLinksValue): SocialLinksValue {
+  return SOCIAL_NETWORKS.reduce(
+    (links, network) => ({ ...links, [network.id]: value[network.id].trim() }),
+    {} as SocialLinksValue,
+  )
+}
+
+export function readSocialLinks(value: unknown): SocialLinksValue {
+  const links = emptySocialLinks()
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return links
+  const record = value as Record<string, unknown>
+  return SOCIAL_NETWORKS.reduce((result, network) => {
+    const raw = record[network.id]
+    if (typeof raw === 'string') result[network.id] = raw.trim()
+    return result
+  }, links)
+}
+
+function isHttpUrl(value: string): boolean {
   try {
-    const parsed = new URL(url)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
-    return parsed
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
   } catch {
-    return null
+    return false
   }
 }
 
-function normalizedHost(parsed: URL): string {
-  return parsed.hostname.replace(/^www\./i, '').toLowerCase()
-}
-
-export function socialLinkLabel(url: string): string {
-  const parsed = parseSocialUrl(url)
-  if (parsed === null) return 'Red social oficial'
-  const host = normalizedHost(parsed)
-  if (host.length === 0) return 'Red social oficial'
-  return NETWORK_LABELS[host] ?? host
-}
-
-export function socialLinkEntries(urls: string[]): SocialLinkEntry[] {
-  const base = urls.map((url) => ({ url, label: socialLinkLabel(url) }))
-  const labelCounts = new Map<string, number>()
-  for (const entry of base) {
-    labelCounts.set(entry.label, (labelCounts.get(entry.label) ?? 0) + 1)
-  }
-
-  const usedNames = new Map<string, number>()
-  return base.map((entry) => {
-    const total = labelCounts.get(entry.label) ?? 1
-    if (total === 1) {
-      return { ...entry, accessibleName: entry.label }
-    }
-
-    const parsed = parseSocialUrl(entry.url)
-    let accessibleName = `${entry.label} (${parsed === null ? 'sin URL válida' : `${normalizedHost(parsed)}${parsed.pathname === '/' ? '' : parsed.pathname}`})`
-    const used = usedNames.get(accessibleName) ?? 0
-    usedNames.set(accessibleName, used + 1)
-    if (used > 0) accessibleName = `${accessibleName} ${used + 1}`
-    return { ...entry, accessibleName }
+export function socialLinkEntries(value: unknown): SocialLinkEntry[] {
+  const links = readSocialLinks(value)
+  return SOCIAL_NETWORKS.flatMap(({ id, label }) => {
+    const url = links[id]
+    if (url.length === 0 || !isHttpUrl(url)) return []
+    return [{ network: id, label, url }]
   })
 }

@@ -9,47 +9,90 @@ vi.mock('next/image', () => ({
 }))
 
 describe('SiteFooter', () => {
-  it('muestra el nombre de cada red social en lugar del texto genérico', () => {
+  it('muestra las redes configuradas en una columna Redes con icono a la izquierda', () => {
     render(
       <SiteFooter
         items={[]}
         settings={{
-          'site.social.links': [
-            'https://www.facebook.com/cpgmae',
-            'https://www.instagram.com/cpgmae',
-          ],
+          'site.social.links': {
+            facebook: 'https://www.facebook.com/cpgmae',
+            instagram: '',
+            linkedin: 'https://www.linkedin.com/company/cpgmae',
+            youtube: 'https://www.youtube.com/@cpgmae',
+            twitter: 'https://x.com/cpgmae',
+          },
+          'site.contact.email': 'contacto@cpgmae.gov.co',
         }}
       />,
     )
 
-    const list = screen.getByRole('list', { name: 'Redes sociales oficiales' })
-    const facebook = within(list).getByRole('link', { name: 'Facebook' })
-    const instagram = within(list).getByRole('link', { name: 'Instagram' })
+    expect(screen.getByText('contacto@cpgmae.gov.co').closest('p')).toHaveClass('text-link')
 
+    const heading = screen.getByRole('heading', { name: 'Redes' })
+    const section = heading.closest('section')
+    expect(section).not.toBeNull()
+    const list = within(section as HTMLElement).getByRole('list', {
+      name: 'Redes sociales oficiales',
+    })
+
+    expect(heading.nextElementSibling).toBe(list)
+    expect(list).toHaveClass('flex-col')
+    const entitySection = screen.getByRole('heading', { name: 'CPGMAE' }).closest('section')
+    expect(entitySection).not.toBeNull()
+    expect(
+      within(entitySection as HTMLElement).queryByRole('list', {
+        name: 'Redes sociales oficiales',
+      }),
+    ).not.toBeInTheDocument()
+    const links = within(list).getAllByRole('link')
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Facebook',
+      'LinkedIn',
+      'YouTube',
+      'X',
+    ])
+
+    const facebook = within(list).getByRole('link', { name: 'Facebook' })
     expect(facebook).toHaveAttribute('href', 'https://www.facebook.com/cpgmae')
-    expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/cpgmae')
-    expect(within(list).queryByText('Red social')).not.toBeInTheDocument()
+    expect(facebook).toHaveAttribute('target', '_blank')
+    expect(facebook).toHaveAttribute('rel', 'noopener noreferrer')
+    const icon = facebook.querySelector('svg')
+    expect(icon).not.toBeNull()
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(facebook.firstElementChild).toBe(icon)
+    expect(within(list).queryByText('Instagram')).not.toBeInTheDocument()
   })
 
-  it('distingue enlaces de la misma red con nombres accesibles únicos', () => {
+  it('oculta la lista cuando no hay redes configuradas', () => {
     render(
       <SiteFooter
         items={[]}
         settings={{
-          'site.social.links': [
-            'https://facebook.com/cpgmae',
-            'https://facebook.com/cpgmae/eventos',
-          ],
+          'site.social.links': {
+            facebook: '',
+            instagram: '   ',
+            linkedin: '',
+            youtube: '',
+            twitter: '',
+          },
         }}
       />,
     )
 
-    const list = screen.getByRole('list', { name: 'Redes sociales oficiales' })
-    expect(
-      within(list).getByRole('link', { name: 'Facebook (facebook.com/cpgmae)' }),
-    ).toBeInTheDocument()
-    expect(
-      within(list).getByRole('link', { name: 'Facebook (facebook.com/cpgmae/eventos)' }),
-    ).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Redes sociales oficiales' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Redes' })).not.toBeInTheDocument()
+  })
+
+  it('oculta las URLs inválidas y las configuraciones previas no soportadas', () => {
+    render(
+      <SiteFooter
+        items={[]}
+        settings={{
+          'site.social.links': ['https://www.facebook.com/cpgmae'],
+        }}
+      />,
+    )
+
+    expect(screen.queryByRole('list', { name: 'Redes sociales oficiales' })).not.toBeInTheDocument()
   })
 })

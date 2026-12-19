@@ -1,56 +1,77 @@
 import { describe, expect, it } from 'vitest'
-import { socialLinkEntries, socialLinkLabel } from './social-links'
+import { readSocialLinks, socialLinkEntries } from './social-links'
 
-describe('socialLinkLabel', () => {
-  it('resuelve nombres de redes conocidas ignorando www y mayúsculas', () => {
-    expect(socialLinkLabel('https://www.facebook.com/CPGMAE')).toBe('Facebook')
-    expect(socialLinkLabel('https://Instagram.com/cpgmae')).toBe('Instagram')
-    expect(socialLinkLabel('https://twitter.com/cpgmae')).toBe('X')
-    expect(socialLinkLabel('https://www.youtube.com/@cpgmae')).toBe('YouTube')
+describe('readSocialLinks', () => {
+  it('normaliza las cinco redes y recorta espacios', () => {
+    expect(
+      readSocialLinks({
+        facebook: ' https://www.facebook.com/cpgmae ',
+        instagram: 'https://www.instagram.com/cpgmae',
+        linkedin: '',
+        youtube: '   ',
+        twitter: 'https://x.com/cpgmae',
+      }),
+    ).toEqual({
+      facebook: 'https://www.facebook.com/cpgmae',
+      instagram: 'https://www.instagram.com/cpgmae',
+      linkedin: '',
+      youtube: '',
+      twitter: 'https://x.com/cpgmae',
+    })
   })
 
-  it('usa el hostname cuando la red no está en el catálogo', () => {
-    expect(socialLinkLabel('https://red-social.example.org/cpgmae')).toBe(
-      'red-social.example.org',
-    )
-  })
-
-  it('devuelve una etiqueta alternativa para URLs inválidas o protocolos no web', () => {
-    expect(socialLinkLabel('no-es-una-url')).toBe('Red social oficial')
-    expect(socialLinkLabel('ftp://facebook.com/cpgmae')).toBe('Red social oficial')
+  it('completa con vacíos los objetos parciales y valores no soportados', () => {
+    const empty = {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      youtube: '',
+      twitter: '',
+    }
+    expect(readSocialLinks({ facebook: 'https://facebook.com/cpgmae' })).toEqual({
+      ...empty,
+      facebook: 'https://facebook.com/cpgmae',
+    })
+    expect(readSocialLinks(['https://facebook.com/cpgmae'])).toEqual(empty)
+    expect(readSocialLinks(undefined)).toEqual(empty)
+    expect(readSocialLinks({ tiktok: 'https://tiktok.com/@cpgmae' })).toEqual(empty)
   })
 })
 
 describe('socialLinkEntries', () => {
-  it('conserva la etiqueta visible cuando no hay destinos repetidos', () => {
-    const entries = socialLinkEntries([
-      'https://www.facebook.com/cpgmae',
-      'https://www.instagram.com/cpgmae',
-    ])
+  it('devuelve solo redes configuradas en el orden canónico', () => {
+    const entries = socialLinkEntries({
+      twitter: 'https://x.com/cpgmae',
+      youtube: 'https://www.youtube.com/@cpgmae',
+      facebook: 'https://www.facebook.com/cpgmae',
+      instagram: '',
+      linkedin: 'https://www.linkedin.com/company/cpgmae',
+    })
 
-    expect(entries.map((entry) => entry.label)).toEqual(['Facebook', 'Instagram'])
-    expect(entries.map((entry) => entry.accessibleName)).toEqual(['Facebook', 'Instagram'])
-  })
-
-  it('genera nombres accesibles distintos para enlaces con la misma red', () => {
-    const entries = socialLinkEntries([
-      'https://facebook.com/cpgmae',
-      'https://facebook.com/cpgmae/eventos',
-    ])
-
-    expect(entries.map((entry) => entry.label)).toEqual(['Facebook', 'Facebook'])
-    expect(entries.map((entry) => entry.accessibleName)).toEqual([
-      'Facebook (facebook.com/cpgmae)',
-      'Facebook (facebook.com/cpgmae/eventos)',
+    expect(entries.map((entry) => entry.label)).toEqual(['Facebook', 'LinkedIn', 'YouTube', 'X'])
+    expect(entries.map((entry) => entry.network)).toEqual([
+      'facebook',
+      'linkedin',
+      'youtube',
+      'twitter',
     ])
   })
 
-  it('garantiza nombres únicos incluso con URLs duplicadas', () => {
-    const entries = socialLinkEntries([
-      'https://facebook.com/cpgmae',
-      'https://facebook.com/cpgmae',
-    ])
+  it('oculta redes vacías, con solo espacios o con URLs no válidas', () => {
+    const entries = socialLinkEntries({
+      facebook: 'https://www.facebook.com/cpgmae',
+      instagram: '   ',
+      linkedin: 'no-es-una-url',
+      youtube: 'ftp://youtube.com/cpgmae',
+      twitter: '',
+    })
 
-    expect(new Set(entries.map((entry) => entry.accessibleName)).size).toBe(2)
+    expect(entries).toEqual([
+      {
+        network: 'facebook',
+        label: 'Facebook',
+        url: 'https://www.facebook.com/cpgmae',
+      },
+    ])
   })
 })

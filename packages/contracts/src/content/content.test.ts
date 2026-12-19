@@ -3,7 +3,7 @@ import { booleanQuerySchema, slugSchema } from './shared.js'
 import { createPageSchema, pageSectionSchema } from './pages.js'
 import { createNewsSchema } from './news.js'
 import { createMenuItemSchema, menuLocationSchema, reorderMenuItemsSchema } from './menus.js'
-import { SETTING_KEYS, updateSettingSchema } from './settings.js'
+import { SETTING_KEYS, SETTING_VALUE_SCHEMAS, updateSettingSchema } from './settings.js'
 import { createRedirectSchema } from './redirects.js'
 import { createEventSchema } from './events.js'
 import { createFaqSchema } from './faqs.js'
@@ -120,6 +120,35 @@ describe('contratos de contenido', () => {
     expect(SETTING_KEYS).toContain('site.name')
     expect(updateSettingSchema.parse({ value: true })).toEqual({ value: true })
     expect(() => updateSettingSchema.parse({})).toThrow()
+  })
+
+  it('valida las URL de redes sociales por campo', () => {
+    const socialLinksSchema = SETTING_VALUE_SCHEMAS['site.social.links']
+    const empty = {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      youtube: '',
+      twitter: '',
+    }
+    expect(socialLinksSchema.parse(empty)).toEqual(empty)
+    expect(
+      socialLinksSchema.parse({
+        ...empty,
+        facebook: 'https://www.facebook.com/cpgmae',
+        twitter: 'https://x.com/cpgmae',
+      }),
+    ).toMatchObject({
+      facebook: 'https://www.facebook.com/cpgmae',
+      twitter: 'https://x.com/cpgmae',
+    })
+    expect(() => socialLinksSchema.parse({ ...empty, instagram: 'no-es-url' })).toThrow()
+    expect(() =>
+      socialLinksSchema.parse({ ...empty, youtube: 'ftp://youtube.com/cpgmae' }),
+    ).toThrow()
+    expect(() =>
+      socialLinksSchema.parse({ ...empty, tiktok: 'https://tiktok.com/@cpgmae' }),
+    ).toThrow()
   })
 
   it('valida redirecciones, eventos, FAQ y galerías auxiliares', () => {

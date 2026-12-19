@@ -16,6 +16,7 @@ export { Radio } from './radio'
 export { RadioGroup } from './radio-group'
 export { Select } from './select'
 export { Skeleton } from './skeleton'
+export { SocialNetworkIcon } from './social-network-icon'
 export { Spinner } from './spinner'
 export {
   Table,

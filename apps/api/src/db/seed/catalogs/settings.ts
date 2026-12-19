@@ -58,7 +58,13 @@ export const INITIAL_SETTINGS = [
   },
   {
     key: 'site.social.links',
-    value: [],
+    value: {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      youtube: '',
+      twitter: '',
+    },
     scope: 'public',
     description: 'Redes sociales oficiales.',
   },

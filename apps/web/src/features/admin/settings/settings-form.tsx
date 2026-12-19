@@ -2,17 +2,22 @@
 
 import { useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { settingResponseSchema, type Setting } from '@cpgmae/contracts/content'
 import {
-  Alert,
-  Button,
-  Checkbox,
-  TextField,
-  Textarea,
-  useToast,
-} from '@/components/ui'
+  SETTING_VALUE_SCHEMAS,
+  settingResponseSchema,
+  type Setting,
+} from '@cpgmae/contracts/content'
+import { Alert, Button, Checkbox, TextField, Textarea, useToast } from '@/components/ui'
 import { adminMutate } from '@/features/admin/client'
 import { toUserMessage } from '@/lib/api/errors'
+import {
+  normalizeSocialLinks,
+  readSocialLinks,
+  SOCIAL_NETWORKS,
+  type SocialLinksValue,
+  type SocialNetworkId,
+} from '@/lib/social-links'
+import { SocialLinksFields, type SocialLinkErrors } from './social-links-fields'
 
 const LABELS: Record<string, string> = {
   'site.name': 'Nombre del sitio',
@@ -23,7 +28,6 @@ const LABELS: Record<string, string> = {
   'site.contact.schedule': 'Horario de atención',
   'site.contact.corruptionLine': 'Línea anticorrupción',
   'site.contact.address': 'Dirección',
-  'site.social.links': 'Redes sociales (una URL por línea)',
   'site.footer.text': 'Texto del pie de página',
   'site.policies.terms': 'URL de términos y condiciones',
   'site.policies.privacy': 'URL de política de privacidad',
@@ -65,13 +69,17 @@ const GROUPS: Array<{ title: string; keys: string[] }> = [
 type FormState = {
   text: Record<string, string>
   bool: Record<string, boolean>
+  social: SocialLinksValue
 }
 
 function buildInitial(settings: Setting[]): FormState {
   const text: Record<string, string> = {}
   const bool: Record<string, boolean> = {}
+  let social = readSocialLinks(undefined)
   for (const setting of settings) {
-    if (typeof setting.value === 'boolean') {
+    if (setting.key === 'site.social.links') {
+      social = readSocialLinks(setting.value)
+    } else if (typeof setting.value === 'boolean') {
       bool[setting.key] = setting.value
     } else if (Array.isArray(setting.value)) {
       text[setting.key] = setting.value.map((item) => String(item)).join('\n')
@@ -83,18 +91,13 @@ function buildInitial(settings: Setting[]): FormState {
       text[setting.key] = JSON.stringify(setting.value)
     }
   }
-  return { text, bool }
+  return { text, bool, social }
 }
 
 function serialize(key: string, state: FormState): unknown {
   if (key === 'site.maintenance.enabled') return state.bool[key] ?? false
+  if (key === 'site.social.links') return normalizeSocialLinks(state.social)
   const raw = state.text[key] ?? ''
-  if (key === 'site.social.links') {
-    return raw
-      .split('\n')
-      .map((value) => value.trim())
-      .filter((value) => value.length > 0)
-  }
   if (key === 'pqrsd.retention_years') {
     return raw.trim().length === 0 ? Number.NaN : Number(raw)
   }
@@ -106,13 +109,12 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
   const { toast } = useToast()
   const [state, setState] = useState<FormState>(() => buildInitial(settings))
   const [formError, setFormError] = useState<string | null>(null)
+  const [socialErrors, setSocialErrors] = useState<SocialLinkErrors>({})
   const [loading, setLoading] = useState(false)
   const initial = useMemo(() => buildInitial(settings), [settings])
 
   const knownKeys = new Set(GROUPS.flatMap((group) => group.keys))
-  const extraKeys = settings
-    .map((setting) => setting.key)
-    .filter((key) => !knownKeys.has(key))
+  const extraKeys = settings.map((setting) => setting.key).filter((key) => !knownKeys.has(key))
   const groups =
     extraKeys.length === 0
       ? GROUPS
@@ -126,6 +128,19 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
     setState((current) => ({ ...current, bool: { ...current.bool, [key]: value } }))
   }
 
+  function setSocial(network: SocialNetworkId, value: string) {
+    setState((current) => ({
+      ...current,
+      social: { ...current.social, [network]: value },
+    }))
+    setSocialErrors((current) => {
+      if (!(network in current)) return current
+      const next = { ...current }
+      delete next[network]
+      return next
+    })
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError(null)
@@ -134,6 +149,24 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
       const next = serialize(setting.key, state)
       return JSON.stringify(next) !== JSON.stringify(serialize(setting.key, initial))
     })
+
+    if (changed.some((setting) => setting.key === 'site.social.links')) {
+      const value = serialize('site.social.links', state)
+      const result = SETTING_VALUE_SCHEMAS['site.social.links'].safeParse(value)
+      if (!result.success) {
+        const errors: SocialLinkErrors = {}
+        for (const issue of result.error.issues) {
+          const network = SOCIAL_NETWORKS.find((item) => item.id === String(issue.path[0]))?.id
+          if (network !== undefined) {
+            errors[network] = 'Ingresa una URL HTTP o HTTPS válida o deja el campo vacío.'
+          }
+        }
+        setSocialErrors(errors)
+        setFormError('Revisa las URLs de redes sociales.')
+        return
+      }
+      setSocialErrors({})
+    }
 
     if (changed.some((setting) => setting.key === 'pqrsd.retention_years')) {
       const value = serialize('pqrsd.retention_years', state)
@@ -153,12 +186,7 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
       for (const setting of changed) {
         const value = serialize(setting.key, state)
         await adminMutate((api, headers) =>
-          api.put(
-            `/admin/settings/${setting.key}`,
-            { value },
-            settingResponseSchema,
-            { headers },
-          ),
+          api.put(`/admin/settings/${setting.key}`, { value }, settingResponseSchema, { headers }),
         )
       }
       toast({ title: 'Configuración guardada', variant: 'success' })
@@ -174,6 +202,17 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
     const label = LABELS[setting.key] ?? setting.key
     const description = setting.description ?? undefined
 
+    if (setting.key === 'site.social.links') {
+      return (
+        <SocialLinksFields
+          key={setting.key}
+          value={state.social}
+          errors={socialErrors}
+          onChange={setSocial}
+        />
+      )
+    }
+
     if (setting.key === 'site.maintenance.enabled') {
       return (
         <Checkbox
@@ -187,7 +226,7 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
       )
     }
 
-    if (setting.key === 'site.social.links' || setting.key === 'site.footer.text') {
+    if (setting.key === 'site.footer.text') {
       return (
         <Textarea
           key={setting.key}

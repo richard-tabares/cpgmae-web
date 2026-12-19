@@ -4,15 +4,16 @@ import Link from 'next/link'
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import type { PublicSettings } from '@cpgmae/contracts/content'
 import { Icon } from '@/components/ui/icon'
+import { SocialNetworkIcon } from '@/components/ui/social-network-icon'
 import { APP_NAME } from '@/lib/app-info'
-import { readStringArraySetting, readStringSetting } from '@/features/layout/api'
+import { readStringSetting } from '@/features/layout/api'
 import type { NavItem } from '@/lib/navigation'
 import { POLICY_LINKS, TRANSPARENCY_SECTION_LINKS } from '@/lib/navigation'
 import { socialLinkEntries } from '@/lib/social-links'
 
 function ContactLine({ icon, children }: { icon: typeof Mail; children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 font-body text-body">
+    <p className="flex items-start gap-2 font-body text-body text-link">
       <Icon icon={icon} decorative size="sm" className="mt-1 shrink-0" />
       <span>{children}</span>
     </p>
@@ -28,27 +29,21 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
   const address = readStringSetting(settings, 'site.contact.address')
   const schedule = readStringSetting(settings, 'site.contact.schedule')
   const corruptionLine = readStringSetting(settings, 'site.contact.corruptionLine')
-  const socialLinks = readStringArraySetting(settings, 'site.social.links')
-  const socialEntries = socialLinkEntries(socialLinks)
+  const socialEntries = socialLinkEntries(settings['site.social.links'])
   const footerText = readStringSetting(settings, 'site.footer.text')
   const footerLinks = items.length > 0 ? items : POLICY_LINKS
 
   return (
     <footer className="mt-16 border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={`mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2 ${
+          socialEntries.length === 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-5'
+        }`}
+      >
         <section aria-labelledby="footer-entidad" className="flex flex-col gap-3">
           <h2 id="footer-entidad" className="font-heading text-h3 font-bold text-foreground">
             {siteName}
           </h2>
-          <span className="inline-flex w-fit items-center justify-center rounded-md bg-neutral-0 p-1">
-            <Image
-              src="/assets/marca-colombia/logo-marca-pais.png"
-              alt="Marca Colombia"
-              width={120}
-              height={60}
-              className="h-auto w-28"
-            />
-          </span>
           {address === undefined ? null : <ContactLine icon={MapPin}>{address}</ContactLine>}
           {phone === undefined ? null : <ContactLine icon={Phone}>{phone}</ContactLine>}
           {phoneSecondary === undefined ? null : (
@@ -113,28 +108,33 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
               </li>
             ))}
           </ul>
-          {socialEntries.length === 0 ? null : (
-            <ul className="flex flex-wrap gap-2" aria-label="Redes sociales oficiales">
-              {socialEntries.map(({ url, label, accessibleName }) => (
-                <li key={url}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={accessibleName === label ? undefined : accessibleName}
-                    className="inline-flex min-h-11 items-center gap-1 font-body text-body text-link hover:underline"
-                  >
-                    {label}
-                    <Icon icon={ExternalLink} decorative size="sm" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
           {footerText === undefined ? null : (
             <p className="font-body text-body text-muted">{footerText}</p>
           )}
         </div>
+
+        {socialEntries.length === 0 ? null : (
+          <section aria-labelledby="footer-redes" className="flex flex-col gap-2">
+            <h2 id="footer-redes" className="font-heading text-h3 font-bold text-foreground">
+              Redes
+            </h2>
+            <ul className="flex flex-col items-start gap-1" aria-label="Redes sociales oficiales">
+              {socialEntries.map(({ network, label, url }) => (
+                <li key={network}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 font-body text-body text-link hover:underline"
+                  >
+                    <SocialNetworkIcon network={network} className="size-5 shrink-0" />
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       <div className="border-t border-border">

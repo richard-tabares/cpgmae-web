@@ -29,6 +29,18 @@ function setup() {
       value: false,
       scope: 'private',
     }),
+    settingRow({
+      id: '323e4567-e89b-42d3-a456-426614174000',
+      key: 'site.social.links',
+      value: {
+        facebook: '',
+        instagram: '',
+        linkedin: '',
+        youtube: '',
+        twitter: '',
+      },
+      scope: 'public',
+    }),
   ]
   const repository = {
     list: vi.fn(async (filters: { publicOnly?: boolean }) =>
@@ -51,8 +63,35 @@ function setup() {
 describe('servicio de configuración', () => {
   it('lista la configuración administrativa y oculta la privada en público', async () => {
     const { service } = setup()
-    expect((await service.listAdmin()).items).toHaveLength(2)
-    expect(await service.getPublic()).toEqual({ 'site.name': 'CPGMAE' })
+    expect((await service.listAdmin()).items).toHaveLength(3)
+    expect(await service.getPublic()).toEqual({
+      'site.name': 'CPGMAE',
+      'site.social.links': {
+        facebook: '',
+        instagram: '',
+        linkedin: '',
+        youtube: '',
+        twitter: '',
+      },
+    })
+  })
+
+  it('valida y guarda las redes sociales por campo', async () => {
+    const { service, repository } = setup()
+    const value = {
+      facebook: 'https://www.facebook.com/cpgmae',
+      instagram: '',
+      linkedin: '',
+      youtube: '',
+      twitter: 'https://x.com/cpgmae',
+    }
+    await expect(service.update('site.social.links', { value }, actor)).resolves.toMatchObject({
+      value,
+    })
+    await expect(
+      service.update('site.social.links', { value: { ...value, facebook: 'no-es-url' } }, actor),
+    ).rejects.toThrow('tipo')
+    expect(repository.update).toHaveBeenCalledTimes(1)
   })
 
   it('valida el tipo del valor antes de guardar', async () => {

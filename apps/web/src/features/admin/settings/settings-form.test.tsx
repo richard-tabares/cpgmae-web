@@ -43,14 +43,20 @@ const settings: Setting[] = [
   setting({
     id: '423e4567-e89b-42d3-a456-426614174000',
     key: 'site.social.links',
-    value: ['https://example.test'],
+    value: {
+      facebook: '',
+      instagram: '',
+      linkedin: '',
+      youtube: '',
+      twitter: 'https://x.com/cpgmae',
+    },
   }),
 ]
 
-function renderForm() {
+function renderForm(customSettings: Setting[] = settings) {
   return render(
     <ToastProvider>
-      <SettingsForm settings={settings} />
+      <SettingsForm settings={customSettings} />
     </ToastProvider>,
   )
 }
@@ -63,8 +69,8 @@ describe('SettingsForm', () => {
   it('guarda solo los valores modificados', async () => {
     const user = userEvent.setup()
     const put = vi.fn(() => Promise.resolve({ data: {}, meta: {} }))
-    mocks.adminMutate.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ put }, {}),
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ put }, {}),
     )
 
     renderForm()
@@ -87,8 +93,8 @@ describe('SettingsForm', () => {
   it('convierte la casilla de mantenimiento y los años', async () => {
     const user = userEvent.setup()
     const put = vi.fn(() => Promise.resolve({ data: {}, meta: {} }))
-    mocks.adminMutate.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ put }, {}),
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ put }, {}),
     )
 
     renderForm()
@@ -111,5 +117,68 @@ describe('SettingsForm', () => {
       expect.anything(),
       expect.objectContaining({ headers: {} }),
     )
+  })
+
+  it('muestra cinco campos de redes y guarda un único objeto', async () => {
+    const user = userEvent.setup()
+    const put = vi.fn(() => Promise.resolve({ data: {}, meta: {} }))
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ put }, {}),
+    )
+
+    renderForm()
+
+    for (const label of ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'X']) {
+      expect(screen.getByLabelText(label)).toBeInTheDocument()
+    }
+
+    await user.type(screen.getByLabelText('Facebook'), 'https://facebook.com/cpgmae')
+    await user.type(screen.getByLabelText('LinkedIn'), 'https://linkedin.com/company/cpgmae')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(put).toHaveBeenCalledTimes(1)
+    expect(put).toHaveBeenCalledWith(
+      '/admin/settings/site.social.links',
+      {
+        value: {
+          facebook: 'https://facebook.com/cpgmae',
+          instagram: '',
+          linkedin: 'https://linkedin.com/company/cpgmae',
+          youtube: '',
+          twitter: 'https://x.com/cpgmae',
+        },
+      },
+      expect.anything(),
+      expect.objectContaining({ headers: {} }),
+    )
+  })
+
+  it('rechaza URLs inválidas sin guardar cambios', async () => {
+    const user = userEvent.setup()
+
+    renderForm()
+
+    await user.type(screen.getByLabelText('Instagram'), 'no-es-url')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(mocks.adminMutate).not.toHaveBeenCalled()
+    expect(screen.getByText('Revisa las URLs de redes sociales.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Ingresa una URL HTTP o HTTPS válida o deja el campo vacío.'),
+    ).toBeInTheDocument()
+  })
+
+  it('trata como vacía una configuración previa en formato de arreglo', () => {
+    const legacySettings = settings.map((item) =>
+      item.key === 'site.social.links'
+        ? { ...item, value: ['https://www.facebook.com/cpgmae'] }
+        : item,
+    )
+
+    renderForm(legacySettings)
+
+    for (const label of ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'X']) {
+      expect(screen.getByLabelText(label)).toHaveValue('')
+    }
   })
 })

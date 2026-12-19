@@ -7,6 +7,16 @@ const emptyOrHttpUrlSchema = z.union([
   z.url().refine((value) => /^https?:\/\//i.test(value), 'Usa una URL HTTP o HTTPS.'),
 ])
 
+const socialLinksSettingSchema = z
+  .object({
+    facebook: emptyOrHttpUrlSchema,
+    instagram: emptyOrHttpUrlSchema,
+    linkedin: emptyOrHttpUrlSchema,
+    youtube: emptyOrHttpUrlSchema,
+    twitter: emptyOrHttpUrlSchema,
+  })
+  .strict()
+
 export const SETTING_VALUE_SCHEMAS = {
   'site.name': z.string().trim().min(1).max(200),
   'site.contact.email': z.union([z.literal(''), z.email()]),
@@ -16,9 +26,7 @@ export const SETTING_VALUE_SCHEMAS = {
   'site.contact.schedule': z.string().trim().max(200),
   'site.contact.corruptionLine': z.string().trim().max(100),
   'site.contact.address': z.string().trim().max(500),
-  'site.social.links': z.array(
-    z.url().refine((value) => /^https?:\/\//i.test(value), 'Usa una URL HTTP o HTTPS.'),
-  ),
+  'site.social.links': socialLinksSettingSchema,
   'site.footer.text': z.string().max(2000),
   'site.policies.terms': emptyOrHttpUrlSchema,
   'site.policies.privacy': emptyOrHttpUrlSchema,
