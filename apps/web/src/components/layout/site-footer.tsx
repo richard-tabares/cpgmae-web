@@ -135,7 +135,16 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
       </div>
 
       <div className="border-t border-border">
-        {/* <div className="bg-gov-blue text-inverse">
+        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4 py-6">
+          {TRANSPARENCY_SECTION_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="font-body text-body text-muted hover:underline">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="bg-gov-blue text-inverse">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:flex-row md:items-center md:justify-between">
             <a
               href="https://www.gov.co"
@@ -155,16 +164,7 @@ export function SiteFooter({ items, settings }: { items: NavItem[]; settings: Pu
               © {new Date().getFullYear()} {siteName}. Todos los derechos reservados.
             </p>
           </div>
-        </div> */}
-        <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4 py-6">
-          {TRANSPARENCY_SECTION_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="font-body text-body text-muted hover:underline">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        </div>
       </div>
     </footer>
   )

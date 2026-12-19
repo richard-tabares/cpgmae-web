@@ -3,11 +3,11 @@
 - [] 
 
 ## Portal web
-- [] Vamos a modificar la barra de búsqueda en el portal. Cuando yo dé clic en el campo de búsqueda, debe abrir desde arriba a deslizar una especie de modal encima, el cual traiga todos los campos de búsqueda y sus filtros que no navegue a buscar solo navega a buscar cuando le damos buscar.
 
 # En progeso
 
 # Finalizadas
+- [x] Vamos a modificar la barra de búsqueda en el portal. Cuando yo dé clic en el campo de búsqueda, debe abrir desde arriba a deslizar una especie de modal encima, el cual traiga todos los campos de búsqueda y sus filtros que no navegue a buscar solo navega a buscar cuando le damos buscar.
 - [x] La sección de transparencia debe verse tipo acordeón. Dentro del acordeón debe estar cada uno de sus ítems que tenga agregados. No se deben de ver como cards, sino como tipo acordeón. si le doy click encima se expande el contenido y los demás puntos se contraen y cada que le da algún punto se va a expandir y los demás se contraen
 - [x] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.
 - [x] El campo de búsqueda de la página debe buscar por coincidencia en la palabra, no por exactitud.

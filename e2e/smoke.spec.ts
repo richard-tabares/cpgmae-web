@@ -52,12 +52,20 @@ test('el menú de escritorio se despliega con hover y se cierra al salir', async
   await expect(child).toBeHidden()
 })
 
-test('la barra y la franja GOV.CO no se muestran', async ({ page }) => {
+test('la franja GOV.CO se muestra en el footer y no en el header', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByText('Portal institucional')).toHaveCount(0)
-  await expect(page.locator('div.bg-gov-blue')).toHaveCount(0)
-  await expect(page.getByRole('contentinfo')).toBeVisible()
+  const footer = page.getByRole('contentinfo')
+  const banner = page.getByRole('banner')
+  const govCoLinks = page.getByRole('link', {
+    name: 'GOV.CO, Portal Único del Estado colombiano',
+  })
+  await expect(govCoLinks).toHaveCount(1)
+  await expect(govCoLinks).toHaveAttribute('href', 'https://www.gov.co')
+  await expect(page.locator('div.bg-gov-blue')).toHaveCount(1)
+  await expect(footer.locator('div.bg-gov-blue')).toHaveCount(1)
+  await expect(banner.locator('div.bg-gov-blue')).toHaveCount(0)
+  await expect(footer).toContainText('Todos los derechos reservados')
 })
 
 test('el menú móvil muestra las secciones y sus opciones', async ({ page }) => {
