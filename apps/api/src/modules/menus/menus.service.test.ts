@@ -168,6 +168,43 @@ describe('servicio de menús', () => {
       actor,
     )
     expect(item.warnings).toHaveLength(2)
+
+    repository.isRegisteredUrl.mockReset()
+    repository.isRegisteredUrl.mockResolvedValue(false)
+
+    for (const url of ['/atencion-y-servicios', '/planes-y-proyectos', '/buscar', '/politicas/privacidad']) {
+      await expect(
+        service.createItem(
+          MENU_ID,
+          {
+            label: url,
+            linkType: 'internal',
+            url,
+            target: '_self',
+            position: 0,
+            visible: true,
+          },
+          actor,
+        ),
+      ).resolves.toMatchObject({ url })
+    }
+
+    for (const url of ['/atencion', '/busqueda']) {
+      await expect(
+        service.createItem(
+          MENU_ID,
+          {
+            label: url,
+            linkType: 'internal',
+            url,
+            target: '_self',
+            position: 0,
+            visible: true,
+          },
+          actor,
+        ),
+      ).rejects.toThrow('registro')
+    }
   })
 
   it('valida padre del mismo menú y evita ciclos', async () => {

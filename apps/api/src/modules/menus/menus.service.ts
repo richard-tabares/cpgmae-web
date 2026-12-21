@@ -1,3 +1,4 @@
+import { isKnownPublicRoute } from '@cpgmae/contracts/content'
 import type {
   CreateMenuInput,
   CreateMenuItemInput,
@@ -18,16 +19,6 @@ import type { createMenusRepository } from './menus.repository.js'
 type MenusRepository = ReturnType<typeof createMenusRepository>
 type MenuRow = NonNullable<Awaited<ReturnType<MenusRepository['findById']>>>
 type MenuItemRow = NonNullable<Awaited<ReturnType<MenusRepository['findItemById']>>>
-
-const BASE_INTERNAL_ROUTES = new Set([
-  '/',
-  '/noticias',
-  '/transparencia',
-  '/atencion',
-  '/participa',
-  '/datos-abiertos',
-  '/busqueda',
-])
 
 export function createMenusService({
   repository,
@@ -122,8 +113,7 @@ export function createMenusService({
       if (!url.startsWith('/') || url.startsWith('//')) {
         throw new AppError('VALIDATION_ERROR', 'El enlace interno debe ser una ruta del sitio.')
       }
-      const knownBaseRoute = BASE_INTERNAL_ROUTES.has(url)
-      if (!knownBaseRoute && !(await repository.isRegisteredUrl(url))) {
+      if (!isKnownPublicRoute(url) && !(await repository.isRegisteredUrl(url))) {
         throw new AppError(
           'VALIDATION_ERROR',
           'El enlace interno no existe en el registro de URLs.',

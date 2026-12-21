@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { createEnvelopeSchema } from '../common/envelope.js'
 import { paginationMetaSchema, paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
+import { PAGE_SECTION_LABELS } from '../content/routes.js'
 
 export const SEARCH_CONTENT_TYPES = [
   'page',
@@ -20,16 +21,9 @@ export const SEARCH_CONTENT_TYPES = [
 ] as const
 
 export const SEARCH_SECTION_NAMES = {
+  ...PAGE_SECTION_LABELS,
   noticias: 'Noticias',
-  institucional: 'Institucional',
-  transparencia: 'Transparencia',
-  atencion: 'Atención a la ciudadanía',
-  participa: 'Participación',
-  planes: 'Planes',
   planeacion: 'Planeación, presupuesto e informes',
-  'datos-abiertos': 'Datos abiertos',
-  politicas: 'Políticas',
-  otra: 'Otra',
   normatividad: 'Normatividad',
   contratacion: 'Contratación',
 } as const

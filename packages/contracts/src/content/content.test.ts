@@ -27,6 +27,10 @@ describe('contratos de contenido', () => {
 
   it('valida secciones y páginas', () => {
     expect(pageSectionSchema.parse('transparencia')).toBe('transparencia')
+    expect(pageSectionSchema.parse('atencion-y-servicios')).toBe('atencion-y-servicios')
+    expect(pageSectionSchema.parse('planes-y-proyectos')).toBe('planes-y-proyectos')
+    expect(() => pageSectionSchema.parse('atencion')).toThrow()
+    expect(() => pageSectionSchema.parse('planes')).toThrow()
     expect(() => pageSectionSchema.parse('otra-seccion')).toThrow()
     expect(
       createPageSchema.parse({

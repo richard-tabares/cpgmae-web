@@ -130,13 +130,13 @@ describe('servicio de páginas', () => {
 
   it('actualiza el slug y crea la redirección después de liberar la URL', async () => {
     const { service, repository } = setup()
-    const page = await service.update(PAGE_ID, { slug: 'quienes-somos' }, actor)
+    const page = await service.update(PAGE_ID, { slug: 'nueva-ruta' }, actor)
 
-    expect(page.slug).toBe('quienes-somos')
+    expect(page.slug).toBe('nueva-ruta')
     expect(repository.update).toHaveBeenCalled()
     expect(repository.createRedirect).toHaveBeenCalledWith(
       '/institucional/institucional',
-      '/institucional/quienes-somos',
+      '/institucional/nueva-ruta',
     )
     expect(repository.update.mock.invocationCallOrder[0]).toBeLessThan(
       repository.createRedirect.mock.invocationCallOrder[0] ?? 0,
@@ -149,6 +149,15 @@ describe('servicio de páginas', () => {
     await expect(service.create(input, actor)).rejects.toThrow('reservada')
 
     repository.isUrlReserved.mockResolvedValue(false)
+    await expect(
+      service.create({ ...input, slug: 'directorio', section: 'institucional' }, actor),
+    ).rejects.toThrow('/institucional/directorio está reservada')
+    await expect(
+      service.create({ ...input, slug: 'normatividad', section: 'transparencia' }, actor),
+    ).rejects.toThrow('/transparencia/normatividad está reservada')
+    await expect(
+      service.create({ ...input, slug: 'horarios', section: 'atencion-y-servicios' }, actor),
+    ).resolves.toMatchObject({ url: '/atencion-y-servicios/horarios' })
     repository.findById.mockResolvedValueOnce(pageRow({ deletedAt: new Date() }))
     repository.slugExists.mockResolvedValue(true)
     await expect(service.restore(PAGE_ID, actor)).rejects.toThrow('reasignada')
@@ -185,7 +194,7 @@ describe('servicio de páginas', () => {
       PAGE_ID,
       {
         title: 'Nuevo título',
-        section: 'atencion',
+        section: 'atencion-y-servicios',
         excerpt: 'Resumen',
         bodyHtml: '<h2>Nuevo</h2><p>Texto</p>',
         metaTitle: 'Meta',
@@ -194,11 +203,11 @@ describe('servicio de páginas', () => {
       },
       actor,
     )
-    expect(updated.url).toBe('/atencion/institucional')
+    expect(updated.url).toBe('/atencion-y-servicios/institucional')
     expect(updated.status).toBe('scheduled')
     expect(repository.createRedirect).toHaveBeenCalledWith(
       '/institucional/institucional',
-      '/atencion/institucional',
+      '/atencion-y-servicios/institucional',
     )
 
     repository.findById.mockResolvedValueOnce(pageRow({ deletedAt: new Date() }))

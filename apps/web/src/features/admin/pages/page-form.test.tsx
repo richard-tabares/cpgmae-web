@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Page } from '@cpgmae/contracts/content'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -50,6 +50,32 @@ describe('PageForm', () => {
     await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
 
     expect(screen.getByLabelText('Slug (obligatorio)')).toHaveValue('mi-pagina-de-prueba')
+  })
+
+  it('muestra las secciones alineadas con las rutas públicas', async () => {
+    const user = userEvent.setup()
+    const post = vi.fn(() => Promise.resolve({ data: { id: 'p1' }, meta: {} }))
+    mocks.adminMutate.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ post, patch: vi.fn() }, {}),
+    )
+
+    renderForm()
+    const select = screen.getByLabelText(/Sección/)
+    within(select).getByRole('option', { name: 'Atención y Servicios' })
+    within(select).getByRole('option', { name: 'Planes y Proyectos' })
+    expect(within(select).queryByRole('option', { name: 'Atención y servicios' })).toBeNull()
+
+    await user.type(screen.getByLabelText('Título (obligatorio)'), 'Horarios de atención')
+    await user.selectOptions(select, 'atencion-y-servicios')
+    await user.type(screen.getByLabelText('Cuerpo (obligatorio)'), '<p>Contenido</p>')
+    await user.click(screen.getByRole('button', { name: 'Crear página' }))
+
+    expect(post).toHaveBeenCalledWith(
+      '/admin/pages',
+      expect.objectContaining({ section: 'atencion-y-servicios' }),
+      expect.anything(),
+      expect.objectContaining({ headers: {} }),
+    )
   })
 
   it('crea la página y navega al listado', async () => {

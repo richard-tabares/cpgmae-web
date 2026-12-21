@@ -31,6 +31,8 @@ describe('catálogo de etiquetas', () => {
     expect(searchSectionLabel('info-entidad')).toBe('Información de la entidad')
     expect(searchSectionLabel('noticias')).toBe('Noticias')
     expect(searchSectionLabel('planeacion')).toBe('Planeación, presupuesto e informes')
+    expect(searchSectionLabel('atencion-y-servicios')).toBe('Atención y Servicios')
+    expect(searchSectionLabel('planes-y-proyectos')).toBe('Planes y Proyectos')
     expect(SEARCH_SECTION_LABELS['grupos-interes']).toBe(
       'Información específica para grupos de interés',
     )

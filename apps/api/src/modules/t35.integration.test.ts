@@ -115,7 +115,7 @@ describe('menús, configuración, redirecciones, eventos, FAQ y galerías', () =
         {
           label: 'Contacto',
           linkType: 'internal',
-          url: '/atencion',
+          url: '/atencion-y-servicios',
           target: '_self',
           position: 0,
           visible: true,

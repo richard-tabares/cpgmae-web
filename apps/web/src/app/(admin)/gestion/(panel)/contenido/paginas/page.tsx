@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { PAGE_SECTIONS, pageListResponseSchema } from '@cpgmae/contracts/content'
+import {
+  PAGE_SECTION_LABELS,
+  PAGE_SECTIONS,
+  pageListResponseSchema,
+} from '@cpgmae/contracts/content'
 import {
   Alert,
   EmptyState,
@@ -26,17 +30,6 @@ export const metadata: Metadata = {
 }
 
 const BASE_PATH = '/gestion/contenido/paginas'
-
-const SECTION_LABELS: Record<string, string> = {
-  institucional: 'Institucional',
-  transparencia: 'Transparencia',
-  atencion: 'Atención y servicios',
-  participa: 'Participa',
-  planes: 'Planes y proyectos',
-  'datos-abiertos': 'Datos abiertos',
-  politicas: 'Políticas',
-  otra: 'Otra',
-}
 
 const dateFormatter = new Intl.DateTimeFormat('es-CO', {
   dateStyle: 'medium',
@@ -108,7 +101,7 @@ export default async function PagesPage({
               { value: '', label: 'Todas' },
               ...PAGE_SECTIONS.map((value) => ({
                 value,
-                label: SECTION_LABELS[value] ?? value,
+                label: PAGE_SECTION_LABELS[value],
               })),
             ],
           },
@@ -158,7 +151,7 @@ export default async function PagesPage({
                   <span className="font-semibold">{item.title}</span>
                   <span className="block text-muted">{item.url}</span>
                 </TableCell>
-                <TableCell>{SECTION_LABELS[item.section] ?? item.section}</TableCell>
+                <TableCell>{PAGE_SECTION_LABELS[item.section] ?? item.section}</TableCell>
                 <TableCell>
                   <StatusBadge status={item.status} deleted={item.deletedAt !== null} />
                 </TableCell>

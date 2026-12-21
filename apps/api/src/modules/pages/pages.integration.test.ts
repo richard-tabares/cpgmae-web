@@ -295,4 +295,39 @@ describe('páginas y noticias', () => {
       await expect(mediaService.delete(first.id, actor)).resolves.toBeUndefined()
     })
   })
+
+  it('alinea la URL de páginas con las secciones reales y rechaza rutas reservadas', async () => {
+    await withRollbackTransaction(async (db) => {
+      const [user] = await db
+        .insert(schema.users)
+        .values({ name: 'Editor', email: 'editor-pages-sections@example.test' })
+        .returning({ id: schema.users.id })
+      if (user === undefined) throw new Error('No se creó el usuario.')
+
+      const { pages } = services(db)
+      const actor = { userId: user.id }
+      const page = await pages.create(
+        {
+          title: 'Horarios de atención',
+          slug: 'horarios-de-atencion',
+          section: 'atencion-y-servicios',
+          bodyHtml: '<p>Lunes a viernes.</p>',
+        },
+        actor,
+      )
+      expect(page.url).toBe('/atencion-y-servicios/horarios-de-atencion')
+
+      await expect(
+        pages.create(
+          {
+            title: 'Directorio duplicado',
+            slug: 'directorio',
+            section: 'institucional',
+            bodyHtml: '<p>No permitido.</p>',
+          },
+          actor,
+        ),
+      ).rejects.toThrow('reservada por una sección')
+    })
+  })
 })

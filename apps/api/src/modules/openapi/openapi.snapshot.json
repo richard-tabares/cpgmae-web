@@ -7563,9 +7563,9 @@
         "enum": [
           "institucional",
           "transparencia",
-          "atencion",
+          "atencion-y-servicios",
           "participa",
-          "planes",
+          "planes-y-proyectos",
           "datos-abiertos",
           "politicas",
           "otra"

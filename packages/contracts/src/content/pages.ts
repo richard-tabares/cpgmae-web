@@ -4,17 +4,7 @@ import { paginationQuerySchema } from '../common/pagination.js'
 import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
 import { contentDocumentSchema, contentDocumentsInputSchema } from './attachments.js'
 import { booleanQuerySchema, contentStatusSchema, slugSchema } from './shared.js'
-
-export const PAGE_SECTIONS = [
-  'institucional',
-  'transparencia',
-  'atencion',
-  'participa',
-  'planes',
-  'datos-abiertos',
-  'politicas',
-  'otra',
-] as const
+import { PAGE_SECTIONS } from './routes.js'
 
 export const pageSectionSchema = z.enum(PAGE_SECTIONS)
 
@@ -88,4 +78,3 @@ export type PageListQuery = z.infer<typeof pageListQuerySchema>
 export type PublicPageListQuery = z.infer<typeof publicPageListQuerySchema>
 export type CreatePageInput = z.infer<typeof createPageSchema>
 export type UpdatePageInput = z.infer<typeof updatePageSchema>
-export type PageSection = z.infer<typeof pageSectionSchema>

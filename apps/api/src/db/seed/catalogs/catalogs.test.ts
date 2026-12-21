@@ -1,3 +1,4 @@
+import { isKnownPublicRoute } from '@cpgmae/contracts/content'
 import { describe, expect, it } from 'vitest'
 import { INITIAL_SETTINGS, NAVIGATION_MENUS, TRANSPARENCY_SECTIONS } from './index.js'
 import { navigationItemsFor } from './navigation.js'
@@ -57,6 +58,7 @@ describe('catálogos de fase 2', () => {
       const keys = new Set(menu.items.map((item) => item.key))
       for (const item of menu.items) {
         expect(item.url.startsWith('/')).toBe(true)
+        expect(isKnownPublicRoute(item.url)).toBe(true)
         if (item.parentKey !== null) {
           expect(keys.has(item.parentKey)).toBe(true)
         }

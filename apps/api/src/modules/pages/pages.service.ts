@@ -1,10 +1,11 @@
-import type {
-  ContentDocument,
-  CreatePageInput,
-  Page,
-  PageListQuery,
-  PublicPageListQuery,
-  UpdatePageInput,
+import {
+  isReservedPageSlug,
+  type ContentDocument,
+  type CreatePageInput,
+  type Page,
+  type PageListQuery,
+  type PublicPageListQuery,
+  type UpdatePageInput,
 } from '@cpgmae/contracts/content'
 import type { AuditService } from '../auth/audit.js'
 import type { Actor } from '../users/users.service.js'
@@ -104,6 +105,15 @@ export function createPagesService({
     }
   }
 
+  function assertSectionSlugAvailable(section: Page['section'], slug: string, url: string) {
+    if (isReservedPageSlug(section, slug)) {
+      throw new AppError(
+        'CONFLICT',
+        `La URL ${url} está reservada por una sección del portal. Elige otro slug.`,
+      )
+    }
+  }
+
   return {
     listAdmin: async (query: PageListQuery) => {
       const { rows, total } = await repository.list({
@@ -147,6 +157,7 @@ export function createPagesService({
       const url = pagePath(input.section, input.slug)
       const documents = input.documents ?? []
       await mediaService.validatePublicDocuments(documents.map((document) => document.mediaId))
+      assertSectionSlugAvailable(input.section, input.slug, url)
 
       if (await repository.slugExists(input.slug)) {
         throw new AppError('CONFLICT', 'El slug de la página ya existe.')
@@ -191,10 +202,11 @@ export function createPagesService({
 
       const content = input.bodyHtml === undefined ? undefined : assertContent(input.bodyHtml)
       const nextSlug = input.slug ?? current.slug
-      const nextSection = input.section ?? current.section
+      const nextSection = (input.section ?? current.section) as Page['section']
       const nextUrl = pagePath(nextSection, nextSlug)
       const oldUrl = pagePath(current.section, current.slug)
       const slugChanged = nextSlug !== current.slug || nextSection !== current.section
+      assertSectionSlugAvailable(nextSection, nextSlug, nextUrl)
 
       if (input.slug !== undefined && input.slug !== current.slug) {
         if (await repository.slugExists(input.slug, id)) {

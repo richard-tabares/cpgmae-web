@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  PAGE_SECTION_LABELS,
   PAGE_SECTIONS,
   createPageSchema,
   pageResponseSchema,
@@ -17,17 +18,6 @@ import { SlugField } from '@/components/admin/slug-field'
 import { adminMutate } from '@/features/admin/client'
 import { getFieldErrors, getFormError } from '@/features/admin/form-errors'
 import { toUserMessage } from '@/lib/api/errors'
-
-const SECTION_LABELS: Record<PageSection, string> = {
-  institucional: 'Institucional',
-  transparencia: 'Transparencia',
-  atencion: 'Atención y servicios',
-  participa: 'Participa',
-  planes: 'Planes y proyectos',
-  'datos-abiertos': 'Datos abiertos',
-  politicas: 'Políticas',
-  otra: 'Otra',
-}
 
 const LIST_PATH = '/gestion/contenido/paginas'
 
@@ -191,7 +181,7 @@ export function PageForm({ page }: { page?: Page }) {
         >
           {PAGE_SECTIONS.map((section) => (
             <option key={section} value={section}>
-              {SECTION_LABELS[section]}
+              {PAGE_SECTION_LABELS[section]}
             </option>
           ))}
         </Select>
