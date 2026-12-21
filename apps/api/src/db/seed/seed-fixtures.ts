@@ -8,8 +8,6 @@ import {
   CONTRACT_FIXTURES,
   DATASET_FIXTURES,
   DATASET_RESOURCE_FIXTURES,
-  DOCUMENT_FIXTURES,
-  DOCUMENT_VERSION_FIXTURES,
   EVENT_FIXTURES,
   FAQ_FIXTURES,
   GALLERY_FIXTURES,
@@ -36,6 +34,7 @@ import {
   REDIRECT_FIXTURES,
   REPORT_FIXTURES,
   TRANSPARENCY_ITEM_FIXTURES,
+  TRANSPARENCY_SUBSECTION_FIXTURES,
   USER_FIXTURE,
 } from './fixtures/index.js'
 
@@ -115,28 +114,6 @@ export async function seedFixturesWithDrizzle(database: Database): Promise<Fixtu
 
     for (const row of NEWS_TAG_LINK_FIXTURES) {
       await transaction.insert(schema.newsTagLinks).values(row).onConflictDoNothing()
-      rows += 1
-    }
-
-    for (const row of DOCUMENT_FIXTURES) {
-      await transaction
-        .insert(schema.documents)
-        .values(row)
-        .onConflictDoUpdate({
-          target: schema.documents.id,
-          set: { ...row, updatedAt: new Date() },
-        })
-      rows += 1
-    }
-
-    for (const row of DOCUMENT_VERSION_FIXTURES) {
-      await transaction
-        .insert(schema.documentVersions)
-        .values(row)
-        .onConflictDoUpdate({
-          target: schema.documentVersions.id,
-          set: { ...row, updatedAt: new Date() },
-        })
       rows += 1
     }
 
@@ -319,29 +296,57 @@ export async function seedFixturesWithDrizzle(database: Database): Promise<Fixtu
       .from(schema.transparencySections)
     const sectionByCode = new Map(sectionRows.map((section) => [section.code, section.id]))
 
-    for (const row of TRANSPARENCY_ITEM_FIXTURES) {
+    for (const row of TRANSPARENCY_SUBSECTION_FIXTURES) {
       const sectionId = sectionByCode.get(row.sectionCode)
       if (sectionId === undefined) {
         throw new Error(
           `Falta la sección de Transparencia ${row.sectionCode}. Ejecuta primero el seed de catálogos.`,
         )
       }
+      await transaction
+        .insert(schema.transparencySubsections)
+        .values({
+          id: row.id,
+          sectionId,
+          name: row.name,
+          description: row.description,
+          position: row.position,
+        })
+        .onConflictDoUpdate({
+          target: schema.transparencySubsections.id,
+          set: {
+            sectionId,
+            name: row.name,
+            description: row.description,
+            position: row.position,
+            updatedAt: new Date(),
+          },
+        })
+      rows += 1
+    }
 
+    for (const row of TRANSPARENCY_ITEM_FIXTURES) {
       await transaction
         .insert(schema.transparencyItems)
         .values({
           id: row.id,
-          sectionId,
+          subsectionId: row.subsectionId,
           contentType: row.contentType,
           contentId: row.contentId,
+          linkTitle: row.linkTitle ?? null,
+          linkUrl: row.linkUrl ?? null,
+          linkSummary: row.linkSummary ?? null,
           position: row.position,
         })
         .onConflictDoUpdate({
           target: schema.transparencyItems.id,
           set: {
-            sectionId,
+            subsectionId: row.subsectionId,
             contentType: row.contentType,
             contentId: row.contentId,
+            linkTitle: row.linkTitle ?? null,
+            linkUrl: row.linkUrl ?? null,
+            linkSummary: row.linkSummary ?? null,
             position: row.position,
             updatedAt: new Date(),
           },

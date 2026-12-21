@@ -1,6 +1,4 @@
 import {
-  documentResponseSchema,
-  documentListResponseSchema,
   pageResponseSchema,
   pageListResponseSchema,
   newsResponseSchema,
@@ -12,7 +10,6 @@ import {
   eventResponseSchema,
   eventListResponseSchema,
   faqListResponseSchema,
-  publicDocumentVersionListResponseSchema,
   sitemapResponseSchema,
 } from '@cpgmae/contracts/content'
 import {
@@ -80,29 +77,6 @@ export async function getNewsCategories() {
 
 export async function getNewsTags() {
   const response = await read(['news'], '/news/tags', newsTagListResponseSchema)
-  return response?.data ?? []
-}
-
-export async function getDocuments(query: Query = {}) {
-  const response = await read(['documents'], '/documents', documentListResponseSchema, query)
-  return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
-}
-
-export async function getDocument(slug: string) {
-  const response = await read(
-    ['documents', `document:${slug}`],
-    `/documents/${slug}`,
-    documentResponseSchema,
-  )
-  return response?.data ?? null
-}
-
-export async function getDocumentVersions(slug: string) {
-  const response = await read(
-    ['documents', `document:${slug}`],
-    `/documents/${slug}/versions`,
-    publicDocumentVersionListResponseSchema,
-  )
   return response?.data ?? []
 }
 

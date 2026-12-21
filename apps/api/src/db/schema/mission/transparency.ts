@@ -36,25 +36,47 @@ export const transparencySections = pgTable(
   ],
 )
 
-export const transparencyItems = pgTable(
-  'transparency_items',
+export const transparencySubsections = pgTable(
+  'transparency_subsections',
   {
     id: primaryId(),
     sectionId: uuid('section_id')
       .notNull()
       .references(() => transparencySections.id, { onDelete: 'restrict' }),
-    contentType: text('content_type').notNull(),
-    contentId: uuid('content_id').notNull(),
+    name: text('name').notNull(),
+    description: text('description'),
     position: integer('position').notNull().default(0),
     ...timestamps(),
   },
   (table) => [
-    uniqueIndex('transparency_items_section_content_idx').on(
-      table.sectionId,
-      table.contentType,
-      table.contentId,
-    ),
+    index('transparency_subsections_section_id_idx').on(table.sectionId),
+    index('transparency_subsections_section_position_idx').on(table.sectionId, table.position),
+    check('transparency_subsections_position_non_negative', sql`${table.position} >= 0`),
+  ],
+)
+
+export const transparencyItems = pgTable(
+  'transparency_items',
+  {
+    id: primaryId(),
+    subsectionId: uuid('subsection_id')
+      .notNull()
+      .references(() => transparencySubsections.id, { onDelete: 'cascade' }),
+    contentType: text('content_type').notNull(),
+    contentId: uuid('content_id'),
+    linkTitle: text('link_title'),
+    linkUrl: text('link_url'),
+    linkSummary: text('link_summary'),
+    position: integer('position').notNull().default(0),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex('transparency_items_subsection_unique_idx').on(table.subsectionId),
     index('transparency_items_content_idx').on(table.contentType, table.contentId),
-    index('transparency_items_section_id_idx').on(table.sectionId),
+    index('transparency_items_subsection_id_idx').on(table.subsectionId),
+    check(
+      'transparency_items_link_or_content',
+      sql`(${table.contentType} = 'link' and ${table.linkTitle} is not null and ${table.linkUrl} is not null and ${table.contentId} is null) or (${table.contentType} <> 'link' and ${table.contentId} is not null)`,
+    ),
   ],
 )

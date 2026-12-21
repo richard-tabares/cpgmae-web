@@ -5,7 +5,17 @@ import { useRouter } from 'next/navigation'
 import { ArchiveRestore, Download, Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import { mediaResponseSchema, updateMediaSchema, type Media } from '@cpgmae/contracts/media'
-import { Alert, Button, ConfirmDialog, Dialog, Select, TextField, useToast } from '@/components/ui'
+import {
+  Alert,
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  Select,
+  Textarea,
+  TextField,
+  useToast,
+} from '@/components/ui'
 import { IconActionButton, IconActionLink } from '@/components/admin/icon-action'
 import { adminMutate, adminMutateVoid } from '@/features/admin/client'
 import { PermanentDeleteAction } from '@/features/admin/permanent-delete-action'
@@ -30,6 +40,14 @@ export function MediaRowActions({
   const [caption, setCaption] = useState(media.caption ?? '')
   const [credit, setCredit] = useState(media.credit ?? '')
   const [visibility, setVisibility] = useState<'private' | 'public'>(media.visibility)
+  const [title, setTitle] = useState(media.title ?? '')
+  const [description, setDescription] = useState(media.description ?? '')
+  const [documentType, setDocumentType] = useState(media.documentType ?? '')
+  const [publicationDate, setPublicationDate] = useState(media.publicationDate ?? '')
+  const [source, setSource] = useState(media.source ?? '')
+  const [author, setAuthor] = useState(media.author ?? '')
+  const [accessibilityChecked, setAccessibilityChecked] = useState(media.accessibilityChecked)
+  const [accessibilityNotes, setAccessibilityNotes] = useState(media.accessibilityNotes ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -38,6 +56,14 @@ export function MediaRowActions({
     setCaption(media.caption ?? '')
     setCredit(media.credit ?? '')
     setVisibility(media.visibility)
+    setTitle(media.title ?? '')
+    setDescription(media.description ?? '')
+    setDocumentType(media.documentType ?? '')
+    setPublicationDate(media.publicationDate ?? '')
+    setSource(media.source ?? '')
+    setAuthor(media.author ?? '')
+    setAccessibilityChecked(media.accessibilityChecked)
+    setAccessibilityNotes(media.accessibilityNotes ?? '')
     setErrors({})
     setFormError(null)
     setEditing(true)
@@ -53,11 +79,44 @@ export function MediaRowActions({
       return
     }
 
+    if (media.kind === 'document' && visibility === 'public') {
+      const next: Record<string, string> = {}
+      if (title.trim().length === 0) next.title = 'El título es obligatorio.'
+      if (description.trim().length === 0) next.description = 'La descripción es obligatoria.'
+      if (documentType.trim().length === 0) {
+        next.documentType = 'El tipo de documento es obligatorio.'
+      }
+      if (publicationDate.trim().length === 0) {
+        next.publicationDate = 'La fecha de publicación es obligatoria.'
+      }
+      if (!accessibilityChecked) {
+        next.accessibilityChecked =
+          'Confirma la revisión de accesibilidad para publicar el documento.'
+      }
+      if (Object.keys(next).length > 0) {
+        setErrors(next)
+        return
+      }
+    }
+
     const payload = {
       altText: altText.trim().length === 0 ? null : altText.trim(),
       caption: caption.trim().length === 0 ? null : caption.trim(),
       credit: credit.trim().length === 0 ? null : credit.trim(),
       visibility,
+      ...(media.kind === 'document'
+        ? {
+            ...(title.trim().length === 0 ? {} : { title: title.trim() }),
+            ...(description.trim().length === 0 ? {} : { description: description.trim() }),
+            ...(documentType.trim().length === 0 ? {} : { documentType: documentType.trim() }),
+            ...(publicationDate.trim().length === 0 ? {} : { publicationDate }),
+            source: source.trim().length === 0 ? null : source.trim(),
+            author: author.trim().length === 0 ? null : author.trim(),
+            accessibilityChecked,
+            accessibilityNotes:
+              accessibilityNotes.trim().length === 0 ? null : accessibilityNotes.trim(),
+          }
+        : {}),
     }
     const parsed = updateMediaSchema.safeParse(payload)
     if (!parsed.success) {
@@ -193,6 +252,67 @@ export function MediaRowActions({
             onChange={(event) => setCredit(event.target.value)}
             error={errors.credit}
           />
+          {media.kind === 'document' ? (
+            <>
+              <TextField
+                name="title"
+                label="Título"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                error={errors.title}
+              />
+              <Textarea
+                name="description"
+                label="Descripción"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                error={errors.description}
+              />
+              <TextField
+                name="documentType"
+                label="Tipo de documento"
+                value={documentType}
+                onChange={(event) => setDocumentType(event.target.value)}
+                error={errors.documentType}
+              />
+              <TextField
+                name="publicationDate"
+                type="date"
+                label="Fecha de publicación"
+                value={publicationDate}
+                onChange={(event) => setPublicationDate(event.target.value)}
+                error={errors.publicationDate}
+              />
+              <TextField
+                name="source"
+                label="Fuente"
+                value={source}
+                onChange={(event) => setSource(event.target.value)}
+                error={errors.source}
+              />
+              <TextField
+                name="author"
+                label="Autor"
+                value={author}
+                onChange={(event) => setAuthor(event.target.value)}
+                error={errors.author}
+              />
+              <Checkbox
+                name="accessibilityChecked"
+                label="Revisé la accesibilidad del documento"
+                checked={accessibilityChecked}
+                onChange={(event) => setAccessibilityChecked(event.target.checked)}
+                error={errors.accessibilityChecked}
+              />
+              <TextField
+                name="accessibilityNotes"
+                label="Notas de accesibilidad"
+                value={accessibilityNotes}
+                onChange={(event) => setAccessibilityNotes(event.target.value)}
+                error={errors.accessibilityNotes}
+              />
+            </>
+          ) : null}
           <Select
             name="visibility"
             label="Visibilidad"

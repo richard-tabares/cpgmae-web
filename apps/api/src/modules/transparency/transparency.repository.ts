@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 
@@ -9,35 +9,6 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .select()
         .from(schema.transparencySections)
         .orderBy(asc(schema.transparencySections.position))
-    },
-    countsBySection: async () => {
-      return db
-        .select({ sectionId: schema.transparencyItems.sectionId, total: count() })
-        .from(schema.transparencyItems)
-        .groupBy(schema.transparencyItems.sectionId)
-    },
-    listItems: async (sectionIds?: string[]) => {
-      if (sectionIds !== undefined && sectionIds.length === 0) return []
-      return db
-        .select()
-        .from(schema.transparencyItems)
-        .where(
-          sectionIds === undefined
-            ? undefined
-            : inArray(schema.transparencyItems.sectionId, sectionIds),
-        )
-        .orderBy(
-          asc(schema.transparencyItems.sectionId),
-          asc(schema.transparencyItems.position),
-          asc(schema.transparencyItems.createdAt),
-        )
-    },
-    findItemsByIds: async (ids: string[]) => {
-      if (ids.length === 0) return []
-      return db
-        .select()
-        .from(schema.transparencyItems)
-        .where(inArray(schema.transparencyItems.id, ids))
     },
     findSectionByCode: async (code: string) => {
       const [row] = await db
@@ -66,6 +37,99 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .returning()
       return row
     },
+    listSubsections: async (sectionIds?: string[]) => {
+      if (sectionIds !== undefined && sectionIds.length === 0) return []
+      return db
+        .select()
+        .from(schema.transparencySubsections)
+        .where(
+          sectionIds === undefined
+            ? undefined
+            : inArray(schema.transparencySubsections.sectionId, sectionIds),
+        )
+        .orderBy(
+          asc(schema.transparencySubsections.sectionId),
+          asc(schema.transparencySubsections.position),
+          asc(schema.transparencySubsections.createdAt),
+        )
+    },
+    findSubsectionById: async (id: string) => {
+      const [row] = await db
+        .select()
+        .from(schema.transparencySubsections)
+        .where(eq(schema.transparencySubsections.id, id))
+        .limit(1)
+      return row
+    },
+    findSubsectionsByIds: async (ids: string[]) => {
+      if (ids.length === 0) return []
+      return db
+        .select()
+        .from(schema.transparencySubsections)
+        .where(inArray(schema.transparencySubsections.id, ids))
+    },
+    createSubsection: async (values: typeof schema.transparencySubsections.$inferInsert) => {
+      const [row] = await db.insert(schema.transparencySubsections).values(values).returning()
+      return row
+    },
+    updateSubsection: async (
+      id: string,
+      patch: Partial<typeof schema.transparencySubsections.$inferInsert>,
+    ) => {
+      const [row] = await db
+        .update(schema.transparencySubsections)
+        .set({ ...patch, updatedAt: new Date() })
+        .where(eq(schema.transparencySubsections.id, id))
+        .returning()
+      return row
+    },
+    deleteSubsection: async (id: string) => {
+      const [row] = await db
+        .delete(schema.transparencySubsections)
+        .where(eq(schema.transparencySubsections.id, id))
+        .returning()
+      return row
+    },
+    maxSubsectionPosition: async (sectionId: string) => {
+      const [row] = await db
+        .select({
+          value: sql<number>`coalesce(max(${schema.transparencySubsections.position}), -1)`,
+        })
+        .from(schema.transparencySubsections)
+        .where(eq(schema.transparencySubsections.sectionId, sectionId))
+      return Number(row?.value ?? -1)
+    },
+    reorderSubsections: async (items: { id: string; position: number }[]) => {
+      for (const item of items) {
+        await db
+          .update(schema.transparencySubsections)
+          .set({ position: item.position, updatedAt: new Date() })
+          .where(eq(schema.transparencySubsections.id, item.id))
+      }
+    },
+    listItems: async (subsectionIds?: string[]) => {
+      if (subsectionIds !== undefined && subsectionIds.length === 0) return []
+      return db
+        .select()
+        .from(schema.transparencyItems)
+        .where(
+          subsectionIds === undefined
+            ? undefined
+            : inArray(schema.transparencyItems.subsectionId, subsectionIds),
+        )
+        .orderBy(
+          asc(schema.transparencyItems.subsectionId),
+          asc(schema.transparencyItems.position),
+          asc(schema.transparencyItems.createdAt),
+        )
+    },
+    findItemsByIds: async (ids: string[]) => {
+      if (ids.length === 0) return []
+      return db
+        .select()
+        .from(schema.transparencyItems)
+        .where(inArray(schema.transparencyItems.id, ids))
+    },
     findItemById: async (id: string) => {
       const [row] = await db
         .select()
@@ -74,13 +138,13 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .limit(1)
       return row
     },
-    findItem: async (sectionId: string, contentType: string, contentId: string) => {
+    findItem: async (subsectionId: string, contentType: string, contentId: string) => {
       const [row] = await db
         .select()
         .from(schema.transparencyItems)
         .where(
           and(
-            eq(schema.transparencyItems.sectionId, sectionId),
+            eq(schema.transparencyItems.subsectionId, subsectionId),
             eq(schema.transparencyItems.contentType, contentType),
             eq(schema.transparencyItems.contentId, contentId),
           ),
@@ -88,12 +152,13 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .limit(1)
       return row
     },
-    maxPosition: async (sectionId: string) => {
+    findItemBySubsection: async (subsectionId: string) => {
       const [row] = await db
-        .select({ value: sql<number>`coalesce(max(${schema.transparencyItems.position}), -1)` })
+        .select()
         .from(schema.transparencyItems)
-        .where(eq(schema.transparencyItems.sectionId, sectionId))
-      return Number(row?.value ?? -1)
+        .where(eq(schema.transparencyItems.subsectionId, subsectionId))
+        .limit(1)
+      return row
     },
     createItem: async (values: typeof schema.transparencyItems.$inferInsert) => {
       const [row] = await db.insert(schema.transparencyItems).values(values).returning()
@@ -105,14 +170,6 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .where(eq(schema.transparencyItems.id, id))
         .returning()
       return row
-    },
-    reorderItems: async (items: { id: string; position: number }[]) => {
-      for (const item of items) {
-        await db
-          .update(schema.transparencyItems)
-          .set({ position: item.position, updatedAt: new Date() })
-          .where(eq(schema.transparencyItems.id, item.id))
-      }
     },
     listActiveContents: async ({
       contentType,
@@ -146,6 +203,41 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
         .orderBy(desc(schema.searchDocuments.publishedAt), asc(schema.searchDocuments.title))
         .limit(limit)
     },
+    listActiveMedia: async ({ q, limit = 50 }: { q?: string; limit?: number } = {}) => {
+      const conditions = [isNull(schema.media.deletedAt)]
+      if (q !== undefined && q.trim().length > 0) {
+        const pattern = `%${q.trim().replace(/[\\%_]/g, (match) => `\\${match}`)}%`
+        conditions.push(
+          or(
+            ilike(schema.media.originalName, pattern),
+            ilike(schema.media.title, pattern),
+            ilike(schema.media.description, pattern),
+          ) as NonNullable<ReturnType<typeof or>>,
+        )
+      }
+      return db
+        .select({
+          id: schema.media.id,
+          originalName: schema.media.originalName,
+          title: schema.media.title,
+          caption: schema.media.caption,
+          altText: schema.media.altText,
+          description: schema.media.description,
+          kind: schema.media.kind,
+          visibility: schema.media.visibility,
+          documentType: schema.media.documentType,
+          publicationDate: schema.media.publicationDate,
+          createdAt: schema.media.createdAt,
+        })
+        .from(schema.media)
+        .where(and(...conditions))
+        .orderBy(desc(schema.media.createdAt))
+        .limit(limit)
+    },
+    findMediaByIds: async (ids: string[]) => {
+      if (ids.length === 0) return []
+      return db.select().from(schema.media).where(inArray(schema.media.id, ids))
+    },
     findContents: async (items: { contentType: string; contentId: string }[]) => {
       if (items.length === 0) return []
       const condition = or(
@@ -164,19 +256,8 @@ export function createTransparencyRepository(db: NodePgDatabase<typeof schema>) 
           summary: schema.searchDocuments.summary,
           url: schema.searchDocuments.url,
           publishedAt: schema.searchDocuments.publishedAt,
-          mediaVisibility: schema.media.visibility,
-          mediaDeletedAt: schema.media.deletedAt,
-          documentDeletedAt: schema.documents.deletedAt,
         })
         .from(schema.searchDocuments)
-        .leftJoin(
-          schema.documents,
-          and(
-            eq(schema.documents.id, schema.searchDocuments.contentId),
-            eq(schema.searchDocuments.contentType, 'document'),
-          ),
-        )
-        .leftJoin(schema.media, eq(schema.media.id, schema.documents.mediaId))
         .where(condition)
         .orderBy(desc(schema.searchDocuments.publishedAt))
     },

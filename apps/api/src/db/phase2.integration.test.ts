@@ -6,19 +6,6 @@ import { withRollbackTransaction } from './test/helpers.js'
 
 const OLD_DATE = new Date('2020-01-01T00:00:00.000Z')
 
-function mediaValues() {
-  const suffix = randomUUID()
-  return {
-    storageKey: `fixtures/test-${suffix}.pdf`,
-    originalName: `test-${suffix}.pdf`,
-    mimeType: 'application/pdf',
-    extension: 'pdf',
-    sizeBytes: 1024,
-    checksumSha256: suffix.padEnd(64, '0').slice(0, 64),
-    kind: 'document',
-  }
-}
-
 function pageValues(slug: string) {
   return {
     title: 'Página de prueba',
@@ -158,60 +145,6 @@ describe('modelo de datos de fase 2', () => {
     })
   })
 
-  it('conserva versiones de documento y rechaza versiones repetidas', async () => {
-    await withRollbackTransaction(async (db) => {
-      const [file] = await db.insert(schema.media).values(mediaValues()).returning({
-        id: schema.media.id,
-      })
-
-      if (file === undefined) throw new Error('No se creó el medio')
-
-      const [document] = await db
-        .insert(schema.documents)
-        .values({
-          title: 'Documento de prueba',
-          slug: `documento-${randomUUID()}`,
-          description: 'Documento de prueba',
-          documentType: 'informe',
-          publicationDate: '2026-01-01',
-          mediaId: file.id,
-          checksumSha256: 'a'.repeat(64),
-          currentVersion: 2,
-        })
-        .returning({ id: schema.documents.id })
-
-      if (document === undefined) throw new Error('No se creó el documento')
-
-      await db.insert(schema.documentVersions).values({
-        documentId: document.id,
-        version: 1,
-        mediaId: file.id,
-        checksumSha256: 'b'.repeat(64),
-      })
-      await db.insert(schema.documentVersions).values({
-        documentId: document.id,
-        version: 2,
-        mediaId: file.id,
-        checksumSha256: 'c'.repeat(64),
-      })
-
-      const [versions] = await db
-        .select({ value: count() })
-        .from(schema.documentVersions)
-        .where(eq(schema.documentVersions.documentId, document.id))
-      expect(versions?.value).toBe(2)
-
-      await expect(
-        db.insert(schema.documentVersions).values({
-          documentId: document.id,
-          version: 2,
-          mediaId: file.id,
-          checksumSha256: 'd'.repeat(64),
-        }),
-      ).rejects.toThrow()
-    })
-  })
-
   it('rechaza rubros repetidos en el mismo presupuesto', async () => {
     await withRollbackTransaction(async (db) => {
       const [budget] = await db
@@ -271,16 +204,23 @@ describe('modelo de datos de fase 2', () => {
 
       if (section === undefined) throw new Error('Falta la sección de Transparencia')
 
+      const [subsection] = await db
+        .insert(schema.transparencySubsections)
+        .values({ sectionId: section.id, name: 'Subsección de prueba', position: 0 })
+        .returning({ id: schema.transparencySubsections.id })
+
+      if (subsection === undefined) throw new Error('No se creó la subsección')
+
       const contentId = randomUUID()
       await db.insert(schema.transparencyItems).values({
-        sectionId: section.id,
+        subsectionId: subsection.id,
         contentType: 'page',
         contentId,
       })
 
       await expect(
         db.insert(schema.transparencyItems).values({
-          sectionId: section.id,
+          subsectionId: subsection.id,
           contentType: 'page',
           contentId,
         }),

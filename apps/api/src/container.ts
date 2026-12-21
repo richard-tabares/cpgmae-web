@@ -21,9 +21,6 @@ import type { Auth } from './modules/auth/auth.js'
 import { createAuthContextService } from './modules/auth/auth-context.js'
 import type { AuthContextService } from './modules/auth/auth-context.js'
 import { createAuditService } from './modules/auth/audit.js'
-import { createDocumentsRepository } from './modules/documents/documents.repository.js'
-import { createDocumentsService } from './modules/documents/documents.service.js'
-import type { DocumentsService } from './modules/documents/documents.service.js'
 import { createPagesRepository } from './modules/pages/pages.repository.js'
 import { createPagesService } from './modules/pages/pages.service.js'
 import type { PagesService } from './modules/pages/pages.service.js'
@@ -104,7 +101,6 @@ export type Container = {
   emailService: EmailService
   jobQueue: JobQueue
   mediaService: MediaService
-  documentsService: DocumentsService
   pagesService: PagesService
   newsService: NewsService
   menusService: MenusService
@@ -144,7 +140,6 @@ export type ContainerDependencies = {
   auth?: Auth
   authContextService?: AuthContextService
   mediaService?: MediaService
-  documentsService?: DocumentsService
   pagesService?: PagesService
   newsService?: NewsService
   menusService?: MenusService
@@ -191,13 +186,6 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
       repository: createMediaRepository(database.db),
       audit: auditService,
       uploadDir,
-    })
-  const documentsService =
-    dependencies.documentsService ??
-    createDocumentsService({
-      repository: createDocumentsRepository(database.db),
-      mediaService,
-      audit: auditService,
     })
   const pagesService =
     dependencies.pagesService ??
@@ -385,7 +373,6 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     emailService,
     jobQueue,
     mediaService,
-    documentsService,
     pagesService,
     newsService,
     menusService,

@@ -2138,99 +2138,6 @@
         ],
         "type": "object"
       },
-      "createDocumentSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "accessibilityChecked": {
-            "type": "boolean"
-          },
-          "accessibilityNotes": {
-            "maxLength": 1000,
-            "type": "string"
-          },
-          "author": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "description": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string"
-          },
-          "documentType": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "publicationDate": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          },
-          "slug": {
-            "maxLength": 120,
-            "minLength": 2,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "type": "string"
-          },
-          "source": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "title": {
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          },
-          "transparencySectionCodes": {
-            "items": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            },
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "required": [
-          "title",
-          "slug",
-          "description",
-          "documentType",
-          "publicationDate",
-          "mediaId",
-          "accessibilityChecked",
-          "transparencySectionCodes"
-        ],
-        "type": "object"
-      },
-      "createDocumentVersionSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "accessibilityChecked": {
-            "type": "boolean"
-          },
-          "accessibilityNotes": {
-            "maxLength": 1000,
-            "type": "string"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "notes": {
-            "maxLength": 1000,
-            "type": "string"
-          }
-        },
-        "required": [
-          "mediaId",
-          "accessibilityChecked"
-        ],
-        "type": "object"
-      },
       "createEventSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2964,28 +2871,104 @@
         ],
         "type": "object"
       },
-      "createTransparencyItemSchema": {
+      "createTransparencyItemContentSchema": {
         "additionalProperties": false,
         "properties": {
           "contentId": {
             "$ref": "#/components/schemas/uuidSchema"
           },
           "contentType": {
-            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+            "$ref": "#/components/schemas/transparencyLinkedContentTypeSchema"
           },
           "position": {
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
-          "sectionId": {
+          "subsectionId": {
             "$ref": "#/components/schemas/uuidSchema"
           }
         },
         "required": [
-          "sectionId",
+          "subsectionId",
           "contentType",
           "contentId"
+        ],
+        "type": "object"
+      },
+      "createTransparencyItemLinkSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contentType": {
+            "const": "link",
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "subsectionId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "$ref": "#/components/schemas/transparencyLinkUrlSchema"
+          }
+        },
+        "required": [
+          "subsectionId",
+          "contentType",
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
+      "createTransparencyItemSchema": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/createTransparencyItemLinkSchema"
+          },
+          {
+            "$ref": "#/components/schemas/createTransparencyItemContentSchema"
+          }
+        ]
+      },
+      "createTransparencySubsectionSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -3770,460 +3753,6 @@
         },
         "required": [
           "itemId"
-        ],
-        "type": "object"
-      },
-      "documentCreateResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/documentSchemaOutput"
-          },
-          "meta": {
-            "additionalProperties": false,
-            "properties": {
-              "warnings": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              }
-            },
-            "required": [
-              "warnings"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "documentListQuerySchema": {
-        "additionalProperties": false,
-        "properties": {
-          "cursor": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "documentType": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "includeDeleted": {
-            "type": "boolean"
-          },
-          "page": {
-            "default": 1,
-            "maximum": 9007199254740991,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "pageSize": {
-            "default": 20,
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "q": {
-            "maxLength": 120,
-            "minLength": 1,
-            "type": "string"
-          },
-          "sectionCode": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "page",
-          "pageSize"
-        ],
-        "type": "object"
-      },
-      "documentListResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/documentSchemaOutput"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "documentResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/documentSchemaOutput"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "documentSchema": {
-        "properties": {
-          "accessibilityChecked": {
-            "type": "boolean"
-          },
-          "accessibilityNotes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "checksumSha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "type": "string"
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "currentVersion": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          },
-          "deletedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/isoDateTimeSchema"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "description": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "documentType": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "publicationDate": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          },
-          "slug": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "source": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "transparencySectionCodes": {
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "updatedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "slug",
-          "description",
-          "documentType",
-          "publicationDate",
-          "source",
-          "author",
-          "mediaId",
-          "checksumSha256",
-          "currentVersion",
-          "accessibilityChecked",
-          "accessibilityNotes",
-          "transparencySectionCodes",
-          "createdAt",
-          "updatedAt",
-          "deletedAt"
-        ],
-        "type": "object"
-      },
-      "documentSchemaOutput": {
-        "additionalProperties": false,
-        "properties": {
-          "accessibilityChecked": {
-            "type": "boolean"
-          },
-          "accessibilityNotes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "checksumSha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "type": "string"
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "currentVersion": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          },
-          "deletedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/isoDateTimeSchema"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "description": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "documentType": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "publicationDate": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          },
-          "slug": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "source": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "transparencySectionCodes": {
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "updatedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "slug",
-          "description",
-          "documentType",
-          "publicationDate",
-          "source",
-          "author",
-          "mediaId",
-          "checksumSha256",
-          "currentVersion",
-          "accessibilityChecked",
-          "accessibilityNotes",
-          "transparencySectionCodes",
-          "createdAt",
-          "updatedAt",
-          "deletedAt"
-        ],
-        "type": "object"
-      },
-      "documentVersionListResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/documentVersionSchemaOutput"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "documentVersionResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/documentVersionSchemaOutput"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "documentVersionSchema": {
-        "properties": {
-          "checksumSha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "type": "string"
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "documentId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "updatedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "version": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "documentId",
-          "version",
-          "mediaId",
-          "checksumSha256",
-          "notes",
-          "publishedAt",
-          "createdAt",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "documentVersionSchemaOutput": {
-        "additionalProperties": false,
-        "properties": {
-          "checksumSha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "type": "string"
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "documentId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaId": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "updatedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "version": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "documentId",
-          "version",
-          "mediaId",
-          "checksumSha256",
-          "notes",
-          "publishedAt",
-          "createdAt",
-          "updatedAt"
         ],
         "type": "object"
       },
@@ -5241,7 +4770,22 @@
       },
       "mediaSchema": {
         "properties": {
+          "accessibilityChecked": {
+            "type": "boolean"
+          },
+          "accessibilityNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author": {
             "type": [
               "string",
               "null"
@@ -5277,6 +4821,18 @@
               }
             ]
           },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documentType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "extension": {
             "minLength": 1,
             "type": "string"
@@ -5307,16 +4863,40 @@
             "minLength": 1,
             "type": "string"
           },
+          "publicationDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sizeBytes": {
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "type": "integer"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "storageKey": {
             "minLength": 1,
             "type": "string"
           },
           "thumbnailKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
             "type": [
               "string",
               "null"
@@ -5361,6 +4941,14 @@
           "altText",
           "caption",
           "credit",
+          "title",
+          "description",
+          "documentType",
+          "publicationDate",
+          "source",
+          "author",
+          "accessibilityChecked",
+          "accessibilityNotes",
           "createdAt",
           "updatedAt",
           "deletedAt"
@@ -5370,7 +4958,22 @@
       "mediaSchemaOutput": {
         "additionalProperties": false,
         "properties": {
+          "accessibilityChecked": {
+            "type": "boolean"
+          },
+          "accessibilityNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author": {
             "type": [
               "string",
               "null"
@@ -5406,6 +5009,18 @@
               }
             ]
           },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documentType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "extension": {
             "minLength": 1,
             "type": "string"
@@ -5436,16 +5051,40 @@
             "minLength": 1,
             "type": "string"
           },
+          "publicationDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sizeBytes": {
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991,
             "type": "integer"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "storageKey": {
             "minLength": 1,
             "type": "string"
           },
           "thumbnailKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
             "type": [
               "string",
               "null"
@@ -5490,6 +5129,14 @@
           "altText",
           "caption",
           "credit",
+          "title",
+          "description",
+          "documentType",
+          "publicationDate",
+          "source",
+          "author",
+          "accessibilityChecked",
+          "accessibilityNotes",
           "createdAt",
           "updatedAt",
           "deletedAt"
@@ -5499,8 +5146,19 @@
       "mediaUploadFieldsSchema": {
         "additionalProperties": false,
         "properties": {
+          "accessibilityChecked": {
+            "type": "boolean"
+          },
+          "accessibilityNotes": {
+            "maxLength": 1000,
+            "type": "string"
+          },
           "altText": {
             "maxLength": 300,
+            "type": "string"
+          },
+          "author": {
+            "maxLength": 200,
             "type": "string"
           },
           "caption": {
@@ -5509,6 +5167,30 @@
           },
           "credit": {
             "maxLength": 200,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "documentType": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "publicationDate": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -10593,96 +10275,6 @@
         ],
         "type": "object"
       },
-      "publicDocumentVersionListResponseSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/publicDocumentVersionSchemaOutput"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "publicDocumentVersionSchema": {
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaOriginalName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "version": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "version",
-          "publishedAt",
-          "notes",
-          "mediaOriginalName"
-        ],
-        "type": "object"
-      },
-      "publicDocumentVersionSchemaOutput": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/uuidSchema"
-          },
-          "mediaOriginalName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/isoDateTimeSchema"
-          },
-          "version": {
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "version",
-          "publishedAt",
-          "notes",
-          "mediaOriginalName"
-        ],
-        "type": "object"
-      },
       "publicEventListQuerySchema": {
         "additionalProperties": false,
         "properties": {
@@ -12273,7 +11865,7 @@
         ],
         "type": "object"
       },
-      "reorderTransparencyItemsSchema": {
+      "reorderTransparencySubsectionsSchema": {
         "additionalProperties": false,
         "properties": {
           "items": {
@@ -12712,7 +12304,6 @@
         "enum": [
           "page",
           "news",
-          "document",
           "event",
           "norm",
           "norm_comment",
@@ -13470,7 +13061,17 @@
         "additionalProperties": false,
         "properties": {
           "contentType": {
-            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+            "enum": [
+              "page",
+              "media",
+              "norm",
+              "contract",
+              "plan",
+              "report",
+              "project",
+              "dataset"
+            ],
+            "type": "string"
           },
           "q": {
             "maxLength": 120,
@@ -13514,13 +13115,21 @@
             ]
           },
           "contentType": {
-            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+            "$ref": "#/components/schemas/transparencyLinkedContentTypeSchema"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "status": {
             "enum": [
               "draft",
               "scheduled",
-              "published"
+              "published",
+              "public",
+              "private"
             ],
             "type": "string"
           },
@@ -13539,7 +13148,8 @@
           "title",
           "contentPublishedAt",
           "status",
-          "url"
+          "url",
+          "detail"
         ],
         "type": "object"
       },
@@ -13560,13 +13170,21 @@
             ]
           },
           "contentType": {
-            "$ref": "#/components/schemas/transparencyContentTypeSchema"
+            "$ref": "#/components/schemas/transparencyLinkedContentTypeSchema"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "status": {
             "enum": [
               "draft",
               "scheduled",
-              "published"
+              "published",
+              "public",
+              "private"
             ],
             "type": "string"
           },
@@ -13585,27 +13203,29 @@
           "title",
           "contentPublishedAt",
           "status",
-          "url"
+          "url",
+          "detail"
         ],
         "type": "object"
       },
       "transparencyContentTypeSchema": {
         "enum": [
           "page",
-          "document",
+          "media",
           "norm",
           "contract",
           "plan",
           "report",
           "project",
-          "dataset"
+          "dataset",
+          "link"
         ],
         "type": "string"
       },
       "transparencyItemListQuerySchema": {
         "additionalProperties": false,
         "properties": {
-          "sectionId": {
+          "subsectionId": {
             "$ref": "#/components/schemas/uuidSchema"
           }
         },
@@ -13630,7 +13250,14 @@
       "transparencyItemSchema": {
         "properties": {
           "contentId": {
-            "$ref": "#/components/schemas/uuidSchema"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "contentPublishedAt": {
             "anyOf": [
@@ -13663,12 +13290,15 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "isExternal": {
+            "type": "boolean"
+          },
           "position": {
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
-          "sectionId": {
+          "subsectionId": {
             "$ref": "#/components/schemas/uuidSchema"
           },
           "updatedAt": {
@@ -13677,7 +13307,7 @@
         },
         "required": [
           "id",
-          "sectionId",
+          "subsectionId",
           "contentType",
           "contentId",
           "position",
@@ -13685,6 +13315,7 @@
           "contentSummary",
           "contentUrl",
           "contentPublishedAt",
+          "isExternal",
           "createdAt",
           "updatedAt"
         ],
@@ -13694,7 +13325,14 @@
         "additionalProperties": false,
         "properties": {
           "contentId": {
-            "$ref": "#/components/schemas/uuidSchema"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/uuidSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "contentPublishedAt": {
             "anyOf": [
@@ -13727,12 +13365,15 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "isExternal": {
+            "type": "boolean"
+          },
           "position": {
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
-          "sectionId": {
+          "subsectionId": {
             "$ref": "#/components/schemas/uuidSchema"
           },
           "updatedAt": {
@@ -13741,7 +13382,7 @@
         },
         "required": [
           "id",
-          "sectionId",
+          "subsectionId",
           "contentType",
           "contentId",
           "position",
@@ -13749,6 +13390,7 @@
           "contentSummary",
           "contentUrl",
           "contentPublishedAt",
+          "isExternal",
           "createdAt",
           "updatedAt"
         ],
@@ -13915,12 +13557,6 @@
             "minimum": 0,
             "type": "integer"
           },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/transparencyItemSchema"
-            },
-            "type": "array"
-          },
           "justification": {
             "type": [
               "string",
@@ -13951,6 +13587,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyLandingSubsectionSchema"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -13967,9 +13609,9 @@
           "justification",
           "itemCount",
           "recentItems",
+          "subsections",
           "createdAt",
-          "updatedAt",
-          "items"
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -14000,12 +13642,6 @@
             "minimum": 0,
             "type": "integer"
           },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
-            },
-            "type": "array"
-          },
           "justification": {
             "type": [
               "string",
@@ -14036,6 +13672,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyLandingSubsectionSchemaOutput"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -14052,11 +13694,152 @@
           "justification",
           "itemCount",
           "recentItems",
+          "subsections",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "transparencyLandingSubsectionSchema": {
+        "properties": {
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchema"
+            },
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchema"
+            },
+            "type": "array"
+          },
+          "sectionId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "sectionId",
+          "name",
+          "description",
+          "position",
+          "itemCount",
+          "recentItems",
           "createdAt",
           "updatedAt",
           "items"
         ],
         "type": "object"
+      },
+      "transparencyLandingSubsectionSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
+            },
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
+            },
+            "type": "array"
+          },
+          "sectionId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "sectionId",
+          "name",
+          "description",
+          "position",
+          "itemCount",
+          "recentItems",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ],
+        "type": "object"
+      },
+      "transparencyLinkedContentTypeSchema": {
+        "enum": [
+          "page",
+          "media",
+          "norm",
+          "contract",
+          "plan",
+          "report",
+          "project",
+          "dataset"
+        ],
+        "type": "string"
+      },
+      "transparencyLinkUrlSchema": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
       },
       "transparencySectionDetailSchema": {
         "properties": {
@@ -14120,6 +13903,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencySubsectionSchema"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -14136,6 +13925,7 @@
           "justification",
           "itemCount",
           "recentItems",
+          "subsections",
           "createdAt",
           "updatedAt",
           "items"
@@ -14205,6 +13995,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencySubsectionSchemaOutput"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -14221,6 +14017,7 @@
           "justification",
           "itemCount",
           "recentItems",
+          "subsections",
           "createdAt",
           "updatedAt",
           "items"
@@ -14299,6 +14096,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencySubsectionSchema"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -14315,6 +14118,7 @@
           "justification",
           "itemCount",
           "recentItems",
+          "subsections",
           "createdAt",
           "updatedAt"
         ],
@@ -14377,6 +14181,12 @@
             },
             "type": "array"
           },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/transparencySubsectionSchemaOutput"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "$ref": "#/components/schemas/isoDateTimeSchema"
           }
@@ -14391,6 +14201,132 @@
           "legalBasis",
           "notApplicable",
           "justification",
+          "itemCount",
+          "recentItems",
+          "subsections",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "transparencySubsectionResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/transparencySubsectionSchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "transparencySubsectionSchema": {
+        "properties": {
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchema"
+            },
+            "type": "array"
+          },
+          "sectionId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "sectionId",
+          "name",
+          "description",
+          "position",
+          "itemCount",
+          "recentItems",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "transparencySubsectionSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "itemCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recentItems": {
+            "items": {
+              "$ref": "#/components/schemas/transparencyItemSchemaOutput"
+            },
+            "type": "array"
+          },
+          "sectionId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "sectionId",
+          "name",
+          "description",
+          "position",
           "itemCount",
           "recentItems",
           "createdAt",
@@ -14687,83 +14623,6 @@
         },
         "type": "object"
       },
-      "updateDocumentSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "accessibilityChecked": {
-            "type": "boolean"
-          },
-          "accessibilityNotes": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "author": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "description": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string"
-          },
-          "documentType": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "publicationDate": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          },
-          "slug": {
-            "maxLength": 120,
-            "minLength": 2,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "type": "string"
-          },
-          "source": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "title": {
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          },
-          "transparencySectionCodes": {
-            "items": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            },
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "updateEventSchema": {
         "additionalProperties": false,
         "properties": {
@@ -14940,10 +14799,35 @@
       "updateMediaSchema": {
         "additionalProperties": false,
         "properties": {
+          "accessibilityChecked": {
+            "type": "boolean"
+          },
+          "accessibilityNotes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "altText": {
             "anyOf": [
               {
                 "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author": {
+            "anyOf": [
+              {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -14972,6 +14856,37 @@
                 "type": "null"
               }
             ]
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "documentType": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "publicationDate": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
           },
           "visibility": {
             "enum": [
@@ -15601,6 +15516,28 @@
           },
           "notApplicable": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "updateTransparencySubsectionSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "type": "object"
@@ -21323,631 +21260,6 @@
         ]
       }
     },
-    "/api/v1/admin/documents": {
-      "get": {
-        "operationId": "get__api_v1_admin_documents",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "default": 1,
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "pageSize",
-            "schema": {
-              "default": 20,
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "cursor",
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "q",
-            "schema": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "documentType",
-            "schema": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "sectionCode",
-            "schema": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "includeDeleted",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentListResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Lista Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      },
-      "post": {
-        "operationId": "post__api_v1_admin_documents",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/createDocumentSchema"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentResponseSchema"
-                }
-              }
-            },
-            "description": "Recurso creado."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Crea Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/admin/documents/{id}": {
-      "delete": {
-        "operationId": "delete__api_v1_admin_documents_id_",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Sin contenido."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Elimina Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      },
-      "get": {
-        "operationId": "get__api_v1_admin_documents_id_",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Obtiene Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      },
-      "patch": {
-        "operationId": "patch__api_v1_admin_documents_id_",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/updateDocumentSchema"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Actualiza Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/admin/documents/{id}/permanent": {
-      "delete": {
-        "operationId": "delete__api_v1_admin_documents_id_permanent",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Sin contenido."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Elimina definitivamente Documentos retirados.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/admin/documents/{id}/restore": {
-      "post": {
-        "operationId": "post__api_v1_admin_documents_id_restore",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Restaura Documentos.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/admin/documents/{id}/versions": {
-      "get": {
-        "operationId": "get__api_v1_admin_documents_id_versions",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentVersionListResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Lista las versiones de un documento.",
-        "tags": [
-          "Documentos"
-        ]
-      },
-      "post": {
-        "operationId": "post__api_v1_admin_documents_id_versions",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/uuidSchema"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/createDocumentVersionSchema"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentVersionResponseSchema"
-                }
-              }
-            },
-            "description": "Recurso creado."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Agrega una versión a un documento.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
     "/api/v1/admin/events": {
       "get": {
         "operationId": "get__api_v1_admin_events",
@@ -23657,8 +22969,19 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "accessibilityChecked": {
+                    "type": "boolean"
+                  },
+                  "accessibilityNotes": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
                   "altText": {
                     "maxLength": 300,
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 200,
                     "type": "string"
                   },
                   "caption": {
@@ -23669,8 +22992,32 @@
                     "maxLength": 200,
                     "type": "string"
                   },
+                  "description": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "documentType": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "file": {
                     "format": "binary",
+                    "type": "string"
+                  },
+                  "publicationDate": {
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "type": "string"
+                  },
+                  "source": {
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 300,
+                    "minLength": 1,
                     "type": "string"
                   }
                 },
@@ -30741,7 +30088,17 @@
             "name": "contentType",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/transparencyContentTypeSchema"
+              "enum": [
+                "page",
+                "media",
+                "norm",
+                "contract",
+                "plan",
+                "report",
+                "project",
+                "dataset"
+              ],
+              "type": "string"
             }
           },
           {
@@ -30809,7 +30166,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "sectionId",
+            "name": "subsectionId",
             "schema": {
               "$ref": "#/components/schemas/uuidSchema"
             }
@@ -30979,63 +30336,6 @@
           }
         ],
         "summary": "Elimina un ítem de Transparencia.",
-        "tags": [
-          "Transparencia"
-        ]
-      }
-    },
-    "/api/v1/admin/transparency/items/order": {
-      "put": {
-        "operationId": "put__api_v1_admin_transparency_items_order",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/reorderTransparencyItemsSchema"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Sin contenido."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [
-          {
-            "cookieAuth": [],
-            "csrfToken": []
-          }
-        ],
-        "summary": "Reordena ítems de Transparencia.",
         "tags": [
           "Transparencia"
         ]
@@ -31218,6 +30518,266 @@
           }
         ],
         "summary": "Actualiza una sección de Transparencia.",
+        "tags": [
+          "Transparencia"
+        ]
+      }
+    },
+    "/api/v1/admin/transparency/sections/{sectionId}/subsections": {
+      "post": {
+        "operationId": "post__api_v1_admin_transparency_sections_sectionId_subsections",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sectionId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createTransparencySubsectionSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transparencySubsectionResponseSchema"
+                }
+              }
+            },
+            "description": "Recurso creado."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Crea una subsección de Transparencia.",
+        "tags": [
+          "Transparencia"
+        ]
+      }
+    },
+    "/api/v1/admin/transparency/subsections/{id}": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_transparency_subsections_id_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina una subsección de Transparencia.",
+        "tags": [
+          "Transparencia"
+        ]
+      },
+      "patch": {
+        "operationId": "patch__api_v1_admin_transparency_subsections_id_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/updateTransparencySubsectionSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transparencySubsectionResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Actualiza una subsección de Transparencia.",
+        "tags": [
+          "Transparencia"
+        ]
+      }
+    },
+    "/api/v1/admin/transparency/subsections/order": {
+      "put": {
+        "operationId": "put__api_v1_admin_transparency_subsections_order",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/reorderTransparencySubsectionsSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Reordena subsecciones de Transparencia.",
         "tags": [
           "Transparencia"
         ]
@@ -32412,309 +31972,6 @@
         "summary": "Obtiene Datos abiertos publicado.",
         "tags": [
           "Datos abiertos"
-        ]
-      }
-    },
-    "/api/v1/documents": {
-      "get": {
-        "operationId": "get__api_v1_documents",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "default": 1,
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "pageSize",
-            "schema": {
-              "default": 20,
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "cursor",
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "q",
-            "schema": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "documentType",
-            "schema": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "sectionCode",
-            "schema": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "includeDeleted",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentListResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [],
-        "summary": "Lista Documentos publicados.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/documents/{slug}": {
-      "get": {
-        "operationId": "get__api_v1_documents_slug_",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/documentResponseSchema"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [],
-        "summary": "Obtiene Documentos publicado.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/documents/{slug}/download": {
-      "get": {
-        "operationId": "get__api_v1_documents_slug_download",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [],
-        "summary": "Descarga la versión vigente de un documento.",
-        "tags": [
-          "Documentos"
-        ]
-      }
-    },
-    "/api/v1/documents/{slug}/versions/{version}/download": {
-      "get": {
-        "operationId": "get__api_v1_documents_slug_versions_version_download",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "version",
-            "required": true,
-            "schema": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Operación exitosa."
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "403": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse"
-          }
-        },
-        "security": [],
-        "summary": "Descarga una versión concreta de un documento.",
-        "tags": [
-          "Documentos"
         ]
       }
     },
@@ -35243,10 +34500,6 @@
     {
       "description": "Imágenes, documentos y miniaturas.",
       "name": "Medios"
-    },
-    {
-      "description": "Documentos institucionales y versiones.",
-      "name": "Documentos"
     },
     {
       "description": "Páginas públicas y administración.",

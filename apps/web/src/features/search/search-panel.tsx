@@ -29,7 +29,6 @@ import type { SearchSession } from './use-search-session'
 const TYPE_LABELS: Record<SearchContentType, string> = {
   page: 'Página',
   news: 'Noticia',
-  document: 'Documento',
   event: 'Evento',
   norm: 'Norma',
   norm_comment: 'Comentario de norma',

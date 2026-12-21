@@ -135,30 +135,63 @@ export const BUDGET_ITEM_FIXTURES: (typeof schema.budgetItems.$inferInsert)[] = 
   },
 ]
 
-export const TRANSPARENCY_ITEM_FIXTURES: {
+export const TRANSPARENCY_SUBSECTION_FIXTURES: {
   id: string
   sectionCode: string
+  name: string
+  description: string | null
+  position: number
+}[] = [
+  {
+    id: ids.transparencySubsections[0],
+    sectionCode: 'info-entidad',
+    name: 'Información general',
+    description: 'Datos básicos de la entidad.',
+    position: 0,
+  },
+  {
+    id: ids.transparencySubsections[1],
+    sectionCode: 'normatividad',
+    name: 'Normas vigentes',
+    description: 'Normatividad publicada por la entidad.',
+    position: 0,
+  },
+  {
+    id: ids.transparencySubsections[2],
+    sectionCode: 'contratacion',
+    name: 'Contratos y convenios',
+    description: 'Procesos contractuales publicados.',
+    position: 0,
+  },
+]
+
+export const TRANSPARENCY_ITEM_FIXTURES: {
+  id: string
+  subsectionId: string
   contentType: string
-  contentId: string
+  contentId: string | null
+  linkTitle?: string | null
+  linkUrl?: string | null
+  linkSummary?: string | null
   position: number
 }[] = [
   {
     id: ids.transparencyItems[0],
-    sectionCode: 'info-entidad',
+    subsectionId: ids.transparencySubsections[0],
     contentType: 'page',
     contentId: ids.pageAbout,
     position: 0,
   },
   {
     id: ids.transparencyItems[1],
-    sectionCode: 'normatividad',
+    subsectionId: ids.transparencySubsections[1],
     contentType: 'norm',
     contentId: ids.norm,
     position: 0,
   },
   {
     id: ids.transparencyItems[2],
-    sectionCode: 'contratacion',
+    subsectionId: ids.transparencySubsections[2],
     contentType: 'contract',
     contentId: ids.contract,
     position: 0,

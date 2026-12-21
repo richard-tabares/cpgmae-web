@@ -116,7 +116,6 @@ export const tags = [
   { name: 'Autenticación', description: 'Sesión, MFA y cuenta administrada por Better Auth.' },
   { name: 'Seguridad', description: 'Tokens CSRF y controles de borde.' },
   { name: 'Medios', description: 'Imágenes, documentos y miniaturas.' },
-  { name: 'Documentos', description: 'Documentos institucionales y versiones.' },
   { name: 'Páginas', description: 'Páginas públicas y administración.' },
   { name: 'Noticias', description: 'Noticias, categorías, etiquetas y RSS.' },
   { name: 'Menús', description: 'Menús de navegación jerárquicos.' },
@@ -191,6 +190,7 @@ function securityFor(mode: SecurityMode): Array<Record<string, string[]>> {
 
 const pathParamSchemas: Record<string, z.ZodType> = {
   id: contracts.uuidSchema,
+  sectionId: contracts.uuidSchema,
   itemId: contracts.uuidSchema,
   attachmentId: contracts.uuidSchema,
   resourceId: contracts.uuidSchema,
@@ -720,15 +720,6 @@ function betterAuthOperations(): OperationSpec[] {
 
 const standardAdminResources: OperationSpec[] = [
   ...adminCrud({
-    base: '/api/v1/admin/documents',
-    tag: 'Documentos',
-    listQuery: contracts.documentListQuerySchema,
-    listResponse: contracts.documentListResponseSchema,
-    itemResponse: contracts.documentResponseSchema,
-    createBody: contracts.createDocumentSchema,
-    updateBody: contracts.updateDocumentSchema,
-  }),
-  ...adminCrud({
     base: '/api/v1/admin/pages',
     tag: 'Páginas',
     listQuery: contracts.pageListQuerySchema,
@@ -953,42 +944,6 @@ const operations: OperationSpec[] = [
     tag: 'Medios',
     summary: 'Elimina definitivamente un medio retirado.',
     responses: [noContent()],
-  },
-  ...publicCollection({
-    base: '/api/v1/documents',
-    tag: 'Documentos',
-    listQuery: contracts.documentListQuerySchema,
-    listResponse: contracts.documentListResponseSchema,
-    detailResponse: contracts.documentResponseSchema,
-  }),
-  {
-    method: 'get',
-    path: '/api/v1/documents/{slug}/download',
-    tag: 'Documentos',
-    summary: 'Descarga la versión vigente de un documento.',
-    responses: [file('application/octet-stream')],
-  },
-  {
-    method: 'get',
-    path: '/api/v1/documents/{slug}/versions/{version}/download',
-    tag: 'Documentos',
-    summary: 'Descarga una versión concreta de un documento.',
-    responses: [file('application/octet-stream')],
-  },
-  {
-    method: 'get',
-    path: '/api/v1/admin/documents/{id}/versions',
-    tag: 'Documentos',
-    summary: 'Lista las versiones de un documento.',
-    responses: [ok(contracts.documentVersionListResponseSchema)],
-  },
-  {
-    method: 'post',
-    path: '/api/v1/admin/documents/{id}/versions',
-    tag: 'Documentos',
-    summary: 'Agrega una versión a un documento.',
-    body: contracts.createDocumentVersionSchema,
-    responses: [created(contracts.documentVersionResponseSchema)],
   },
   ...publicCollection({
     base: '/api/v1/pages',
@@ -1238,6 +1193,37 @@ const operations: OperationSpec[] = [
     responses: [noContent()],
   },
   {
+    method: 'post',
+    path: '/api/v1/admin/transparency/sections/{sectionId}/subsections',
+    tag: 'Transparencia',
+    summary: 'Crea una subsección de Transparencia.',
+    body: contracts.createTransparencySubsectionSchema,
+    responses: [created(contracts.transparencySubsectionResponseSchema)],
+  },
+  {
+    method: 'put',
+    path: '/api/v1/admin/transparency/subsections/order',
+    tag: 'Transparencia',
+    summary: 'Reordena subsecciones de Transparencia.',
+    body: contracts.reorderTransparencySubsectionsSchema,
+    responses: [noContent()],
+  },
+  {
+    method: 'patch',
+    path: '/api/v1/admin/transparency/subsections/{id}',
+    tag: 'Transparencia',
+    summary: 'Actualiza una subsección de Transparencia.',
+    body: contracts.updateTransparencySubsectionSchema,
+    responses: [ok(contracts.transparencySubsectionResponseSchema)],
+  },
+  {
+    method: 'delete',
+    path: '/api/v1/admin/transparency/subsections/{id}',
+    tag: 'Transparencia',
+    summary: 'Elimina una subsección de Transparencia.',
+    responses: [noContent()],
+  },
+  {
     method: 'get',
     path: '/api/v1/admin/transparency/content',
     tag: 'Transparencia',
@@ -1260,14 +1246,6 @@ const operations: OperationSpec[] = [
     summary: 'Agrega un ítem de Transparencia.',
     body: contracts.createTransparencyItemSchema,
     responses: [created(contracts.transparencyItemResponseSchema)],
-  },
-  {
-    method: 'put',
-    path: '/api/v1/admin/transparency/items/order',
-    tag: 'Transparencia',
-    summary: 'Reordena ítems de Transparencia.',
-    body: contracts.reorderTransparencyItemsSchema,
-    responses: [noContent()],
   },
   {
     method: 'delete',

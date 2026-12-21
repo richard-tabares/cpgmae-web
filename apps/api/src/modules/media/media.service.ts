@@ -39,6 +39,14 @@ export function createMediaService({
         altText?: string
         caption?: string
         credit?: string
+        title?: string
+        description?: string
+        documentType?: string
+        publicationDate?: string
+        source?: string
+        author?: string
+        accessibilityChecked?: boolean
+        accessibilityNotes?: string
       },
       actor: Actor,
     ) => {
@@ -83,6 +91,14 @@ export function createMediaService({
           altText: input.altText?.trim() ?? null,
           caption: input.caption?.trim() ?? null,
           credit: input.credit?.trim() ?? null,
+          title: normalizeText(input.title ?? null),
+          description: normalizeText(input.description ?? null),
+          documentType: normalizeText(input.documentType ?? null),
+          publicationDate: input.publicationDate ?? null,
+          source: normalizeText(input.source ?? null),
+          author: normalizeText(input.author ?? null),
+          accessibilityChecked: input.accessibilityChecked === true,
+          accessibilityNotes: normalizeText(input.accessibilityNotes ?? null),
         })
 
         if (row === undefined) {
@@ -135,6 +151,19 @@ export function createMediaService({
       const nextAltText = normalizeText(input.altText === undefined ? row.altText : input.altText)
       const nextVisibility =
         input.visibility ?? (row.visibility === 'public' ? 'public' : 'private')
+      const nextDocumentTitle = normalizeText(
+        input.title === undefined ? row.title : input.title,
+      )
+      const nextDocumentDescription = normalizeText(
+        input.description === undefined ? row.description : input.description,
+      )
+      const nextDocumentType = normalizeText(
+        input.documentType === undefined ? row.documentType : input.documentType,
+      )
+      const nextPublicationDate =
+        input.publicationDate === undefined ? row.publicationDate : input.publicationDate
+      const nextAccessibilityChecked =
+        input.accessibilityChecked ?? row.accessibilityChecked
 
       if (
         nextVisibility === 'public' &&
@@ -145,6 +174,26 @@ export function createMediaService({
           'VALIDATION_ERROR',
           'El texto alternativo es obligatorio para imágenes públicas.',
         )
+      }
+
+      if (nextVisibility === 'public' && row.kind === 'document') {
+        if (
+          nextDocumentTitle === null ||
+          nextDocumentDescription === null ||
+          nextDocumentType === null ||
+          nextPublicationDate === null
+        ) {
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Completa título, descripción, tipo y fecha de publicación del documento.',
+          )
+        }
+        if (!nextAccessibilityChecked) {
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Debes confirmar la revisión de accesibilidad para publicar el documento.',
+          )
+        }
       }
 
       if (input.visibility === 'private' && (await repository.countPageNewsReferences(id)) > 0) {
@@ -159,6 +208,18 @@ export function createMediaService({
         ...(input.caption === undefined ? {} : { caption: normalizeText(input.caption) }),
         ...(input.credit === undefined ? {} : { credit: normalizeText(input.credit) }),
         ...(input.visibility === undefined ? {} : { visibility: input.visibility }),
+        ...(input.title === undefined ? {} : { title: nextDocumentTitle }),
+        ...(input.description === undefined ? {} : { description: nextDocumentDescription }),
+        ...(input.documentType === undefined ? {} : { documentType: nextDocumentType }),
+        ...(input.publicationDate === undefined ? {} : { publicationDate: nextPublicationDate }),
+        ...(input.source === undefined ? {} : { source: normalizeText(input.source) }),
+        ...(input.author === undefined ? {} : { author: normalizeText(input.author) }),
+        ...(input.accessibilityChecked === undefined
+          ? {}
+          : { accessibilityChecked: nextAccessibilityChecked }),
+        ...(input.accessibilityNotes === undefined
+          ? {}
+          : { accessibilityNotes: normalizeText(input.accessibilityNotes) }),
       })
       if (updated === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
 
@@ -227,7 +288,10 @@ export function createMediaService({
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró el medio.')
       const references = await repository.countDocumentReferences(id)
       if (references > 0) {
-        throw new AppError('CONFLICT', 'El medio está asociado a un documento, página o noticia.')
+        throw new AppError(
+          'CONFLICT',
+          'El medio está asociado a una página, noticia o ítem de Transparencia.',
+        )
       }
       await repository.softDelete(id)
       await audit.record({
@@ -336,6 +400,14 @@ function toMedia(row: {
   altText: string | null
   caption: string | null
   credit: string | null
+  title: string | null
+  description: string | null
+  documentType: string | null
+  publicationDate: string | null
+  source: string | null
+  author: string | null
+  accessibilityChecked: boolean
+  accessibilityNotes: string | null
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -356,6 +428,14 @@ function toMedia(row: {
     altText: row.altText,
     caption: row.caption,
     credit: row.credit,
+    title: row.title,
+    description: row.description,
+    documentType: row.documentType,
+    publicationDate: row.publicationDate,
+    source: row.source,
+    author: row.author,
+    accessibilityChecked: row.accessibilityChecked,
+    accessibilityNotes: row.accessibilityNotes,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),

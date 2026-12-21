@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigint, check, index, integer, pgTable, text } from 'drizzle-orm/pg-core'
+import { bigint, boolean, check, date, index, integer, pgTable, text } from 'drizzle-orm/pg-core'
 import { primaryId, softDeleteTimestamp, timestamps } from '../common.js'
 
 export const media = pgTable(
@@ -20,6 +20,14 @@ export const media = pgTable(
     altText: text('alt_text'),
     caption: text('caption'),
     credit: text('credit'),
+    title: text('title'),
+    description: text('description'),
+    documentType: text('document_type'),
+    publicationDate: date('publication_date'),
+    source: text('source'),
+    author: text('author'),
+    accessibilityChecked: boolean('accessibility_checked').notNull().default(false),
+    accessibilityNotes: text('accessibility_notes'),
     ...timestamps(),
     ...softDeleteTimestamp(),
   },
@@ -33,6 +41,8 @@ export const media = pgTable(
     index('media_checksum_sha256_idx').on(table.checksumSha256),
     index('media_visibility_idx').on(table.visibility),
     index('media_kind_idx').on(table.kind),
+    index('media_document_type_idx').on(table.documentType),
+    index('media_publication_date_idx').on(table.publicationDate),
     index('media_deleted_at_idx').on(table.deletedAt),
   ],
 )

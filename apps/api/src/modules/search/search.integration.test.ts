@@ -87,31 +87,6 @@ async function seed(db: Db) {
     .set({ deletedAt: new Date() })
     .where(eq(schema.pages.id, deleted.id))
 
-  const [media] = await db
-    .insert(schema.media)
-    .values({
-      storageKey: 'fixtures/search-private.pdf',
-      originalName: 'search-private.pdf',
-      mimeType: 'application/pdf',
-      extension: 'pdf',
-      sizeBytes: 1024,
-      checksumSha256: 'a'.repeat(64),
-      kind: 'document',
-      visibility: 'private',
-    })
-    .returning({ id: schema.media.id })
-  if (media === undefined) throw new Error('No se creó el medio.')
-  await db.insert(schema.documents).values({
-    title: 'Documento privado de transparencia zzprivado019',
-    slug: 'documento-privado-search',
-    description: 'Documento con medio privado zzprivado019',
-    documentType: 'informe',
-    publicationDate: '2026-05-01',
-    mediaId: media.id,
-    checksumSha256: 'a'.repeat(64),
-    accessibilityChecked: true,
-  })
-
   if (page === undefined || news === undefined || norm === undefined) {
     throw new Error('No se crearon los contenidos.')
   }
@@ -168,7 +143,7 @@ describe('búsqueda', () => {
     })
   })
 
-  it('excluye programados, eliminados y documentos con medio privado', async () => {
+  it('excluye programados y eliminados', async () => {
     await withRollbackTransaction(async (db) => {
       await seed(db)
       const search = service(db)
@@ -178,10 +153,6 @@ describe('búsqueda', () => {
       ).toBe(0)
       expect(
         (await search.search(searchQuerySchema.parse({ q: 'zzeliminada019' }))).meta.total,
-      ).toBe(0)
-      expect(
-        (await search.search(searchQuerySchema.parse({ q: 'zzprivado019', type: 'document' }))).meta
-          .total,
       ).toBe(0)
     })
   })

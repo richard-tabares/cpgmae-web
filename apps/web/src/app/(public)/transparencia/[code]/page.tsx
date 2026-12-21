@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
 import { RichText } from '@/components/content/rich-text'
 import { EmptyState } from '@/components/ui/empty-state'
+import { TransparencySearch } from '@/features/transparency/transparency-search'
+import { TransparencySubsectionLink } from '@/features/transparency/transparency-subsection-link'
 import { getPage, getTransparencySection } from '@/lib/api/content'
 import { formatDate } from '@/lib/dates'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -37,12 +38,6 @@ export default async function TransparencySectionPage({ params }: Props) {
   const section = await getTransparencySection(code).catch(() => null)
 
   if (section !== null) {
-    const items = [...section.items].sort((left, right) =>
-      (right.contentPublishedAt ?? right.createdAt).localeCompare(
-        left.contentPublishedAt ?? left.createdAt,
-      ),
-    )
-
     return (
       <div className="flex flex-col gap-6">
         <Breadcrumbs
@@ -55,48 +50,35 @@ export default async function TransparencySectionPage({ params }: Props) {
         <PageHeader
           title={section.name}
           description={section.description ?? undefined}
-          actions={
-            <Link
-              href={`/buscar?section=${section.code}`}
-              className="inline-flex min-h-11 items-center rounded-md border border-border-control px-4 py-2 font-body text-body font-semibold text-foreground hover:bg-surface focus-visible:focus-ring"
-            >
-              Buscar en esta sección
-            </Link>
-          }
+          actions={<TransparencySearch variant="action" />}
         />
         {section.notApplicable ? (
           <section className="rounded-md border border-border bg-surface p-6">
             <h2 className="font-heading text-h3 font-bold text-foreground">No aplica</h2>
             <p className="font-body text-body text-muted">{section.justification}</p>
           </section>
-        ) : items.length === 0 ? (
+        ) : section.subsections.length === 0 ? (
           <EmptyState
-            title="Esta sección aún no tiene ítems publicados"
+            title="Esta sección aún no tiene subsecciones publicadas"
             description="Consulta la búsqueda institucional o comunícate con la entidad."
-            action={
-              <Link href={`/buscar?section=${section.code}`} className="font-body text-body font-semibold text-link hover:underline">
-                Buscar en esta sección
-              </Link>
-            }
+            action={<TransparencySearch variant="action" />}
           />
         ) : (
           <ul className="flex flex-col gap-3">
-            {items.map((item) => (
-              <li key={item.id} className="rounded-md border border-border bg-background p-4">
-                <p className="font-body text-body text-muted">
-                  {item.contentType} ·{" "}
-                  {item.contentPublishedAt === null ? 'Sin fecha' : formatDate(item.contentPublishedAt)}
-                </p>
-                <h2 className="font-heading text-h3 font-bold text-foreground">
-                  <Link href={item.contentUrl} className="hover:underline focus-visible:focus-ring">
-                    {item.contentTitle}
-                  </Link>
-                </h2>
-                {item.contentSummary === null ? null : (
-                  <p className="font-body text-body text-muted">{item.contentSummary}</p>
-                )}
-              </li>
-            ))}
+            {section.subsections.map((subsection) => {
+              const item =
+                section.items.find((candidate) => candidate.subsectionId === subsection.id) ??
+                null
+              return (
+                <li key={subsection.id}>
+                  <TransparencySubsectionLink
+                    name={subsection.name}
+                    description={subsection.description}
+                    item={item}
+                  />
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

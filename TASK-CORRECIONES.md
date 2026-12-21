@@ -3,10 +3,17 @@
 - [] 
 
 ## Portal web
+- [] Cuando en alguna sección se lista algún elemento, como por ejemplo una página, un documento, una norma, una contratación, etc., está saliendo el nombre en inglés y no en español. 
+- [] agregar seccion de directorio institucional
+- [] agrupar por año las secciones de menu planes y proyectos, cada pagina de cada menu, se debe agrupar por año
+- [] 
 
 # En progeso
 
 # Finalizadas
+- [x] En los ítems a agregar a alguna de las secciones de transparencia, también debe dejar agregar URL's, sean externas o una redirección interna en el mismo sitio web.
+- [x] Vamos a reestructurar en el portal administrativo la sección de transparencia. Cada sección general de transparencia debe dejar agregar no ítems sino subsecciones. Y cada una de estas subsecciones deben tener el ícono para agregar ítems. tal cual lo tenemos en este momento pero sólo para las subsecciones y en el portal web se deben mostrar todas las secciones generales más sus debidas subsecciones dentro de cada una.
+- [x] La sección general de transparencias en el portal web también debe contar con un apartado de búsqueda tal cual como tiene cada una de sus secciones aisladas.
 - [x] Vamos a modificar la barra de búsqueda en el portal. Cuando yo dé clic en el campo de búsqueda, debe abrir desde arriba a deslizar una especie de modal encima, el cual traiga todos los campos de búsqueda y sus filtros que no navegue a buscar solo navega a buscar cuando le damos buscar.
 - [x] La sección de transparencia debe verse tipo acordeón. Dentro del acordeón debe estar cada uno de sus ítems que tenga agregados. No se deben de ver como cards, sino como tipo acordeón. si le doy click encima se expande el contenido y los demás puntos se contraen y cada que le da algún punto se va a expandir y los demás se contraen
 - [x] Vamos a quitar el texto de cambiar tema de dark a light. Solo dejamos el icono.

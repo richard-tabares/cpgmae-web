@@ -15,6 +15,7 @@ function section(overrides: Partial<TransparencySection>): TransparencySection {
     justification: null,
     itemCount: 0,
     recentItems: [],
+    subsections: [],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,

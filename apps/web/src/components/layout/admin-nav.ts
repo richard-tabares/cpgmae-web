@@ -5,7 +5,6 @@ export type AdminIconName =
   | 'dashboard'
   | 'page'
   | 'news'
-  | 'document'
   | 'media'
   | 'gallery'
   | 'event'
@@ -50,7 +49,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: '/gestion/contenido/paginas', label: 'Páginas', icon: 'page', permission: 'pages:read' },
       { href: '/gestion/contenido/noticias', label: 'Noticias', icon: 'news', permission: 'news:read' },
-      { href: '/gestion/contenido/documentos', label: 'Documentos', icon: 'document', permission: 'documents:read' },
       { href: '/gestion/contenido/medios', label: 'Medios', icon: 'media', permission: 'media:read' },
       { href: '/gestion/contenido/galerias', label: 'Galerías', icon: 'gallery', permission: 'galleries:read' },
       { href: '/gestion/contenido/eventos', label: 'Eventos', icon: 'event', permission: 'events:read' },

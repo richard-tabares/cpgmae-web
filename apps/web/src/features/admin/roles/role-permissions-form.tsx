@@ -11,7 +11,6 @@ import { toUserMessage } from '@/lib/api/errors'
 const RESOURCE_LABELS: Record<string, string> = {
   pages: 'Páginas',
   news: 'Noticias',
-  documents: 'Documentos',
   media: 'Medios',
   galleries: 'Galerías',
   events: 'Eventos',

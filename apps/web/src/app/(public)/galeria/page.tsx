@@ -18,18 +18,9 @@ export default function GalleryLandingPage() {
       />
       <PageHeader
         title="Galería"
-        description="Publicaciones institucionales y memorias fotográficas de la Corporación."
+        description="Memorias fotográficas de la Corporación."
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link
-          href="/galeria/publicaciones"
-          className="rounded-md border border-border bg-background p-6 hover:border-action focus-visible:focus-ring"
-        >
-          <h2 className="font-heading text-h3 font-bold text-foreground">Publicaciones</h2>
-          <p className="font-body text-body text-muted">
-            Cartillas, presentaciones y plegables de la entidad.
-          </p>
-        </Link>
         <Link
           href="/galeria/fotografias"
           className="rounded-md border border-border bg-background p-6 hover:border-action focus-visible:focus-ring"

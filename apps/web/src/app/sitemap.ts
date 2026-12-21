@@ -13,7 +13,6 @@ const staticRoutes = [
   '/institucional/objetivos',
   '/institucional/mipg',
   '/galeria',
-  '/galeria/publicaciones',
   '/galeria/fotografias',
   '/transparencia',
   '/normatividad',

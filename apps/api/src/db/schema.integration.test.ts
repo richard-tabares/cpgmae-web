@@ -14,8 +14,6 @@ const EXPECTED_TABLES = [
   'contracts',
   'dataset_resources',
   'datasets',
-  'document_versions',
-  'documents',
   'email_deliveries',
   'events',
   'faqs',
@@ -28,10 +26,12 @@ const EXPECTED_TABLES = [
   'news',
   'news_categories',
   'news_category_links',
+  'news_documents',
   'news_tag_links',
   'news_tags',
   'norm_comments',
   'norms',
+  'page_documents',
   'pages',
   'permissions',
   'plans',
@@ -52,6 +52,7 @@ const EXPECTED_TABLES = [
   'settings',
   'transparency_items',
   'transparency_sections',
+  'transparency_subsections',
   'two_factor',
   'url_registry',
   'user_roles',
@@ -60,7 +61,7 @@ const EXPECTED_TABLES = [
 ]
 
 describe('esquema base', () => {
-  it('crea las cincuenta y una tablas esperadas', async () => {
+  it('crea las tablas esperadas', async () => {
     await withRollbackTransaction(async (db) => {
       const result = await db.execute<{ table_name: string }>(
         sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,

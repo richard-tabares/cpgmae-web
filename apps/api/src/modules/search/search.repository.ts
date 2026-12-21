@@ -37,18 +37,6 @@ export type SearchFilters = {
 
 export type SearchMode = 'partial' | 'filtered'
 
-function publicDocumentCondition(documents: typeof schema.searchDocuments): SQL {
-  return sql`exists (
-    select 1
-    from ${schema.documents} as document
-    inner join ${schema.media} as media on media.id = document.media_id
-    where document.id = ${documents.contentId}
-      and document.deleted_at is null
-      and media.deleted_at is null
-      and media.visibility = 'public'
-  )`
-}
-
 function filterConditions(filters: SearchFilters): SQL[] {
   const conditions: SQL[] = []
 
@@ -82,10 +70,6 @@ function visibilityConditions(): SQL[] {
     or(
       isNull(schema.searchDocuments.publishedAt),
       lte(schema.searchDocuments.publishedAt, new Date()),
-    ) as SQL,
-    or(
-      ne(schema.searchDocuments.contentType, 'document'),
-      publicDocumentCondition(schema.searchDocuments),
     ) as SQL,
   ]
 }

@@ -12,9 +12,9 @@ describe('searchQuerySchema', () => {
 
   it('acepta tipos separados por coma y repetidos', () => {
     expect(searchQuerySchema.parse({ type: 'page,news' }).type).toEqual(['page', 'news'])
-    expect(searchQuerySchema.parse({ type: ['page', 'document'] }).type).toEqual([
+    expect(searchQuerySchema.parse({ type: ['page', 'news'] }).type).toEqual([
       'page',
-      'document',
+      'news',
     ])
   })
 

@@ -49,7 +49,7 @@ describe('puntos de entrada', () => {
     expect(Object.keys(rbac)).toContain('roleSchema')
     expect(Object.keys(audit)).toContain('auditEventSchema')
     expect(Object.keys(media)).toContain('mediaSchema')
-    expect(Object.keys(content)).toContain('documentSchema')
+    expect(Object.keys(content)).toContain('pageSchema')
     expect(Object.keys(mission)).toContain('contractSchema')
     expect(Object.keys(search)).toContain('searchQuerySchema')
     expect(Object.keys(pqrsd)).toContain('pqrsdSubmissionSchema')

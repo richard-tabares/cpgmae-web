@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, inArray, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 
@@ -18,7 +18,12 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
     }) => {
       const condition = and(
         filters.includeDeleted === true ? undefined : isNull(schema.media.deletedAt),
-        filters.q === undefined ? undefined : ilike(schema.media.originalName, `%${filters.q}%`),
+        filters.q === undefined
+          ? undefined
+          : or(
+              ilike(schema.media.originalName, `%${filters.q}%`),
+              ilike(schema.media.title, `%${filters.q}%`),
+            ),
         filters.kind === undefined ? undefined : eq(schema.media.kind, filters.kind),
         filters.visibility === undefined
           ? undefined
@@ -115,15 +120,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return (pageDocuments[0]?.total ?? 0) + (newsDocuments[0]?.total ?? 0)
     },
     countDocumentReferences: async (mediaId: string) => {
-      const [documents, versions, pageDocuments, newsDocuments] = await Promise.all([
-        db
-          .select({ total: count() })
-          .from(schema.documents)
-          .where(eq(schema.documents.mediaId, mediaId)),
-        db
-          .select({ total: count() })
-          .from(schema.documentVersions)
-          .where(eq(schema.documentVersions.mediaId, mediaId)),
+      const [pageDocuments, newsDocuments, transparencyItems] = await Promise.all([
         db
           .select({ total: count() })
           .from(schema.pageDocuments)
@@ -132,18 +129,24 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.newsDocuments)
           .where(eq(schema.newsDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.transparencyItems)
+          .where(
+            and(
+              eq(schema.transparencyItems.contentType, 'media'),
+              eq(schema.transparencyItems.contentId, mediaId),
+            ),
+          ),
       ])
       return (
-        (documents[0]?.total ?? 0) +
-        (versions[0]?.total ?? 0) +
         (pageDocuments[0]?.total ?? 0) +
-        (newsDocuments[0]?.total ?? 0)
+        (newsDocuments[0]?.total ?? 0) +
+        (transparencyItems[0]?.total ?? 0)
       )
     },
     countAllReferences: async (mediaId: string) => {
       const [
-        documents,
-        versions,
         pageDocuments,
         newsDocuments,
         news,
@@ -158,15 +161,8 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
         projects,
         datasetResources,
         pqrsdAttachments,
+        transparencyItems,
       ] = await Promise.all([
-        db
-          .select({ total: count() })
-          .from(schema.documents)
-          .where(eq(schema.documents.mediaId, mediaId)),
-        db
-          .select({ total: count() })
-          .from(schema.documentVersions)
-          .where(eq(schema.documentVersions.mediaId, mediaId)),
         db
           .select({ total: count() })
           .from(schema.pageDocuments)
@@ -217,10 +213,17 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.pqrsdAttachments)
           .where(eq(schema.pqrsdAttachments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.transparencyItems)
+          .where(
+            and(
+              eq(schema.transparencyItems.contentType, 'media'),
+              eq(schema.transparencyItems.contentId, mediaId),
+            ),
+          ),
       ])
       return [
-        documents,
-        versions,
         pageDocuments,
         newsDocuments,
         news,
@@ -235,6 +238,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
         projects,
         datasetResources,
         pqrsdAttachments,
+        transparencyItems,
       ].reduce((sum, rows) => sum + (rows[0]?.total ?? 0), 0)
     },
     hardDelete: async (id: string) => {

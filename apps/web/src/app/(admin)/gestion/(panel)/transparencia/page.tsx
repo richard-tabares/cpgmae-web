@@ -32,7 +32,7 @@ export default async function TransparencyAdminPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Transparencia"
-        description="Administra las diez secciones obligatorias, sus ítems publicados y la justificación de las secciones que no aplican."
+        description="Administra las diez secciones obligatorias, sus subsecciones, los ítems publicados y la justificación de las secciones que no aplican."
       />
 
       {sections.length === 0 ? (

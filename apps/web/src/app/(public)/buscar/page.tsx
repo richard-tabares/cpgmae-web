@@ -65,7 +65,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Buscar' }]} />
       <PageHeader
         title="Buscar en el portal"
-        description="Encuentra noticias, páginas, documentos, normas, contratos, proyectos y datasets."
+        description="Encuentra noticias, páginas, normas, contratos, proyectos y datasets."
       />
       <form
         method="get"

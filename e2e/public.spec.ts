@@ -85,6 +85,30 @@ test('el sitemap y robots están disponibles', async ({ request }) => {
   expect(await robots.text()).toContain('Sitemap:')
 })
 
+for (const path of ['/transparencia', '/transparencia/info-entidad']) {
+  test(`la búsqueda general está disponible desde ${path}`, async ({ page }) => {
+    await page.goto(path)
+    const urlBefore = page.url()
+    const trigger = page.locator('main').getByRole('button', { name: 'Buscar en el portal' })
+    await trigger.click()
+
+    const dialog = page.getByRole('dialog', { name: 'Buscar en el portal' })
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(urlBefore)
+    await expect(dialog.getByLabel('Texto')).toHaveValue('')
+    await expect(dialog.getByLabel('Sección')).toHaveValue('')
+
+    await dialog.getByLabel('Texto').fill('informe')
+    await dialog.getByRole('button', { name: 'Buscar' }).click()
+    await expect(dialog.getByText(/resultados encontrados/i)).toBeVisible()
+    await expect(page).toHaveURL(urlBefore)
+
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+}
+
 test('la transparencia pública funciona como acordeón exclusivo', async ({ page }) => {
   await page.goto('/transparencia')
   await expect(

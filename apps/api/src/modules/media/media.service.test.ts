@@ -188,7 +188,7 @@ describe('servicio de medios', () => {
     ).rejects.toThrow('página o noticia')
 
     repository.countDocumentReferences.mockResolvedValueOnce(1)
-    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('página o noticia')
+    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('Transparencia')
   })
 
   it('impide eliminar medios referenciados y lista medios', async () => {
@@ -200,7 +200,7 @@ describe('servicio de medios', () => {
     )
 
     repository.countDocumentReferences.mockResolvedValue(1)
-    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('documento')
+    await expect(service.delete(uploaded.media.id, actor)).rejects.toThrow('Transparencia')
 
     const list = await service.list({ page: 1, pageSize: 20, includeDeleted: true })
     expect(list.meta.total).toBe(1)
@@ -281,6 +281,43 @@ describe('servicio de medios', () => {
     expect(restored.deletedAt).toBeNull()
     expect(restored.visibility).toBe('private')
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'media.restored' }))
+  })
+
+  it('guarda metadatos de documento y exige accesibilidad para publicarlo', async () => {
+    await uploadDir()
+    const { service } = setup()
+    const uploaded = await service.upload(
+      {
+        buffer: pdf(),
+        originalName: 'informe.pdf',
+        mimeType: 'application/pdf',
+        title: 'Informe de gestión',
+        description: 'Resumen anual.',
+        documentType: 'informe',
+        publicationDate: '2026-01-15',
+      },
+      actor,
+    )
+
+    expect(uploaded.media).toMatchObject({
+      kind: 'document',
+      title: 'Informe de gestión',
+      description: 'Resumen anual.',
+      documentType: 'informe',
+      publicationDate: '2026-01-15',
+      accessibilityChecked: false,
+    })
+    await expect(
+      service.update(uploaded.media.id, { visibility: 'public' }, actor),
+    ).rejects.toThrow('accesibilidad')
+
+    const updated = await service.update(
+      uploaded.media.id,
+      { visibility: 'public', accessibilityChecked: true },
+      actor,
+    )
+    expect(updated.visibility).toBe('public')
+    expect(updated.accessibilityChecked).toBe(true)
   })
 
   describe('servicio de medios — eliminación definitiva', () => {

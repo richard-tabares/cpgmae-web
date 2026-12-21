@@ -17,6 +17,13 @@ export const thumbnailSizeSchema = z.coerce
   .int()
   .pipe(z.union([z.literal(320), z.literal(768), z.literal(1280)]))
 
+const dateOnlySchema = z.iso.date()
+
+const flexibleBooleanSchema = z.preprocess((value) => {
+  if (typeof value === 'string') return value === 'true' || value === '1'
+  return value
+}, z.boolean())
+
 export const mediaSchema = z.object({
   id: uuidSchema,
   storageKey: z.string().min(1),
@@ -33,6 +40,14 @@ export const mediaSchema = z.object({
   altText: z.string().nullable(),
   caption: z.string().nullable(),
   credit: z.string().nullable(),
+  title: z.string().nullable(),
+  description: z.string().nullable(),
+  documentType: z.string().nullable(),
+  publicationDate: dateOnlySchema.nullable(),
+  source: z.string().nullable(),
+  author: z.string().nullable(),
+  accessibilityChecked: z.boolean(),
+  accessibilityNotes: z.string().nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   deletedAt: isoDateTimeSchema.nullable(),
@@ -53,6 +68,14 @@ export const updateMediaSchema = z
     caption: z.string().trim().max(300).nullable().optional(),
     credit: z.string().trim().max(200).nullable().optional(),
     visibility: z.enum(['public', 'private']).optional(),
+    title: z.string().trim().min(1).max(300).optional(),
+    description: z.string().trim().min(1).max(2000).optional(),
+    documentType: z.string().trim().min(1).max(80).optional(),
+    publicationDate: dateOnlySchema.optional(),
+    source: z.string().trim().max(200).nullable().optional(),
+    author: z.string().trim().max(200).nullable().optional(),
+    accessibilityChecked: flexibleBooleanSchema.optional(),
+    accessibilityNotes: z.string().trim().max(1000).nullable().optional(),
   })
   .strict()
   .refine(
@@ -60,7 +83,15 @@ export const updateMediaSchema = z
       input.altText !== undefined ||
       input.caption !== undefined ||
       input.credit !== undefined ||
-      input.visibility !== undefined,
+      input.visibility !== undefined ||
+      input.title !== undefined ||
+      input.description !== undefined ||
+      input.documentType !== undefined ||
+      input.publicationDate !== undefined ||
+      input.source !== undefined ||
+      input.author !== undefined ||
+      input.accessibilityChecked !== undefined ||
+      input.accessibilityNotes !== undefined,
     'Indica al menos un cambio.',
   )
 
@@ -69,6 +100,14 @@ export const mediaUploadFieldsSchema = z
     altText: z.string().trim().max(300).optional(),
     caption: z.string().trim().max(300).optional(),
     credit: z.string().trim().max(200).optional(),
+    title: z.string().trim().min(1).max(300).optional(),
+    description: z.string().trim().min(1).max(2000).optional(),
+    documentType: z.string().trim().min(1).max(80).optional(),
+    publicationDate: dateOnlySchema.optional(),
+    source: z.string().trim().max(200).optional(),
+    author: z.string().trim().max(200).optional(),
+    accessibilityChecked: flexibleBooleanSchema.optional(),
+    accessibilityNotes: z.string().trim().max(1000).optional(),
   })
   .strict()
 

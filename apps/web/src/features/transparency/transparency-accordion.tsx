@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import type { TransparencyLandingSection } from '@cpgmae/contracts/mission'
-import { formatDate } from '@/lib/dates'
+import { TransparencySubsectionLink } from './transparency-subsection-link'
 
 export function TransparencyAccordion({ sections }: { sections: TransparencyLandingSection[] }) {
   const baseId = useId()
@@ -61,37 +61,21 @@ export function TransparencyAccordion({ sections }: { sections: TransparencyLand
                     <p className="font-body text-body text-muted">{section.justification}</p>
                   )}
                 </div>
-              ) : section.items.length === 0 ? (
+              ) : section.subsections.length === 0 ? (
                 <p className="font-body text-body text-muted">
-                  Esta sección aún no tiene ítems publicados.
+                  Esta sección aún no tiene subsecciones publicadas.
                 </p>
               ) : (
-                <>
-                  <p className="font-body text-body text-muted">
-                    {section.itemCount} ítems publicados
-                  </p>
-                  <ul className="flex flex-col divide-y divide-border">
-                    {section.items.map((item) => (
-                      <li key={item.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                        <p className="font-body text-body text-muted">
-                          {item.contentType} ·{' '}
-                          {item.contentPublishedAt === null
-                            ? 'Sin fecha'
-                            : formatDate(item.contentPublishedAt)}
-                        </p>
-                        <Link
-                          href={item.contentUrl}
-                          className="font-heading text-h3 font-bold text-foreground hover:underline focus-visible:focus-ring"
-                        >
-                          {item.contentTitle}
-                        </Link>
-                        {item.contentSummary === null ? null : (
-                          <p className="font-body text-body text-muted">{item.contentSummary}</p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </>
+                <div className="flex flex-col gap-4">
+                  {section.subsections.map((subsection) => (
+                    <TransparencySubsectionLink
+                      key={subsection.id}
+                      name={subsection.name}
+                      description={subsection.description}
+                      item={subsection.items[0] ?? null}
+                    />
+                  ))}
+                </div>
               )}
               <Link
                 href={`/transparencia/${section.code}`}

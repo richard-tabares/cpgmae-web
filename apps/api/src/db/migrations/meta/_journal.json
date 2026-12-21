@@ -120,6 +120,20 @@
       "when": 1797601200000,
       "tag": "0016_search_partial_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797601800000,
+      "tag": "0017_transparency_subsections_media_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797602400000,
+      "tag": "0018_transparency_one_item_per_subsection",
+      "breakpoints": true
     }
   ]
 }

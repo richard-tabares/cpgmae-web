@@ -6,7 +6,6 @@ import { isoDateTimeSchema, uuidSchema } from '../common/primitives.js'
 export const SEARCH_CONTENT_TYPES = [
   'page',
   'news',
-  'document',
   'event',
   'norm',
   'norm_comment',

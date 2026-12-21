@@ -40,18 +40,6 @@ export const BASE_PERMISSIONS = [
   { key: 'audit:read', resource: 'audit', action: 'read', description: 'Consultar auditoría.' },
   { key: 'media:read', resource: 'media', action: 'read', description: 'Consultar medios.' },
   { key: 'media:write', resource: 'media', action: 'write', description: 'Gestionar medios.' },
-  {
-    key: 'documents:read',
-    resource: 'documents',
-    action: 'read',
-    description: 'Consultar documentos.',
-  },
-  {
-    key: 'documents:write',
-    resource: 'documents',
-    action: 'write',
-    description: 'Gestionar documentos.',
-  },
   { key: 'pages:read', resource: 'pages', action: 'read', description: 'Consultar páginas.' },
   { key: 'pages:write', resource: 'pages', action: 'write', description: 'Gestionar páginas.' },
   { key: 'news:read', resource: 'news', action: 'read', description: 'Consultar noticias.' },

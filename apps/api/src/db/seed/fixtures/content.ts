@@ -145,43 +145,6 @@ export const NEWS_TAG_LINK_FIXTURES: (typeof schema.newsTagLinks.$inferInsert)[]
   { newsId: ids.news[1], tagId: ids.tags[0] },
 ]
 
-export const DOCUMENT_FIXTURES: (typeof schema.documents.$inferInsert)[] = [
-  {
-    id: ids.document,
-    title: 'Informe de gestión 2026',
-    slug: 'informe-de-gestion-2026',
-    description: 'Informe de gestión correspondiente a la vigencia 2026.',
-    documentType: 'informe',
-    publicationDate: '2026-01-15',
-    source: 'CPGMAE',
-    author: 'Equipo de planeación',
-    mediaId: ids.media.documentV2,
-    checksumSha256: 'd'.repeat(64),
-    currentVersion: 2,
-  },
-]
-
-export const DOCUMENT_VERSION_FIXTURES: (typeof schema.documentVersions.$inferInsert)[] = [
-  {
-    id: ids.documentVersions[0],
-    documentId: ids.document,
-    version: 1,
-    mediaId: ids.media.documentV1,
-    checksumSha256: 'c'.repeat(64),
-    notes: 'Versión inicial',
-    publishedAt: new Date('2026-01-15T12:00:00.000Z'),
-  },
-  {
-    id: ids.documentVersions[1],
-    documentId: ids.document,
-    version: 2,
-    mediaId: ids.media.documentV2,
-    checksumSha256: 'd'.repeat(64),
-    notes: 'Actualización de cifras',
-    publishedAt: new Date('2026-02-20T12:00:00.000Z'),
-  },
-]
-
 export const GALLERY_FIXTURES: (typeof schema.galleries.$inferInsert)[] = [
   {
     id: ids.gallery,

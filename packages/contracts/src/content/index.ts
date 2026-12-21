@@ -1,5 +1,4 @@
 export * from './attachments.js'
-export * from './documents.js'
 export * from './pages.js'
 export * from './news.js'
 export * from './menus.js'

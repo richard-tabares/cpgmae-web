@@ -23,7 +23,6 @@ import { readAdminOrNull } from '@/lib/api/admin'
 import {
   getContracts,
   getDatasets,
-  getDocuments,
   getNewsList,
   getNorms,
   getPages,
@@ -55,7 +54,6 @@ export default async function ComplianceReportsPage() {
   const [
     pages,
     news,
-    documents,
     norms,
     contracts,
     plans,
@@ -67,7 +65,6 @@ export default async function ComplianceReportsPage() {
   ] = await Promise.all([
     getPages({ pageSize: 1 }),
     getNewsList({ pageSize: 1 }),
-    getDocuments({ pageSize: 1 }),
     getNorms({ pageSize: 1 }),
     getContracts({ pageSize: 1 }),
     getPlans({ pageSize: 1 }),
@@ -92,12 +89,6 @@ export default async function ComplianceReportsPage() {
       total: news.meta.total,
       latest: news.data[0]?.updatedAt ?? null,
       href: '/gestion/contenido/noticias',
-    },
-    {
-      label: 'Documentos',
-      total: documents.meta.total,
-      latest: documents.data[0]?.updatedAt ?? null,
-      href: '/gestion/contenido/documentos',
     },
     {
       label: 'Normas',

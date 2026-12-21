@@ -50,16 +50,32 @@ describe('contratos de información misional', () => {
   it('valida el tipo de contenido de Transparencia y el correo ciudadano', () => {
     expect(
       createTransparencyItemSchema.safeParse({
-        sectionId: '123e4567-e89b-42d3-a456-426614174000',
+        subsectionId: '123e4567-e89b-42d3-a456-426614174000',
         contentType: 'norm',
         contentId: '223e4567-e89b-42d3-a456-426614174000',
       }).success,
     ).toBe(true)
     expect(
       createTransparencyItemSchema.safeParse({
-        sectionId: '123e4567-e89b-42d3-a456-426614174000',
+        subsectionId: '123e4567-e89b-42d3-a456-426614174000',
         contentType: 'news',
         contentId: '223e4567-e89b-42d3-a456-426614174000',
+      }).success,
+    ).toBe(false)
+    expect(
+      createTransparencyItemSchema.safeParse({
+        subsectionId: '123e4567-e89b-42d3-a456-426614174000',
+        contentType: 'link',
+        title: 'Portal',
+        url: 'https://example.test',
+      }).success,
+    ).toBe(true)
+    expect(
+      createTransparencyItemSchema.safeParse({
+        subsectionId: '123e4567-e89b-42d3-a456-426614174000',
+        contentType: 'link',
+        title: 'Portal',
+        url: 'javascript:alert(1)',
       }).success,
     ).toBe(false)
     expect(

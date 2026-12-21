@@ -26,11 +26,6 @@ const MANAGE_LINKS = [
     description: 'Resuelve dudas recurrentes sobre trámites, servicios y participación.',
   },
   {
-    href: '/gestion/contenido/documentos',
-    title: 'Documentos',
-    description: 'Publica actas, informes y soportes de los procesos participativos.',
-  },
-  {
     href: '/gestion/contenido/noticias',
     title: 'Noticias',
     description: 'Comunica convocatorias y resultados de participación.',
@@ -52,7 +47,6 @@ export default async function ParticipationPage() {
       'pages:read',
       'events:read',
       'faqs:read',
-      'documents:read',
       'news:read',
     ])
   ) {
@@ -63,7 +57,7 @@ export default async function ParticipationPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Participación"
-        description="Los mecanismos de participación se operan con páginas, eventos, preguntas frecuentes, documentos y noticias existentes. No se crean estructuras nuevas."
+        description="Los mecanismos de participación se operan con páginas, eventos, preguntas frecuentes, medios y noticias existentes. No se crean estructuras nuevas."
       />
 
       <section aria-labelledby="gestionar-participacion" className="flex flex-col gap-4">

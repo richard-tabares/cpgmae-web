@@ -6,10 +6,6 @@ import { createPermissionsRouter } from '../modules/roles/permissions.routes.js'
 import { createRolesRouter } from '../modules/roles/roles.routes.js'
 import { createUsersRouter } from '../modules/users/users.routes.js'
 import { createHealthRouter } from '../modules/health/health.routes.js'
-import {
-  createAdminDocumentsRouter,
-  createPublicDocumentsRouter,
-} from '../modules/documents/documents.routes.js'
 import { createAdminMediaRouter, createPublicMediaRouter } from '../modules/media/media.routes.js'
 import { createAdminPagesRouter, createPublicPagesRouter } from '../modules/pages/pages.routes.js'
 import { createAdminNewsRouter, createPublicNewsRouter } from '../modules/news/news.routes.js'
@@ -87,7 +83,6 @@ export function createApiRouter(container: Container): Router {
     ),
   )
   router.use('/v1/media', createPublicMediaRouter(container.mediaService))
-  router.use('/v1/documents', createPublicDocumentsRouter(container.documentsService))
   router.use('/v1/pages', createPublicPagesRouter(container.pagesService))
   router.use('/v1/news', createPublicNewsRouter(container.newsService))
   router.use('/v1/menus', createPublicMenusRouter(container.menusService))
@@ -115,10 +110,6 @@ export function createApiRouter(container: Container): Router {
   router.use(
     '/v1/admin/media',
     createAdminMediaRouter(container.authContextService, container.mediaService),
-  )
-  router.use(
-    '/v1/admin/documents',
-    createAdminDocumentsRouter(container.authContextService, container.documentsService),
   )
   router.use(
     '/v1/admin/pages',

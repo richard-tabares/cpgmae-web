@@ -110,13 +110,23 @@ describe('transparencia, normatividad y contratación', () => {
       const contractSection = sections.sections.find((section) => section.code === 'contratacion')
       if (normSection === undefined || contractSection === undefined) throw new Error('Secciones')
 
+      const normSubsection = await transparency.createSubsection(
+        normSection.id,
+        { name: 'Normas vigentes' },
+        actor,
+      )
+      const contractSubsection = await transparency.createSubsection(
+        contractSection.id,
+        { name: 'Contratos y convenios' },
+        actor,
+      )
       await transparency.createItem(
-        { sectionId: normSection.id, contentType: 'norm', contentId: norm.id },
+        { subsectionId: normSubsection.id, contentType: 'norm', contentId: norm.id },
         actor,
       )
       await transparency.createItem(
         {
-          sectionId: contractSection.id,
+          subsectionId: contractSubsection.id,
           contentType: 'contract',
           contentId: contract.id,
           position: 2,
@@ -124,18 +134,18 @@ describe('transparencia, normatividad y contratación', () => {
         actor,
       )
       const landing = await transparency.landing()
-      expect(landing.sections.find((section) => section.id === normSection.id)?.itemCount).toBe(1)
-      expect(
-        landing.sections.find((section) => section.id === normSection.id)?.items[0]?.contentUrl,
-      ).toBe('/normatividad/norma-t36')
-      expect(
-        landing.sections.find((section) => section.id === contractSection.id)?.recentItems[0]
-          ?.contentUrl,
-      ).toBe('/contratacion/contrato-t36')
-      expect(
-        landing.sections.find((section) => section.id === contractSection.id)?.items[0]
-          ?.contentUrl,
-      ).toBe('/contratacion/contrato-t36')
+      const landedNorm = landing.sections.find((section) => section.id === normSection.id)
+      const landedContract = landing.sections.find(
+        (section) => section.id === contractSection.id,
+      )
+      expect(landedNorm?.itemCount).toBe(1)
+      expect(landedNorm?.subsections[0]?.items[0]?.contentUrl).toBe('/normatividad/norma-t36')
+      expect(landedContract?.recentItems[0]?.contentUrl).toBe('/contratacion/contrato-t36')
+      expect(landedContract?.subsections[0]?.items[0]?.contentUrl).toBe(
+        '/contratacion/contrato-t36',
+      )
+      const detail = await transparency.getSection('normatividad')
+      expect(detail.items[0]?.contentUrl).toBe('/normatividad/norma-t36')
 
       await transparency.updateSection(normSection.id, { notApplicable: true }, actor).then(
         () => Promise.reject(new Error('Debió fallar')),
@@ -148,9 +158,9 @@ describe('transparencia, normatividad y contratación', () => {
       )
       await expect(transparency.deleteSection()).rejects.toMatchObject({ code: 'CONFLICT' })
 
-      const item = await transparency.listItems(normSection.id)
+      const item = await transparency.listItems(normSubsection.id)
       await transparency.deleteItem(item.items[0]?.id ?? '', actor)
-      expect((await transparency.listItems(normSection.id)).items).toHaveLength(0)
+      expect((await transparency.listItems(normSubsection.id)).items).toHaveLength(0)
     })
   })
 

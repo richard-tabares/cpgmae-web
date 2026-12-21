@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { auditListResponseSchema } from '@cpgmae/contracts/audit'
-import { documentListResponseSchema } from '@cpgmae/contracts/content'
 import { newsListResponseSchema } from '@cpgmae/contracts/content'
 import { pageListResponseSchema } from '@cpgmae/contracts/content'
 import { pqrsdReportResponseSchema } from '@cpgmae/contracts/pqrsd'
@@ -38,15 +37,12 @@ const dateFormatter = new Intl.DateTimeFormat('es-CO', {
 export default async function AdminHomePage() {
   const session = await requireAdminSession()
 
-  const [pages, news, documents, pqrsd, audit] = await Promise.all([
+  const [pages, news, pqrsd, audit] = await Promise.all([
     hasPermission(session, 'pages:read')
       ? readAdminOrNull('/admin/pages', pageListResponseSchema, { pageSize: 1 })
       : Promise.resolve(null),
     hasPermission(session, 'news:read')
       ? readAdminOrNull('/admin/news', newsListResponseSchema, { pageSize: 1 })
-      : Promise.resolve(null),
-    hasPermission(session, 'documents:read')
-      ? readAdminOrNull('/admin/documents', documentListResponseSchema, { pageSize: 1 })
       : Promise.resolve(null),
     hasPermission(session, 'pqrsd:read')
       ? readAdminOrNull('/admin/pqrsd/reports', pqrsdReportResponseSchema)
@@ -67,11 +63,6 @@ export default async function AdminHomePage() {
       label: 'Noticias',
       value: news?.meta.total ?? null,
       href: '/gestion/contenido/noticias',
-    },
-    {
-      label: 'Documentos',
-      value: documents?.meta.total ?? null,
-      href: '/gestion/contenido/documentos',
     },
     {
       label: 'PQRSD abiertas',

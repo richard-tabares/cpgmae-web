@@ -68,7 +68,10 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Medios" description="Biblioteca de imágenes y documentos del portal." />
+      <PageHeader
+        title="Medios"
+        description="Biblioteca de imágenes y documentos del portal con sus metadatos de publicación."
+      />
 
       {canWrite ? (
         <MediaUploadForm />
@@ -159,7 +162,12 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>{media.kind === 'image' ? 'Imagen' : 'Documento'}</TableCell>
+                  <TableCell>
+                    {media.kind === 'image' ? 'Imagen' : 'Documento'}
+                    {media.kind === 'document' && media.documentType !== null ? (
+                      <span className="block text-muted">{media.documentType}</span>
+                    ) : null}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={isPublic ? 'success' : 'neutral'}>
                       {isPublic ? 'Público' : 'Privado'}
