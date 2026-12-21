@@ -37,7 +37,7 @@ export default async function PlanDetailPage({ params }: Props) {
           { label: plan.name },
         ]}
       />
-      <PageHeader title={plan.name} description={`${plan.type} · ${plan.period}`} />
+      <PageHeader title={plan.name} description={`${plan.type} · ${plan.period} · ${plan.year}`} />
       <p className="font-body text-body text-muted">
         Vigencia: {formatDate(plan.validityStart)} a {formatDate(plan.validityEnd)}
       </p>

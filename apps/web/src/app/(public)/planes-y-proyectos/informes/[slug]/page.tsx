@@ -37,7 +37,14 @@ export default async function ReportDetailPage({ params }: Props) {
           { label: report.title },
         ]}
       />
-      <PageHeader title={report.title} description={`${report.type} · ${report.period}`} />
+      <PageHeader
+        title={report.title}
+        description={
+          report.period === null
+            ? `${report.type} · ${report.year}`
+            : `${report.type} · ${report.period} · ${report.year}`
+        }
+      />
       <p className="font-body text-body text-muted">
         Publicado el {formatDate(report.publicationDate)}
       </p>

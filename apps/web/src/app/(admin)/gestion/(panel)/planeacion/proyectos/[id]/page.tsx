@@ -28,7 +28,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
     <div className="flex flex-col gap-6">
       <PageHeader
         title={project.name}
-        description={project.status}
+        description={`${project.status} · ${project.year}`}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <ProjectRowActions

@@ -57,6 +57,8 @@ describe('ProjectForm', () => {
     renderForm()
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Parque central')
+    await user.clear(screen.getByLabelText('Año (obligatorio)'))
+    await user.type(screen.getByLabelText('Año (obligatorio)'), '2026')
     await user.type(screen.getByLabelText('Presupuesto'), '1250000.00')
     await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
@@ -70,6 +72,7 @@ describe('ProjectForm', () => {
       expect.objectContaining({
         name: 'Parque central',
         status: 'formulacion',
+        year: 2026,
         budget: '1250000.00',
         slug: 'parque-central',
         mediaId: MEDIA_ID,

@@ -35,6 +35,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
     type: plan?.type ?? 'plan_accion',
     name: plan?.name ?? '',
     period: plan?.period ?? '',
+    year: String(plan?.year ?? new Date().getFullYear()),
     validityStart: plan?.validityStart ?? '',
     validityEnd: plan?.validityEnd ?? '',
     slug: plan?.slug ?? '',
@@ -54,6 +55,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
       type: form.type,
       name: form.name.trim(),
       period: form.period.trim(),
+      year: Number(form.year),
       slug: form.slug.trim(),
       ...(form.validityStart.length === 0 ? {} : { validityStart: form.validityStart }),
       ...(form.validityEnd.length === 0 ? {} : { validityEnd: form.validityEnd }),
@@ -74,7 +76,11 @@ export function PlanForm({ plan }: { plan?: Plan }) {
     setErrors({})
     setFormError(null)
 
-    if (form.validityStart.length > 0 && form.validityEnd.length > 0 && form.validityEnd < form.validityStart) {
+    if (
+      form.validityStart.length > 0 &&
+      form.validityEnd.length > 0 &&
+      form.validityEnd < form.validityStart
+    ) {
       setErrors({ validityEnd: 'La vigencia final debe ser posterior al inicio.' })
       return
     }
@@ -177,6 +183,17 @@ export function PlanForm({ plan }: { plan?: Plan }) {
           error={errors.period}
         />
         <TextField
+          name="year"
+          type="number"
+          min={1900}
+          max={2100}
+          label="Año"
+          required
+          value={form.year}
+          onChange={(event) => update('year', event.target.value)}
+          error={errors.year}
+        />
+        <TextField
           name="validityStart"
           type="date"
           label="Inicio de vigencia"
@@ -205,7 +222,9 @@ export function PlanForm({ plan }: { plan?: Plan }) {
           Documento del plan
         </legend>
         <p className="font-body text-body text-muted">
-          {mediaId === null ? 'Sin documento asociado.' : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
+          {mediaId === null
+            ? 'Sin documento asociado.'
+            : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
         </p>
         <FileField
           name="file"

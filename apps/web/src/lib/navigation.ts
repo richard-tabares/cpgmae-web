@@ -15,6 +15,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
       { label: 'Estructura Orgánica', href: '/institucional/estructura-organica' },
       { label: 'MIPG', href: '/institucional/mipg' },
       { label: 'Galería', href: '/galeria' },
+      { label: 'Directorio institucional', href: '/institucional/directorio' },
     ],
   },
   {

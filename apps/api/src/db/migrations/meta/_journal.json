@@ -134,6 +134,20 @@
       "when": 1797602400000,
       "tag": "0018_transparency_one_item_per_subsection",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797603000000,
+      "tag": "0019_directory_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797603600000,
+      "tag": "0020_planning_year",
+      "breakpoints": true
     }
   ]
 }

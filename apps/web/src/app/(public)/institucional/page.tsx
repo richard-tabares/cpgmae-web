@@ -15,6 +15,7 @@ const links = [
   { label: 'Objetivos específicos', href: '/institucional/objetivos' },
   { label: 'MIPG', href: '/institucional/mipg' },
   { label: 'Galería', href: '/galeria' },
+  { label: 'Directorio institucional', href: '/institucional/directorio' },
 ]
 
 export default function InstitutionalPage() {

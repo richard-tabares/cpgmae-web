@@ -52,6 +52,25 @@ describe('ADMIN_NAV', () => {
     ])
   })
 
+  it('ubica Directorio institucional en Contenido después de Participación', () => {
+    const contentGroup = ADMIN_NAV.find((group) => group.label === 'Contenido')
+
+    expect(contentGroup?.items.slice(-2)).toEqual([
+      {
+        href: '/gestion/contenido/participa',
+        label: 'Participación',
+        icon: 'participate',
+        permission: 'pages:read',
+      },
+      {
+        href: '/gestion/contenido/directorio',
+        label: 'Directorio institucional',
+        icon: 'directory',
+        permission: 'directories:read',
+      },
+    ])
+  })
+
   it('no muestra una sección Administración separada', () => {
     expect(ADMIN_NAV.some((group) => group.label === 'Administración')).toBe(false)
   })
@@ -80,5 +99,14 @@ describe('filterAdminNav', () => {
     const groups = filterAdminNav(makeSession([]))
 
     expect(groups.some((group) => group.label === 'Configuración')).toBe(false)
+  })
+
+  it('muestra Directorio institucional solo con permiso de lectura', () => {
+    const groups = filterAdminNav(makeSession(['directories:read']))
+    const contentGroup = groups.find((group) => group.label === 'Contenido')
+
+    expect(contentGroup?.items.map((item) => item.label)).toEqual([
+      'Directorio institucional',
+    ])
   })
 })

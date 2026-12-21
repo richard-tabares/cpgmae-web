@@ -1,9 +1,5 @@
 import type { Metadata } from 'next'
-import {
-  PLAN_TYPES,
-  planListResponseSchema,
-  type PlanType,
-} from '@cpgmae/contracts/mission'
+import { PLAN_TYPES, planListResponseSchema, type PlanType } from '@cpgmae/contracts/mission'
 import {
   Alert,
   Badge,
@@ -134,13 +130,17 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       </p>
 
       {items.length === 0 ? (
-        <EmptyState title="No hay planes" description="Crea el primer plan para publicarlo en el portal." />
+        <EmptyState
+          title="No hay planes"
+          description="Crea el primer plan para publicarlo en el portal."
+        />
       ) : (
         <Table caption="Listado de planes">
           <TableHead>
             <TableRow>
               <TableHeaderCell>Plan</TableHeaderCell>
               <TableHeaderCell>Tipo</TableHeaderCell>
+              <TableHeaderCell>Año</TableHeaderCell>
               <TableHeaderCell>Periodo</TableHeaderCell>
               <TableHeaderCell>Vigencia</TableHeaderCell>
               <TableHeaderCell>Acciones</TableHeaderCell>
@@ -158,6 +158,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                   )}
                 </TableCell>
                 <TableCell>{TYPE_LABELS[item.type]}</TableCell>
+                <TableCell>{item.year}</TableCell>
                 <TableCell>{item.period}</TableCell>
                 <TableCell>
                   {formatDateRange(item.validityStart, item.validityEnd) || 'Sin vigencia'}

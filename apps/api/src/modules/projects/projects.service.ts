@@ -37,6 +37,7 @@ export function createProjectsService({
       descriptionHtml: row.descriptionHtml === null ? null : sanitizeRichText(row.descriptionHtml),
       descriptionText: row.descriptionText,
       status: row.status as Project['status'],
+      year: row.year,
       startDate: row.startDate,
       endDate: row.endDate,
       budget: row.budget,
@@ -124,6 +125,7 @@ export function createProjectsService({
         name: input.name,
         slug: input.slug,
         status: input.status,
+        year: input.year,
         startDate: input.startDate ?? null,
         endDate: input.endDate ?? null,
         budget: input.budget ?? null,
@@ -160,6 +162,7 @@ export function createProjectsService({
       const row = await repository.update(id, {
         ...(input.name === undefined ? {} : { name: input.name }),
         ...(input.status === undefined ? {} : { status: input.status }),
+        ...(input.year === undefined ? {} : { year: input.year }),
         ...(input.startDate === undefined ? {} : { startDate: input.startDate }),
         ...(input.endDate === undefined ? {} : { endDate: input.endDate }),
         ...(input.budget === undefined ? {} : { budget: input.budget }),

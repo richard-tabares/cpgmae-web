@@ -39,6 +39,13 @@ describe('catálogos de fase 2', () => {
     ])
     expect(header?.items.some((item) => item.label === 'Trámites y servicios')).toBe(true)
     expect(header?.items.some((item) => item.label === 'Información tributaria')).toBe(true)
+    const directory = header?.items.find((item) => item.key === 'institucional-directorio')
+    expect(directory).toMatchObject({
+      parentKey: 'institucional',
+      label: 'Directorio institucional',
+      url: '/institucional/directorio',
+      position: 6,
+    })
     expect(footer?.items.length).toBeGreaterThanOrEqual(8)
 
     const ids = NAVIGATION_MENUS.flatMap((menu) => [menu.id, ...menu.items.map((item) => item.id)])

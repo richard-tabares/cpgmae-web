@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, isNull, lte, ne, or } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 import { purgeContentArtifacts } from '../../core/content/purge.js'
@@ -11,8 +11,6 @@ export function createReportsRepository(db: NodePgDatabase<typeof schema>) {
     year?: number
     includeDeleted?: boolean
   }) {
-    const year = filters.year
-
     return and(
       filters.includeDeleted === true ? undefined : isNull(schema.reports.deletedAt),
       filters.q === undefined
@@ -23,15 +21,7 @@ export function createReportsRepository(db: NodePgDatabase<typeof schema>) {
           ),
       filters.type === undefined ? undefined : eq(schema.reports.type, filters.type),
       filters.period === undefined ? undefined : eq(schema.reports.period, filters.period),
-      year === undefined
-        ? undefined
-        : or(
-            ilike(schema.reports.period, `%${year}%`),
-            and(
-              gte(schema.reports.publicationDate, `${year}-01-01`),
-              lte(schema.reports.publicationDate, `${year}-12-31`),
-            ),
-          ),
+      filters.year === undefined ? undefined : eq(schema.reports.year, filters.year),
     )
   }
 
@@ -51,7 +41,11 @@ export function createReportsRepository(db: NodePgDatabase<typeof schema>) {
           .select()
           .from(schema.reports)
           .where(condition)
-          .orderBy(desc(schema.reports.publicationDate), desc(schema.reports.createdAt))
+          .orderBy(
+            desc(schema.reports.year),
+            desc(schema.reports.publicationDate),
+            desc(schema.reports.createdAt),
+          )
           .limit(filters.limit)
           .offset(filters.offset),
         db.select({ total: count() }).from(schema.reports).where(condition),
@@ -148,7 +142,7 @@ export function createReportsRepository(db: NodePgDatabase<typeof schema>) {
       return db.transaction(async (tx) => {
         const [row] = await tx.delete(schema.reports).where(eq(schema.reports.id, id)).returning()
         if (row !== undefined) {
-          await purgeContentArtifacts(tx, { contentType: 'report', contentId: id, url, })
+          await purgeContentArtifacts(tx, { contentType: 'report', contentId: id, url })
         }
         return row
       })

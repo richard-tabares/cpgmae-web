@@ -4,8 +4,6 @@
 
 ## Portal web
 - [] Cuando en alguna sección se lista algún elemento, como por ejemplo una página, un documento, una norma, una contratación, etc., está saliendo el nombre en inglés y no en español. 
-- [] agregar seccion de directorio institucional
-- [] agrupar por año las secciones de menu planes y proyectos, cada pagina de cada menu, se debe agrupar por año
 - [] 
 
 # En progeso
@@ -34,3 +32,5 @@
 - [x] Cuando estoy creando una página nueva o una noticia nueva, debe permitir también apuntar documentos cargados en medios. 
 - [x] Al intentar radicar una PQRS ya no se genera el error 500: la secuencia anual de radicado se reconcilia con los radicados existentes y el sembrado de fixtures no la reinicia; además los adjuntos quedan restringidos a PDF, JPG o PNG en cliente y servidor.
 - [x] En la radicación de PQRS la sección de adjuntos usa un botón “Cargar archivos” con icono, lista de archivos seleccionados con acción para quitar, acumulación hasta 3 sin duplicados y sin texto nativo de archivo seleccionado.
+- [x] Se agruparon por año las páginas de Planes de Acción, Presupuesto, Informes de Gestión y Nuestros Proyectos, con campo año obligatorio en planes, proyectos e informes.
+- [x] Se agregó la sección Directorio institucional como subítem de Institucional en el portal web y en Contenido después de Participación en el panel administrativo, con CRUD, orden, retiro lógico y restauración de dependencia, nombre, dirección, teléfono y email.

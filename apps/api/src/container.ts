@@ -42,6 +42,9 @@ import type { EventsService } from './modules/events/events.service.js'
 import { createFaqsRepository } from './modules/faqs/faqs.repository.js'
 import { createFaqsService } from './modules/faqs/faqs.service.js'
 import type { FaqsService } from './modules/faqs/faqs.service.js'
+import { createDirectoriesRepository } from './modules/directories/directories.repository.js'
+import { createDirectoriesService } from './modules/directories/directories.service.js'
+import type { DirectoriesService } from './modules/directories/directories.service.js'
 import { createGalleriesRepository } from './modules/galleries/galleries.repository.js'
 import { createGalleriesService } from './modules/galleries/galleries.service.js'
 import type { GalleriesService } from './modules/galleries/galleries.service.js'
@@ -108,6 +111,7 @@ export type Container = {
   redirectsService: RedirectsService
   eventsService: EventsService
   faqsService: FaqsService
+  directoriesService: DirectoriesService
   galleriesService: GalleriesService
   transparencyService: TransparencyService
   normsService: NormsService
@@ -147,6 +151,7 @@ export type ContainerDependencies = {
   redirectsService?: RedirectsService
   eventsService?: EventsService
   faqsService?: FaqsService
+  directoriesService?: DirectoriesService
   galleriesService?: GalleriesService
   transparencyService?: TransparencyService
   normsService?: NormsService
@@ -233,6 +238,12 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     dependencies.faqsService ??
     createFaqsService({
       repository: createFaqsRepository(database.db),
+      audit: auditService,
+    })
+  const directoriesService =
+    dependencies.directoriesService ??
+    createDirectoriesService({
+      repository: createDirectoriesRepository(database.db),
       audit: auditService,
     })
   const galleriesService =
@@ -380,6 +391,7 @@ export function createContainer(env: Env, dependencies: ContainerDependencies = 
     redirectsService,
     eventsService,
     faqsService,
+    directoriesService,
     galleriesService,
     transparencyService,
     normsService,

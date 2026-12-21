@@ -1,9 +1,5 @@
 import type { Metadata } from 'next'
-import {
-  REPORT_TYPES,
-  reportListResponseSchema,
-  type ReportType,
-} from '@cpgmae/contracts/mission'
+import { REPORT_TYPES, reportListResponseSchema, type ReportType } from '@cpgmae/contracts/mission'
 import {
   Alert,
   Badge,
@@ -39,7 +35,11 @@ const TYPE_LABELS: Record<ReportType, string> = {
   otro: 'Otro',
 }
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>
+}) {
   const session = await requireAdminSession()
   if (!hasPermission(session, 'reports:read')) {
     return <Alert variant="error" title="No tienes permisos para ver informes." />
@@ -144,6 +144,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             <TableRow>
               <TableHeaderCell>Informe</TableHeaderCell>
               <TableHeaderCell>Tipo</TableHeaderCell>
+              <TableHeaderCell>Año</TableHeaderCell>
               <TableHeaderCell>Periodo</TableHeaderCell>
               <TableHeaderCell>Publicación</TableHeaderCell>
               <TableHeaderCell>Acciones</TableHeaderCell>
@@ -161,6 +162,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   )}
                 </TableCell>
                 <TableCell>{TYPE_LABELS[item.type]}</TableCell>
+                <TableCell>{item.year}</TableCell>
                 <TableCell>{item.period ?? 'Sin periodo'}</TableCell>
                 <TableCell>{formatDate(item.publicationDate)}</TableCell>
                 <TableCell>

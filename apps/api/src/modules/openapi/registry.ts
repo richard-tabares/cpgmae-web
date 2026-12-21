@@ -123,6 +123,7 @@ export const tags = [
   { name: 'Redirecciones', description: 'Redirecciones 301, 302 y 308.' },
   { name: 'Eventos', description: 'Agenda institucional.' },
   { name: 'FAQ', description: 'Preguntas frecuentes.' },
+  { name: 'Directorio institucional', description: 'Registros de contacto del directorio institucional.' },
   { name: 'Galerías', description: 'Galerías y elementos multimedia.' },
   { name: 'Transparencia', description: 'Secciones e ítems de transparencia.' },
   { name: 'Normatividad', description: 'Normas y comentarios normativos.' },
@@ -289,6 +290,7 @@ function adminCrud({
   updateBody,
   restore = true,
   preview = false,
+  permanent = true,
 }: {
   base: string
   tag: string
@@ -299,6 +301,7 @@ function adminCrud({
   updateBody: z.ZodType
   restore?: boolean
   preview?: boolean
+  permanent?: boolean
 }): OperationSpec[] {
   const operations: OperationSpec[] = [
     {
@@ -339,14 +342,16 @@ function adminCrud({
       summary: `Elimina ${tag}.`,
       responses: [noContent()],
     },
-    {
+  ]
+  if (permanent) {
+    operations.push({
       method: 'delete',
       path: `${base}/{id}/permanent`,
       tag,
       summary: `Elimina definitivamente ${tag} retirados.`,
       responses: [noContent()],
-    },
-  ]
+    })
+  }
   if (preview) {
     operations.push({
       method: 'get',
@@ -779,6 +784,24 @@ const standardAdminResources: OperationSpec[] = [
     restore: false,
   }),
   ...adminCrud({
+    base: '/api/v1/admin/directories',
+    tag: 'Directorio institucional',
+    listQuery: contracts.directoryEntryListQuerySchema,
+    listResponse: contracts.directoryEntryListResponseSchema,
+    itemResponse: contracts.directoryEntryResponseSchema,
+    createBody: contracts.createDirectoryEntrySchema,
+    updateBody: contracts.updateDirectoryEntrySchema,
+    permanent: false,
+  }),
+  {
+    method: 'put',
+    path: '/api/v1/admin/directories/order',
+    tag: 'Directorio institucional',
+    summary: 'Reordena registros del directorio institucional.',
+    body: contracts.reorderDirectoryEntriesSchema,
+    responses: [noContent()],
+  },
+  ...adminCrud({
     base: '/api/v1/admin/galleries',
     tag: 'Galerías',
     listQuery: contracts.galleryListQuerySchema,
@@ -1125,6 +1148,14 @@ const operations: OperationSpec[] = [
     summary: 'Lista preguntas frecuentes publicadas.',
     query: contracts.publicFaqListQuerySchema,
     responses: [ok(contracts.faqListResponseSchema)],
+  },
+  {
+    method: 'get',
+    path: '/api/v1/directories',
+    tag: 'Directorio institucional',
+    summary: 'Lista registros activos del directorio institucional.',
+    query: contracts.publicDirectoryEntryListQuerySchema,
+    responses: [ok(contracts.directoryEntryListResponseSchema)],
   },
   ...publicCollection({
     base: '/api/v1/galleries',

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, isNull, lte, ne, or } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '../../db/schema/index.js'
 import { purgeContentArtifacts } from '../../core/content/purge.js'
@@ -19,12 +19,7 @@ export function createProjectsRepository(db: NodePgDatabase<typeof schema>) {
             ilike(schema.projects.descriptionText, `%${filters.q}%`),
           ),
       filters.status === undefined ? undefined : eq(schema.projects.status, filters.status),
-      filters.year === undefined
-        ? undefined
-        : and(
-            gte(schema.projects.endDate, `${filters.year}-01-01`),
-            lte(schema.projects.startDate, `${filters.year}-12-31`),
-          ),
+      filters.year === undefined ? undefined : eq(schema.projects.year, filters.year),
     )
   }
 
@@ -43,7 +38,11 @@ export function createProjectsRepository(db: NodePgDatabase<typeof schema>) {
           .select()
           .from(schema.projects)
           .where(condition)
-          .orderBy(desc(schema.projects.startDate), desc(schema.projects.createdAt))
+          .orderBy(
+            desc(schema.projects.year),
+            desc(schema.projects.startDate),
+            desc(schema.projects.createdAt),
+          )
           .limit(filters.limit)
           .offset(filters.offset),
         db.select({ total: count() }).from(schema.projects).where(condition),
@@ -144,7 +143,7 @@ export function createProjectsRepository(db: NodePgDatabase<typeof schema>) {
       return db.transaction(async (tx) => {
         const [row] = await tx.delete(schema.projects).where(eq(schema.projects.id, id)).returning()
         if (row !== undefined) {
-          await purgeContentArtifacts(tx, { contentType: 'project', contentId: id, url, })
+          await purgeContentArtifacts(tx, { contentType: 'project', contentId: id, url })
         }
         return row
       })

@@ -28,7 +28,7 @@ export default async function EditPlanPage({ params }: { params: Promise<{ id: s
     <div className="flex flex-col gap-6">
       <PageHeader
         title={plan.name}
-        description={`${plan.type} · ${plan.period}`}
+        description={`${plan.type} · ${plan.period} · ${plan.year}`}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <PlanRowActions plan={plan} canWrite={hasPermission(session, 'plans:write')} />

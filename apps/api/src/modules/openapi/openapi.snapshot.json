@@ -2138,6 +2138,56 @@
         ],
         "type": "object"
       },
+      "createDirectoryEntrySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependency": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 30,
+            "minLength": 7,
+            "pattern": "^[0-9+()\\s-]+$",
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dependency",
+          "name",
+          "phone",
+          "email"
+        ],
+        "type": "object"
+      },
       "createEventSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2683,12 +2733,18 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
           "type",
           "name",
           "period",
+          "year",
           "slug"
         ],
         "type": "object"
@@ -2737,11 +2793,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/projectStatusSchema"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
           "name",
           "status",
+          "year",
           "slug"
         ],
         "type": "object"
@@ -2836,11 +2898,17 @@
           },
           "type": {
             "$ref": "#/components/schemas/reportTypeSchema"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
           "type",
           "title",
+          "year",
           "publicationDate",
           "slug"
         ],
@@ -3753,6 +3821,199 @@
         },
         "required": [
           "itemId"
+        ],
+        "type": "object"
+      },
+      "directoryEntryListQuerySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "includeDeleted": {
+            "type": "boolean"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "directoryEntryListResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/directoryEntrySchemaOutput"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/paginationMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "directoryEntryResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/directoryEntrySchemaOutput"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/emptyMetaSchemaOutput"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "directoryEntrySchema": {
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependency": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "phone": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "dependency",
+          "name",
+          "address",
+          "phone",
+          "email",
+          "position",
+          "createdAt",
+          "updatedAt",
+          "deletedAt"
+        ],
+        "type": "object"
+      },
+      "directoryEntrySchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/isoDateTimeSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependency": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "phone": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "dependency",
+          "name",
+          "address",
+          "phone",
+          "email",
+          "position",
+          "createdAt",
+          "updatedAt",
+          "deletedAt"
         ],
         "type": "object"
       },
@@ -7732,6 +7993,11 @@
                 "type": "null"
               }
             ]
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -7739,6 +8005,7 @@
           "type",
           "name",
           "period",
+          "year",
           "validityStart",
           "validityEnd",
           "mediaId",
@@ -7824,6 +8091,11 @@
                 "type": "null"
               }
             ]
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -7831,6 +8103,7 @@
           "type",
           "name",
           "period",
+          "year",
           "validityStart",
           "validityEnd",
           "mediaId",
@@ -10018,6 +10291,11 @@
           "url": {
             "minLength": 1,
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -10027,6 +10305,7 @@
           "descriptionHtml",
           "descriptionText",
           "status",
+          "year",
           "startDate",
           "endDate",
           "budget",
@@ -10126,6 +10405,11 @@
           "url": {
             "minLength": 1,
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -10135,6 +10419,7 @@
           "descriptionHtml",
           "descriptionText",
           "status",
+          "year",
           "startDate",
           "endDate",
           "budget",
@@ -10266,6 +10551,32 @@
           "year": {
             "maximum": 2100,
             "minimum": 1900,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "publicDirectoryEntryListQuerySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
             "type": "integer"
           }
         },
@@ -11762,6 +12073,37 @@
           }
         ]
       },
+      "reorderDirectoryEntriesSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/uuidSchema"
+                },
+                "position": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "position"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "reorderFaqsSchema": {
         "additionalProperties": false,
         "properties": {
@@ -12034,6 +12376,11 @@
           "url": {
             "minLength": 1,
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -12041,6 +12388,7 @@
           "type",
           "title",
           "period",
+          "year",
           "publicationDate",
           "mediaId",
           "slug",
@@ -12108,6 +12456,11 @@
           "url": {
             "minLength": 1,
             "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "required": [
@@ -12115,6 +12468,7 @@
           "type",
           "title",
           "period",
+          "year",
           "publicationDate",
           "mediaId",
           "slug",
@@ -14623,6 +14977,50 @@
         },
         "type": "object"
       },
+      "updateDirectoryEntrySchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependency": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 30,
+            "minLength": 7,
+            "pattern": "^[0-9+()\\s-]+$",
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "updateEventSchema": {
         "additionalProperties": false,
         "properties": {
@@ -15289,6 +15687,11 @@
                 "type": "null"
               }
             ]
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -15365,6 +15768,11 @@
           },
           "status": {
             "$ref": "#/components/schemas/projectStatusSchema"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -15437,6 +15845,11 @@
           },
           "type": {
             "$ref": "#/components/schemas/reportTypeSchema"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1900,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -21257,6 +21670,469 @@
         "summary": "Restaura Datos abiertos.",
         "tags": [
           "Datos abiertos"
+        ]
+      }
+    },
+    "/api/v1/admin/directories": {
+      "get": {
+        "operationId": "get__api_v1_admin_directories",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeDeleted",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryListResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Lista Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      },
+      "post": {
+        "operationId": "post__api_v1_admin_directories",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/createDirectoryEntrySchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryResponseSchema"
+                }
+              }
+            },
+            "description": "Recurso creado."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Crea Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      }
+    },
+    "/api/v1/admin/directories/{id}": {
+      "delete": {
+        "operationId": "delete__api_v1_admin_directories_id_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Elimina Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      },
+      "get": {
+        "operationId": "get__api_v1_admin_directories_id_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Obtiene Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      },
+      "patch": {
+        "operationId": "patch__api_v1_admin_directories_id_",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/updateDirectoryEntrySchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Actualiza Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      }
+    },
+    "/api/v1/admin/directories/{id}/restore": {
+      "post": {
+        "operationId": "post__api_v1_admin_directories_id_restore",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Restaura Directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      }
+    },
+    "/api/v1/admin/directories/order": {
+      "put": {
+        "operationId": "put__api_v1_admin_directories_order",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/reorderDirectoryEntriesSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sin contenido."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Reordena registros del directorio institucional.",
+        "tags": [
+          "Directorio institucional"
         ]
       }
     },
@@ -31975,6 +32851,85 @@
         ]
       }
     },
+    "/api/v1/directories": {
+      "get": {
+        "operationId": "get__api_v1_directories",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/directoryEntryListResponseSchema"
+                }
+              }
+            },
+            "description": "Operación exitosa."
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "security": [],
+        "summary": "Lista registros activos del directorio institucional.",
+        "tags": [
+          "Directorio institucional"
+        ]
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "get__api_v1_events",
@@ -34528,6 +35483,10 @@
     {
       "description": "Preguntas frecuentes.",
       "name": "FAQ"
+    },
+    {
+      "description": "Registros de contacto del directorio institucional.",
+      "name": "Directorio institucional"
     },
     {
       "description": "Galerías y elementos multimedia.",

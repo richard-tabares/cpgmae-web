@@ -5,6 +5,7 @@ import { createDatasetResourceSchema, createDatasetSchema } from './datasets.js'
 import { createNormSchema, createPublicNormCommentSchema } from './norms.js'
 import { createPlanSchema } from './plans.js'
 import { createProjectSchema } from './projects.js'
+import { createReportSchema } from './reports.js'
 import { createTransparencyItemSchema } from './transparency.js'
 
 describe('contratos de información misional', () => {
@@ -94,6 +95,7 @@ describe('contratos de información misional', () => {
         type: 'plan_accion',
         name: 'Plan',
         period: '2026',
+        year: 2026,
         slug: 'plan-2026',
       }).success,
     ).toBe(true)
@@ -102,6 +104,7 @@ describe('contratos de información misional', () => {
         type: 'otro-invalido',
         name: 'Plan',
         period: '2026',
+        year: 2026,
         slug: 'plan-2026',
       }).success,
     ).toBe(false)
@@ -109,14 +112,77 @@ describe('contratos de información misional', () => {
       createProjectSchema.safeParse({
         name: 'Proyecto',
         status: 'en_ejecucion',
+        year: 2026,
         startDate: '2026-01-01',
         endDate: '2026-12-31',
         slug: 'proyecto',
       }).success,
     ).toBe(true)
     expect(
-      createProjectSchema.safeParse({ name: 'Proyecto', status: 'invalido', slug: 'proyecto' })
-        .success,
+      createProjectSchema.safeParse({
+        name: 'Proyecto',
+        status: 'invalido',
+        year: 2026,
+        slug: 'proyecto',
+      }).success,
+    ).toBe(false)
+    expect(
+      createPlanSchema.safeParse({
+        type: 'plan_accion',
+        name: 'Plan',
+        period: '2026',
+        slug: 'plan-2026',
+      }).success,
+    ).toBe(false)
+    expect(
+      createPlanSchema.safeParse({
+        type: 'plan_accion',
+        name: 'Plan',
+        period: '2026',
+        year: 1800,
+        slug: 'plan-2026',
+      }).success,
+    ).toBe(false)
+    expect(
+      createProjectSchema.safeParse({
+        name: 'Proyecto',
+        status: 'en_ejecucion',
+        slug: 'proyecto',
+      }).success,
+    ).toBe(false)
+    expect(
+      createProjectSchema.safeParse({
+        name: 'Proyecto',
+        status: 'en_ejecucion',
+        year: 2101,
+        slug: 'proyecto',
+      }).success,
+    ).toBe(false)
+    expect(
+      createReportSchema.safeParse({
+        type: 'informe_gestion',
+        title: 'Informe',
+        year: 2026,
+        publicationDate: '2026-02-20',
+        slug: 'informe',
+      }).success,
+    ).toBe(true)
+    expect(
+      createReportSchema.safeParse({
+        type: 'informe_gestion',
+        title: 'Informe',
+        publicationDate: '2026-02-20',
+        slug: 'informe',
+      }).success,
+    ).toBe(false)
+    expect(
+      createReportSchema.safeParse({
+        type: 'informe_gestion',
+        title: 'Informe',
+        year: 1899,
+        publicationDate: '2026-02-20',
+        slug: 'informe',
+      }).success,
     ).toBe(false)
     expect(createBudgetSchema.safeParse({ year: 2026, approvedTotal: '1000.00' }).success).toBe(
       true,

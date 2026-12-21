@@ -75,6 +75,18 @@ export const BASE_PERMISSIONS = [
   { key: 'faqs:read', resource: 'faqs', action: 'read', description: 'Consultar FAQ.' },
   { key: 'faqs:write', resource: 'faqs', action: 'write', description: 'Gestionar FAQ.' },
   {
+    key: 'directories:read',
+    resource: 'directories',
+    action: 'read',
+    description: 'Consultar directorio institucional.',
+  },
+  {
+    key: 'directories:write',
+    resource: 'directories',
+    action: 'write',
+    description: 'Gestionar directorio institucional.',
+  },
+  {
     key: 'galleries:read',
     resource: 'galleries',
     action: 'read',

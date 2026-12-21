@@ -13,6 +13,7 @@ function row(overrides: Record<string, unknown> = {}) {
     type: 'informe_gestion',
     title: 'Informe',
     period: '2026',
+    year: 2026,
     publicationDate: '2026-02-20',
     mediaId: null,
     slug: 'informe',
@@ -74,6 +75,7 @@ const input = {
   type: 'informe_gestion' as const,
   title: 'Informe',
   period: '2026',
+  year: 2026,
   publicationDate: '2026-02-20',
   slug: 'informe',
 }

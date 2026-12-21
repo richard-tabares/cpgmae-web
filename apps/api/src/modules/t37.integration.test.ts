@@ -103,6 +103,7 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
           type: 'plan_accion',
           name: 'Plan T3.7',
           period: '2026-2027',
+          year: 2026,
           validityStart: '2026-01-01',
           validityEnd: '2027-12-31',
           mediaId,
@@ -110,9 +111,13 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
         },
         actor,
       )
+      expect(plan.year).toBe(2026)
       expect(
         (await plans.listPublic({ type: 'plan_accion', year: 2026, page: 1, pageSize: 20 })).items,
       ).toHaveLength(1)
+      expect(
+        (await plans.listPublic({ type: 'plan_accion', year: 2027, page: 1, pageSize: 20 })).items,
+      ).toHaveLength(0)
       await plans.update(plan.id, { slug: 'plan-t37-2' }, actor)
       const [redirect] = await db
         .select()
@@ -126,22 +131,35 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
           type: 'rendicion_cuentas',
           title: 'Informe T3.7',
           period: '2026',
+          year: 2026,
           publicationDate: '2026-03-01',
           mediaId,
           slug: 'informe-t37',
         },
         actor,
       )
+      expect(report.year).toBe(2026)
       expect(
         (
           await reports.listPublic({
             type: 'rendicion_cuentas',
             period: '2026',
+            year: 2026,
             page: 1,
             pageSize: 20,
           })
         ).items,
       ).toHaveLength(1)
+      expect(
+        (
+          await reports.listPublic({
+            type: 'rendicion_cuentas',
+            year: 2027,
+            page: 1,
+            pageSize: 20,
+          })
+        ).items,
+      ).toHaveLength(0)
       expect((await search(db, 'report', report.id))?.title).toBe('Informe T3.7')
 
       const project = await projects.create(
@@ -149,6 +167,7 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
           name: 'Proyecto T3.7',
           descriptionHtml: '<p>Descripción <strong>segura</strong></p>',
           status: 'en_ejecucion',
+          year: 2026,
           startDate: '2026-01-01',
           endDate: '2026-12-31',
           budget: '1500.50',
@@ -163,6 +182,7 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
           {
             name: 'Proyecto inválido',
             status: 'en_ejecucion',
+            year: 2026,
             startDate: '2026-12-31',
             endDate: '2026-01-01',
             slug: 'proyecto-invalido',
@@ -170,10 +190,15 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
           actor,
         ),
       ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+      expect(project.year).toBe(2026)
       expect(
         (await projects.listPublic({ status: 'en_ejecucion', year: 2026, page: 1, pageSize: 20 }))
           .items,
       ).toHaveLength(1)
+      expect(
+        (await projects.listPublic({ status: 'en_ejecucion', year: 2027, page: 1, pageSize: 20 }))
+          .items,
+      ).toHaveLength(0)
       expect((await search(db, 'project', project.id))?.sectionCode).toBe('planeacion')
 
       await plans.delete(plan.id, actor)
@@ -189,10 +214,7 @@ describe('planeación, presupuesto, informes, proyectos y datos abiertos', () =>
       const { budgets } = services(db)
       const actor = { userId }
 
-      const budget = await budgets.create(
-        { year: 2026, notes: 'Presupuesto T3.7', mediaId },
-        actor,
-      )
+      const budget = await budgets.create({ year: 2026, notes: 'Presupuesto T3.7', mediaId }, actor)
       await budgets.addItem(
         budget.id,
         {

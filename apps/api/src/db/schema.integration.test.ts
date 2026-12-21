@@ -14,6 +14,7 @@ const EXPECTED_TABLES = [
   'contracts',
   'dataset_resources',
   'datasets',
+  'directory_entries',
   'email_deliveries',
   'events',
   'faqs',

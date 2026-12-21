@@ -24,6 +24,10 @@ import {
 } from '../modules/events/events.routes.js'
 import { createAdminFaqsRouter, createPublicFaqsRouter } from '../modules/faqs/faqs.routes.js'
 import {
+  createAdminDirectoriesRouter,
+  createPublicDirectoriesRouter,
+} from '../modules/directories/directories.routes.js'
+import {
   createAdminGalleriesRouter,
   createPublicGalleriesRouter,
 } from '../modules/galleries/galleries.routes.js'
@@ -90,6 +94,7 @@ export function createApiRouter(container: Container): Router {
   router.use('/v1/redirects', createPublicRedirectsRouter(container.redirectsService))
   router.use('/v1/events', createPublicEventsRouter(container.eventsService))
   router.use('/v1/faqs', createPublicFaqsRouter(container.faqsService))
+  router.use('/v1/directories', createPublicDirectoriesRouter(container.directoriesService))
   router.use('/v1/galleries', createPublicGalleriesRouter(container.galleriesService))
   router.use('/v1/transparency', createPublicTransparencyRouter(container.transparencyService))
   router.use('/v1/norms', createPublicNormsRouter(container.normsService))
@@ -138,6 +143,10 @@ export function createApiRouter(container: Container): Router {
   router.use(
     '/v1/admin/faqs',
     createAdminFaqsRouter(container.authContextService, container.faqsService),
+  )
+  router.use(
+    '/v1/admin/directories',
+    createAdminDirectoriesRouter(container.authContextService, container.directoriesService),
   )
   router.use(
     '/v1/admin/galleries',

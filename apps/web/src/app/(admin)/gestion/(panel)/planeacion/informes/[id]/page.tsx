@@ -28,7 +28,7 @@ export default async function EditReportPage({ params }: { params: Promise<{ id:
     <div className="flex flex-col gap-6">
       <PageHeader
         title={report.title}
-        description={report.period === null ? report.type : `${report.type} · ${report.period}`}
+        description={`${report.period === null ? report.type : `${report.type} · ${report.period}`} · ${report.year}`}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <ReportRowActions report={report} canWrite={hasPermission(session, 'reports:write')} />

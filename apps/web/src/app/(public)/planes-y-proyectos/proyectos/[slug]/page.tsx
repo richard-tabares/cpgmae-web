@@ -45,7 +45,7 @@ export default async function ProjectDetailPage({ params }: Props) {
       />
       <PageHeader
         title={project.name}
-        description={`${project.status} · ${formatCurrency(project.budget)}`}
+        description={`${project.status} · ${project.year} · ${formatCurrency(project.budget)}`}
       />
       <p className="font-body text-body text-muted">
         {formatDate(project.startDate)} a {formatDate(project.endDate)}

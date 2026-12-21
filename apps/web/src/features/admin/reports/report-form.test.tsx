@@ -44,6 +44,8 @@ describe('ReportForm', () => {
 
     await user.type(screen.getByLabelText('Título (obligatorio)'), 'Informe anual')
     await user.type(screen.getByLabelText('Periodo'), '2025')
+    await user.clear(screen.getByLabelText('Año (obligatorio)'))
+    await user.type(screen.getByLabelText('Año (obligatorio)'), '2025')
     await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
       screen.getByLabelText('Archivo del informe (obligatorio)'),
@@ -57,6 +59,7 @@ describe('ReportForm', () => {
         type: 'informe_gestion',
         title: 'Informe anual',
         period: '2025',
+        year: 2025,
         slug: 'informe-anual',
         mediaId: MEDIA_ID,
       }),

@@ -144,6 +144,7 @@ export default async function ProjectsPage({
             <TableRow>
               <TableHeaderCell>Proyecto</TableHeaderCell>
               <TableHeaderCell>Estado</TableHeaderCell>
+              <TableHeaderCell>Año</TableHeaderCell>
               <TableHeaderCell>Fechas</TableHeaderCell>
               <TableHeaderCell>Presupuesto</TableHeaderCell>
               <TableHeaderCell>Acciones</TableHeaderCell>
@@ -161,7 +162,10 @@ export default async function ProjectsPage({
                   )}
                 </TableCell>
                 <TableCell>{STATUS_LABELS[item.status]}</TableCell>
-                <TableCell>{formatDateRange(item.startDate, item.endDate) || 'Sin fechas'}</TableCell>
+                <TableCell>{item.year}</TableCell>
+                <TableCell>
+                  {formatDateRange(item.startDate, item.endDate) || 'Sin fechas'}
+                </TableCell>
                 <TableCell>{formatCurrency(item.budget)}</TableCell>
                 <TableCell>
                   <ProjectRowActions project={item} canWrite={canWrite} canPurge={canPurge} />

@@ -57,6 +57,8 @@ describe('PlanForm', () => {
 
     await user.type(screen.getByLabelText('Nombre (obligatorio)'), 'Plan de acción')
     await user.type(screen.getByLabelText('Periodo (obligatorio)'), '2024-2027')
+    await user.clear(screen.getByLabelText('Año (obligatorio)'))
+    await user.type(screen.getByLabelText('Año (obligatorio)'), '2024')
     await user.click(screen.getByRole('button', { name: 'Generar Slug' }))
     await user.upload(
       screen.getByLabelText('Archivo del plan (obligatorio)'),
@@ -70,6 +72,7 @@ describe('PlanForm', () => {
         type: 'plan_accion',
         name: 'Plan de acción',
         period: '2024-2027',
+        year: 2024,
         slug: 'plan-de-accion',
         mediaId: MEDIA_ID,
       }),

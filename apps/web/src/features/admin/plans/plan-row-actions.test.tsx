@@ -19,6 +19,7 @@ function plan(overrides: Partial<Plan> = {}): Plan {
     type: 'plan_accion',
     name: 'Plan',
     period: '2026',
+    year: 2026,
     validityStart: null,
     validityEnd: null,
     mediaId: null,
@@ -47,8 +48,8 @@ describe('PlanRowActions', () => {
   it('retira el plan tras confirmar', async () => {
     const user = userEvent.setup()
     const deleteRequest = vi.fn(() => Promise.resolve(null))
-    mocks.adminMutateVoid.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ delete: deleteRequest }, {}),
+    mocks.adminMutateVoid.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ delete: deleteRequest }, {}),
     )
 
     renderActions(plan())
@@ -67,8 +68,8 @@ describe('PlanRowActions', () => {
   it('restaura el plan', async () => {
     const user = userEvent.setup()
     const post = vi.fn(() => Promise.resolve(null))
-    mocks.adminMutateVoid.mockImplementation(
-      (run: (api: unknown, headers: unknown) => unknown) => run({ post }, {}),
+    mocks.adminMutateVoid.mockImplementation((run: (api: unknown, headers: unknown) => unknown) =>
+      run({ post }, {}),
     )
 
     renderActions(plan({ deletedAt: '2026-01-02T00:00:00.000Z' }))

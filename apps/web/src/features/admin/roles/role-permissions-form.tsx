@@ -15,6 +15,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   galleries: 'Galerías',
   events: 'Eventos',
   faqs: 'Preguntas frecuentes',
+  directories: 'Directorio institucional',
   menus: 'Menús',
   settings: 'Ajustes',
   redirects: 'Redirecciones',

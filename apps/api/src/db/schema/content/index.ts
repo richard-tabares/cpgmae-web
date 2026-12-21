@@ -1,4 +1,5 @@
 export * from './attachments.js'
+export * from './directories.js'
 export * from './events.js'
 export * from './faqs.js'
 export * from './galleries.js'

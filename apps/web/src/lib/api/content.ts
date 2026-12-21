@@ -10,6 +10,7 @@ import {
   eventResponseSchema,
   eventListResponseSchema,
   faqListResponseSchema,
+  directoryEntryListResponseSchema,
   sitemapResponseSchema,
 } from '@cpgmae/contracts/content'
 import {
@@ -34,7 +35,7 @@ import {
 } from '@cpgmae/contracts/mission'
 import { publicMediaMetaResponseSchema } from '@cpgmae/contracts/media'
 import { searchResponseSchema } from '@cpgmae/contracts/search'
-import type { Event } from '@cpgmae/contracts/content'
+import type { DirectoryEntry, Event } from '@cpgmae/contracts/content'
 import type { z } from 'zod'
 import { createServerApi } from './server'
 
@@ -99,6 +100,31 @@ export async function getEvents(query: Query = {}) {
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
 }
 
+const ALL_ITEMS_PAGE_SIZE = 100
+const MAX_ALL_ITEMS_PAGES = 100
+
+type PagedResponse<T> = {
+  data: T[]
+  meta: { page: number; pageSize: number; total: number; totalPages: number }
+}
+
+async function readAllPages<T>(
+  tags: string[],
+  path: string,
+  schema: z.ZodType<PagedResponse<T>>,
+): Promise<T[]> {
+  const first = await read(tags, path, schema, { page: 1, pageSize: ALL_ITEMS_PAGE_SIZE })
+  if (first === null) return []
+  const items = [...first.data]
+  const totalPages = Math.min(first.meta.totalPages, MAX_ALL_ITEMS_PAGES)
+  for (let page = 2; page <= totalPages; page += 1) {
+    const response = await read(tags, path, schema, { page, pageSize: ALL_ITEMS_PAGE_SIZE })
+    if (response === null) break
+    items.push(...response.data)
+  }
+  return items
+}
+
 const ALL_EVENTS_PAGE_SIZE = 100
 const MAX_ALL_EVENTS_PAGES = 100
 
@@ -121,6 +147,35 @@ export async function getEvent(slug: string) {
 export async function getFaqs(query: Query = {}) {
   const response = await read(['faqs'], '/faqs', faqListResponseSchema, query)
   return response ?? { data: [], meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 } }
+}
+
+const ALL_DIRECTORY_PAGE_SIZE = 100
+const MAX_DIRECTORY_PAGES = 100
+
+export async function getAllDirectoryEntries(): Promise<DirectoryEntry[] | null> {
+  try {
+    const first = await read(['directories'], '/directories', directoryEntryListResponseSchema, {
+      page: 1,
+      pageSize: ALL_DIRECTORY_PAGE_SIZE,
+    })
+    if (first === null) return null
+
+    const items = [...first.data]
+    const totalPages = Math.min(first.meta.totalPages, MAX_DIRECTORY_PAGES)
+    for (let page = 2; page <= totalPages; page += 1) {
+      const response = await read(
+        ['directories'],
+        '/directories',
+        directoryEntryListResponseSchema,
+        { page, pageSize: ALL_DIRECTORY_PAGE_SIZE },
+      )
+      if (response === null) return null
+      items.push(...response.data)
+    }
+    return items
+  } catch {
+    return null
+  }
 }
 
 export async function getTransparency() {
@@ -189,6 +244,10 @@ export async function getPlans(query: Query = {}) {
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
 }
 
+export async function getAllPlans() {
+  return readAllPages(['plans'], '/plans', planListResponseSchema)
+}
+
 export async function getPlan(slug: string) {
   const response = await read(['plans', `plan:${slug}`], `/plans/${slug}`, planResponseSchema)
   return response?.data ?? null
@@ -197,6 +256,10 @@ export async function getPlan(slug: string) {
 export async function getBudgets(query: Query = {}) {
   const response = await read(['budgets'], '/budgets', budgetListResponseSchema, query)
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getAllBudgets() {
+  return readAllPages(['budgets'], '/budgets', budgetListResponseSchema)
 }
 
 export async function getBudget(year: number) {
@@ -213,6 +276,10 @@ export async function getReports(query: Query = {}) {
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
 }
 
+export async function getAllReports() {
+  return readAllPages(['reports'], '/reports', reportListResponseSchema)
+}
+
 export async function getReport(slug: string) {
   const response = await read(
     ['reports', `report:${slug}`],
@@ -225,6 +292,10 @@ export async function getReport(slug: string) {
 export async function getProjects(query: Query = {}) {
   const response = await read(['projects'], '/projects', projectListResponseSchema, query)
   return response ?? { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } }
+}
+
+export async function getAllProjects() {
+  return readAllPages(['projects'], '/projects', projectListResponseSchema)
 }
 
 export async function getProject(slug: string) {

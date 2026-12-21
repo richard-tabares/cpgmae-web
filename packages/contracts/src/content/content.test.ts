@@ -8,6 +8,11 @@ import { createRedirectSchema } from './redirects.js'
 import { createEventSchema } from './events.js'
 import { createFaqSchema } from './faqs.js'
 import { createGalleryItemSchema } from './galleries.js'
+import {
+  createDirectoryEntrySchema,
+  reorderDirectoryEntriesSchema,
+  updateDirectoryEntrySchema,
+} from './directories.js'
 
 const categoryId = '223e4567-e89b-42d3-a456-426614174000'
 
@@ -183,5 +188,46 @@ describe('contratos de contenido', () => {
         altText: ' ',
       }),
     ).toThrow()
+  })
+
+  it('valida los datos del directorio institucional', () => {
+    const valid = createDirectoryEntrySchema.parse({
+      dependency: '  Secretaría General  ',
+      name: 'Ana Pérez',
+      address: 'Calle 1 # 2-3',
+      phone: '+57 (601) 555-0101',
+      email: 'ana@example.test',
+    })
+    expect(valid).toMatchObject({
+      dependency: 'Secretaría General',
+      name: 'Ana Pérez',
+    })
+    const withoutAddress = createDirectoryEntrySchema.parse({
+      dependency: 'Secretaría General',
+      name: 'Ana Pérez',
+      phone: '5550101',
+      email: 'ana@example.test',
+    })
+    expect(withoutAddress.address).toBeUndefined()
+    expect(() =>
+      createDirectoryEntrySchema.parse({
+        dependency: 'Secretaría General',
+        name: 'Ana Pérez',
+        phone: 'abc',
+        email: 'ana@example.test',
+      }),
+    ).toThrow('teléfono')
+    expect(() =>
+      createDirectoryEntrySchema.parse({
+        dependency: 'Secretaría General',
+        name: 'Ana Pérez',
+        phone: '5550101',
+        email: 'no-es-correo',
+      }),
+    ).toThrow('correo')
+    expect(updateDirectoryEntrySchema.parse({ address: null })).toMatchObject({ address: null })
+    expect(
+      reorderDirectoryEntriesSchema.parse({ items: [{ id: categoryId, position: 2 }] }),
+    ).toMatchObject({ items: [{ position: 2 }] })
   })
 })

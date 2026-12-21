@@ -10,6 +10,7 @@ export type AdminIconName =
   | 'event'
   | 'faq'
   | 'participate'
+  | 'directory'
   | 'menu'
   | 'settings'
   | 'redirect'
@@ -54,6 +55,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: '/gestion/contenido/eventos', label: 'Eventos', icon: 'event', permission: 'events:read' },
       { href: '/gestion/contenido/faqs', label: 'Preguntas frecuentes', icon: 'faq', permission: 'faqs:read' },
       { href: '/gestion/contenido/participa', label: 'Participación', icon: 'participate', permission: 'pages:read' },
+      { href: '/gestion/contenido/directorio', label: 'Directorio institucional', icon: 'directory', permission: 'directories:read' },
     ],
   },
   {

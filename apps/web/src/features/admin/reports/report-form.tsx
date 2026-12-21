@@ -39,6 +39,7 @@ export function ReportForm({ report }: { report?: Report }) {
     type: report?.type ?? 'informe_gestion',
     title: report?.title ?? '',
     period: report?.period ?? '',
+    year: String(report?.year ?? new Date().getFullYear()),
     publicationDate: report?.publicationDate ?? today(),
     slug: report?.slug ?? '',
   })
@@ -56,6 +57,7 @@ export function ReportForm({ report }: { report?: Report }) {
     return {
       type: form.type,
       title: form.title.trim(),
+      year: Number(form.year),
       publicationDate: form.publicationDate,
       slug: form.slug.trim(),
       ...(form.period.trim().length === 0 ? {} : { period: form.period.trim() }),
@@ -173,6 +175,17 @@ export function ReportForm({ report }: { report?: Report }) {
           error={errors.period}
         />
         <TextField
+          name="year"
+          type="number"
+          min={1900}
+          max={2100}
+          label="Año"
+          required
+          value={form.year}
+          onChange={(event) => update('year', event.target.value)}
+          error={errors.year}
+        />
+        <TextField
           name="publicationDate"
           type="date"
           label="Fecha de publicación"
@@ -194,7 +207,9 @@ export function ReportForm({ report }: { report?: Report }) {
           Documento del informe
         </legend>
         <p className="font-body text-body text-muted">
-          {mediaId === null ? 'Sin documento asociado.' : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
+          {mediaId === null
+            ? 'Sin documento asociado.'
+            : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
         </p>
         <FileField
           name="file"

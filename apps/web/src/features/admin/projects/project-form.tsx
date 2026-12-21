@@ -37,6 +37,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     name: project?.name ?? '',
     descriptionHtml: project?.descriptionHtml ?? '',
     status: project?.status ?? 'formulacion',
+    year: String(project?.year ?? new Date().getFullYear()),
     startDate: project?.startDate ?? '',
     endDate: project?.endDate ?? '',
     budget: project?.budget ?? '',
@@ -56,6 +57,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     return {
       name: form.name.trim(),
       status: form.status,
+      year: Number(form.year),
       slug: form.slug.trim(),
       ...(form.descriptionHtml.trim().length === 0
         ? {}
@@ -69,8 +71,7 @@ export function ProjectForm({ project }: { project?: Project }) {
   function editPayload() {
     return {
       ...basePayload(),
-      descriptionHtml:
-        form.descriptionHtml.trim().length === 0 ? null : form.descriptionHtml,
+      descriptionHtml: form.descriptionHtml.trim().length === 0 ? null : form.descriptionHtml,
       startDate: form.startDate.length === 0 ? null : form.startDate,
       endDate: form.endDate.length === 0 ? null : form.endDate,
       budget: form.budget.trim().length === 0 ? null : form.budget.trim(),
@@ -178,6 +179,17 @@ export function ProjectForm({ project }: { project?: Project }) {
           ))}
         </Select>
         <TextField
+          name="year"
+          type="number"
+          min={1900}
+          max={2100}
+          label="Año"
+          required
+          value={form.year}
+          onChange={(event) => update('year', event.target.value)}
+          error={errors.year}
+        />
+        <TextField
           name="startDate"
           type="date"
           label="Fecha de inicio"
@@ -221,7 +233,9 @@ export function ProjectForm({ project }: { project?: Project }) {
           Documento del proyecto
         </legend>
         <p className="font-body text-body text-muted">
-          {mediaId === null ? 'Sin documento asociado.' : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
+          {mediaId === null
+            ? 'Sin documento asociado.'
+            : 'Documento asociado. Puedes reemplazarlo o quitarlo.'}
         </p>
         <FileField
           name="file"

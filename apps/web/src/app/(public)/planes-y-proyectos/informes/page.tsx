@@ -3,9 +3,11 @@ import Link from 'next/link'
 import type { Report } from '@cpgmae/contracts/mission'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
+import { YearGroupSection } from '@/components/content/year-group'
 import { EmptyState } from '@/components/ui/empty-state'
-import { getReports } from '@/lib/api/content'
+import { getAllReports } from '@/lib/api/content'
 import { formatDate } from '@/lib/dates'
+import { groupByYear } from '@/lib/grouping'
 import { buildMetadata } from '@/lib/seo/metadata'
 
 export const metadata: Metadata = buildMetadata({
@@ -14,8 +16,8 @@ export const metadata: Metadata = buildMetadata({
 })
 
 export default async function ReportsPage() {
-  const result = await getReports({ pageSize: 50 }).catch(() => null)
-  const reports = (result?.data ?? []) as Report[]
+  const reports = (await getAllReports().catch(() => [])) as Report[]
+  const groups = groupByYear(reports, (report) => report.year)
 
   return (
     <div className="flex flex-col gap-6">
@@ -30,23 +32,29 @@ export default async function ReportsPage() {
       {reports.length === 0 ? (
         <EmptyState title="No hay informes publicados" />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {reports.map((report) => (
-            <li key={report.id} className="rounded-md border border-border bg-background p-4">
-              <p className="font-body text-body text-muted">
-                {report.type} · {report.period}
-              </p>
-              <h2 className="font-heading text-h3 font-bold text-foreground">
-                <Link href={report.url} className="hover:underline focus-visible:focus-ring">
-                  {report.title}
-                </Link>
-              </h2>
-              <p className="font-body text-body text-muted">
-                Publicado el {formatDate(report.publicationDate)}
-              </p>
-            </li>
+        <div className="flex flex-col gap-6">
+          {groups.map((group) => (
+            <YearGroupSection key={group.year} year={group.year}>
+              <ul className="flex flex-col gap-3">
+                {group.items.map((report) => (
+                  <li key={report.id} className="rounded-md border border-border bg-background p-4">
+                    <p className="font-body text-body text-muted">
+                      {report.type} · {report.period}
+                    </p>
+                    <h3 className="font-heading text-h3 font-bold text-foreground">
+                      <Link href={report.url} className="hover:underline focus-visible:focus-ring">
+                        {report.title}
+                      </Link>
+                    </h3>
+                    <p className="font-body text-body text-muted">
+                      Publicado el {formatDate(report.publicationDate)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </YearGroupSection>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   )
