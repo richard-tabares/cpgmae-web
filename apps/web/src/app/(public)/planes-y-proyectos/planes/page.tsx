@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/content/page-header'
 import { YearGroupSection } from '@/components/content/year-group'
 import { EmptyState } from '@/components/ui/empty-state'
 import { getAllPlans } from '@/lib/api/content'
+import { PLAN_TYPE_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { groupByYear } from '@/lib/grouping'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -39,7 +40,7 @@ export default async function PlansPage() {
                 {group.items.map((plan) => (
                   <li key={plan.id} className="rounded-md border border-border bg-background p-4">
                     <p className="font-body text-body text-muted">
-                      {plan.type} · {plan.period}
+                      {labelFor(PLAN_TYPE_LABELS, plan.type)} · {plan.period}
                     </p>
                     <h3 className="font-heading text-h3 font-bold text-foreground">
                       <Link href={plan.url} className="hover:underline focus-visible:focus-ring">

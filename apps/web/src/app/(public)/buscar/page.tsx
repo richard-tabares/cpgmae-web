@@ -7,6 +7,7 @@ import { SearchHighlight } from '@/components/content/search-highlight'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Alert } from '@/components/ui/alert'
 import { searchContent } from '@/lib/api/content'
+import { searchSectionLabel, searchTypeLabel } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { buildMetadata } from '@/lib/seo/metadata'
 
@@ -91,7 +92,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <option value="">Todos</option>
             {facets?.type.map((facet) => (
               <option key={facet.value} value={facet.value}>
-                {facet.value} ({facet.count})
+                {searchTypeLabel(facet.value)} ({facet.count})
               </option>
             ))}
           </select>
@@ -106,7 +107,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <option value="">Todas</option>
             {facets?.section.map((facet) => (
               <option key={facet.code} value={facet.code}>
-                {facet.name} ({facet.count})
+                {searchSectionLabel(facet.code)} ({facet.count})
               </option>
             ))}
           </select>
@@ -183,7 +184,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 className="rounded-md border border-border bg-background p-4"
               >
                 <p className="font-body text-body text-muted">
-                  {item.type} · {item.section?.name ?? 'Sin sección'} ·{' '}
+                  {searchTypeLabel(item.type)} ·{' '}
+                  {item.section === null ? 'Sin sección' : searchSectionLabel(item.section.code)} ·{' '}
                   {formatDate(item.publishedAt)}
                 </p>
                 <h2 className="font-heading text-h3 font-bold text-foreground">

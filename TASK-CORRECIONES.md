@@ -3,12 +3,12 @@
 - [] 
 
 ## Portal web
-- [] Cuando en alguna sección se lista algún elemento, como por ejemplo una página, un documento, una norma, una contratación, etc., está saliendo el nombre en inglés y no en español. 
 - [] 
 
 # En progeso
 
 # Finalizadas
+- [x] Los listados, resultados de búsqueda y detalles del portal público muestran en español los tipos de contenido, secciones y estados en lugar de los códigos internos de la API.
 - [x] En los ítems a agregar a alguna de las secciones de transparencia, también debe dejar agregar URL's, sean externas o una redirección interna en el mismo sitio web.
 - [x] Vamos a reestructurar en el portal administrativo la sección de transparencia. Cada sección general de transparencia debe dejar agregar no ítems sino subsecciones. Y cada una de estas subsecciones deben tener el ícono para agregar ítems. tal cual lo tenemos en este momento pero sólo para las subsecciones y en el portal web se deben mostrar todas las secciones generales más sus debidas subsecciones dentro de cada una.
 - [x] La sección general de transparencias en el portal web también debe contar con un apartado de búsqueda tal cual como tiene cada una de sus secciones aisladas.

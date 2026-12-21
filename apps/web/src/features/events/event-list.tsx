@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import type { Event } from '@cpgmae/contracts/content'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
+import { EVENT_STATUS_LABELS } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 
 function statusBadge(status: Event['status']): { label: string; variant: BadgeVariant } | null {
-  if (status === 'ongoing') return { label: 'En curso', variant: 'info' }
-  if (status === 'past') return { label: 'Finalizada', variant: 'neutral' }
+  if (status === 'ongoing') return { label: EVENT_STATUS_LABELS.ongoing, variant: 'info' }
+  if (status === 'past') return { label: EVENT_STATUS_LABELS.past, variant: 'neutral' }
   return null
 }
 
@@ -65,10 +66,7 @@ export function EventCalendarSections({
     <div className="flex flex-col gap-6">
       {upcoming.length === 0 ? null : (
         <section aria-labelledby="eventos-proximas" className="flex flex-col gap-3">
-          <Heading
-            id="eventos-proximas"
-            className="font-heading text-h3 font-bold text-foreground"
-          >
+          <Heading id="eventos-proximas" className="font-heading text-h3 font-bold text-foreground">
             Próximas
           </Heading>
           <EventList items={upcoming} />
@@ -77,10 +75,7 @@ export function EventCalendarSections({
       )}
       {past.length === 0 ? null : (
         <section aria-labelledby="eventos-pasadas" className="flex flex-col gap-3">
-          <Heading
-            id="eventos-pasadas"
-            className="font-heading text-h3 font-bold text-foreground"
-          >
+          <Heading id="eventos-pasadas" className="font-heading text-h3 font-bold text-foreground">
             Actividades pasadas
           </Heading>
           <EventList items={past} />

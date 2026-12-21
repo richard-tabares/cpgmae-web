@@ -16,6 +16,7 @@ import {
   getNewsList,
   getProjects,
 } from '@/lib/api/content'
+import { CONTRACT_STATUS_LABELS, PROJECT_STATUS_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { QUICK_LINKS } from '@/lib/navigation'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -86,14 +87,14 @@ function ProjectsBlock({ projects, contracts }: { projects: Project[]; contracts
       title: project.name,
       href: project.url,
       summary: project.descriptionText,
-      meta: project.status,
+      meta: labelFor(PROJECT_STATUS_LABELS, project.status),
     })),
     ...contracts.map((contract) => ({
       id: contract.id,
       title: contract.object,
       href: contract.url,
       summary: `Contrato ${contract.number} con ${contract.contractor}`,
-      meta: contract.status,
+      meta: labelFor(CONTRACT_STATUS_LABELS, contract.status),
     })),
   ].slice(0, 3)
 

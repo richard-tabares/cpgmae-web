@@ -5,6 +5,7 @@ import { MediaImage } from '@/components/content/media-image'
 import { PageHeader } from '@/components/content/page-header'
 import { RichText } from '@/components/content/rich-text'
 import { getEvent } from '@/lib/api/content'
+import { EVENT_STATUS_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate, formatDateTime } from '@/lib/dates'
 import { buildMetadata } from '@/lib/seo/metadata'
 import { orNotFound } from '@/lib/api/errors'
@@ -52,7 +53,7 @@ export default async function EventDetailPage({ params }: Props) {
         </div>
         <div>
           <dt className="font-semibold">Estado</dt>
-          <dd>{event.status}</dd>
+          <dd>{labelFor(EVENT_STATUS_LABELS, event.status)}</dd>
         </div>
       </dl>
       {event.coverMediaId === null ? null : (

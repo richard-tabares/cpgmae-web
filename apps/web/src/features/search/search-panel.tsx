@@ -3,44 +3,18 @@
 import Link from 'next/link'
 import { Search, X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import {
-  useEffect,
-  useId,
-  useRef,
-  type FormEvent,
-  type MouseEvent,
-  type RefObject,
-} from 'react'
-import {
-  SEARCH_SECTION_NAMES,
-  type SearchContentType,
-  type SearchResponse,
-} from '@cpgmae/contracts/search'
+import { useEffect, useId, useRef, type FormEvent, type MouseEvent, type RefObject } from 'react'
+import type { SearchResponse } from '@cpgmae/contracts/search'
 import { SearchHighlight } from '@/components/content/search-highlight'
 import { Alert } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Icon } from '@/components/ui/icon'
 import { LoadingState } from '@/components/ui/loading-state'
+import { searchSectionLabel, searchTypeLabel } from '@/lib/content-labels'
 import { MOTION_DURATION, MOTION_EASING } from '@/lib/design-tokens/tokens.generated'
 import { formatDate } from '@/lib/dates'
 import type { SearchFormField, SearchFormValues } from './search-query'
 import type { SearchSession } from './use-search-session'
-
-const TYPE_LABELS: Record<SearchContentType, string> = {
-  page: 'Página',
-  news: 'Noticia',
-  event: 'Evento',
-  norm: 'Norma',
-  norm_comment: 'Comentario de norma',
-  contract: 'Contrato',
-  project: 'Proyecto',
-  plan: 'Plan',
-  report: 'Informe',
-  dataset: 'Conjunto de datos',
-  faq: 'Pregunta frecuente',
-  gallery: 'Galería',
-  budget: 'Presupuesto',
-}
 
 const controlClass =
   'min-h-11 w-full rounded-md border border-border-control bg-background px-3 py-2 font-body text-body font-normal text-foreground focus-visible:focus-ring'
@@ -51,37 +25,26 @@ const actionButtonClass =
 const paginationButtonClass =
   'min-h-11 rounded-md px-3 py-2 font-body text-body font-semibold text-link hover:underline focus-visible:focus-ring disabled:cursor-not-allowed disabled:text-muted disabled:no-underline disabled:opacity-60'
 
-function typeLabel(value: string): string {
-  return value in TYPE_LABELS ? TYPE_LABELS[value as SearchContentType] : value
-}
-
-function sectionLabel(code: string): string {
-  return SEARCH_SECTION_NAMES[code as keyof typeof SEARCH_SECTION_NAMES] ?? code
-}
-
 type FilterOption = { value: string; label: string }
 
 function typeOptions(values: SearchFormValues, response: SearchResponse | null): FilterOption[] {
   const options: FilterOption[] = (response?.data.facets.type ?? []).map((facet) => ({
     value: facet.value,
-    label: `${typeLabel(facet.value)} (${facet.count})`,
+    label: `${searchTypeLabel(facet.value)} (${facet.count})`,
   }))
   if (values.type.length > 0 && !options.some((option) => option.value === values.type)) {
-    options.unshift({ value: values.type, label: typeLabel(values.type) })
+    options.unshift({ value: values.type, label: searchTypeLabel(values.type) })
   }
   return options
 }
 
-function sectionOptions(
-  values: SearchFormValues,
-  response: SearchResponse | null,
-): FilterOption[] {
+function sectionOptions(values: SearchFormValues, response: SearchResponse | null): FilterOption[] {
   const options: FilterOption[] = (response?.data.facets.section ?? []).map((facet) => ({
     value: facet.code,
-    label: `${facet.name} (${facet.count})`,
+    label: `${searchSectionLabel(facet.code)} (${facet.count})`,
   }))
   if (values.section.length > 0 && !options.some((option) => option.value === values.section)) {
-    options.unshift({ value: values.section, label: sectionLabel(values.section) })
+    options.unshift({ value: values.section, label: searchSectionLabel(values.section) })
   }
   return options
 }
@@ -139,7 +102,9 @@ function SearchResults({
             className="rounded-md border border-border bg-background p-4"
           >
             <p className="font-body text-body text-muted">
-              {item.type} · {item.section?.name ?? 'Sin sección'} · {formatDate(item.publishedAt)}
+              {searchTypeLabel(item.type)} ·{' '}
+              {item.section === null ? 'Sin sección' : searchSectionLabel(item.section.code)} ·{' '}
+              {formatDate(item.publishedAt)}
             </p>
             <h3 className="font-heading text-h3 font-bold text-foreground">
               <Link
@@ -162,7 +127,10 @@ function SearchResults({
         ))}
       </ul>
       {response.meta.totalPages > 1 ? (
-        <nav aria-label="Paginación de búsqueda" className="flex items-center justify-between gap-4">
+        <nav
+          aria-label="Paginación de búsqueda"
+          className="flex items-center justify-between gap-4"
+        >
           <button
             type="button"
             disabled={response.meta.page <= 1}
@@ -324,11 +292,7 @@ export function SearchPanel({ open, onClose, session, triggerRef }: SearchPanelP
                 {...errorProps('q')}
                 className={controlClass}
               />
-              <FieldError
-                id={`${fieldIdPrefix}-q-error`}
-                field="q"
-                errors={session.fieldErrors}
-              />
+              <FieldError id={`${fieldIdPrefix}-q-error`} field="q" errors={session.fieldErrors} />
             </div>
 
             <div className="flex flex-col gap-1">

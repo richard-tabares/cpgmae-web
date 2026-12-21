@@ -57,11 +57,7 @@ function makeResponse({
   }
 }
 
-function Harness({
-  urlValues = EMPTY_SEARCH_FORM_VALUES,
-}: {
-  urlValues?: SearchFormValues
-}) {
+function Harness({ urlValues = EMPTY_SEARCH_FORM_VALUES }: { urlValues?: SearchFormValues }) {
   const session = useSearchSession(urlValues)
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -171,6 +167,8 @@ describe('SearchPanel', () => {
       '/noticias/informe',
     )
     expect(within(dialog).getByText('Informe', { selector: 'mark' })).toBeVisible()
+    expect(within(dialog).getByText(/Noticia · Noticias ·/)).toBeVisible()
+    expect(within(dialog).queryByText(/news ·/)).not.toBeInTheDocument()
     expect(
       within(within(dialog).getByLabelText('Tipo')).getByRole('option', {
         name: 'Noticia (1)',
@@ -179,6 +177,49 @@ describe('SearchPanel', () => {
     expect(
       within(within(dialog).getByLabelText('Sección')).getByRole('option', {
         name: 'Noticias (1)',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('traduce el tipo y la sección del resultado al español', async () => {
+    mocks.searchPortal.mockResolvedValue(
+      makeResponse({
+        items: [
+          resultItem({
+            type: 'page',
+            title: 'Misión y Visión',
+            section: { code: 'info-entidad', name: 'info-entidad' },
+          }),
+        ],
+        facets: {
+          type: [{ value: 'page', count: 1 }],
+          section: [{ code: 'info-entidad', name: 'info-entidad', count: 1 }],
+          category: [],
+          year: [],
+        },
+      }),
+    )
+    const user = userEvent.setup()
+    render(<Harness />)
+    const dialog = await openPanel(user)
+
+    await user.type(within(dialog).getByLabelText('Texto'), 'mision')
+    await user.click(within(dialog).getByRole('button', { name: 'Buscar' }))
+
+    await waitFor(() => {
+      expect(within(dialog).getByText('1 resultados encontrados.')).toBeVisible()
+    })
+    expect(within(dialog).getByText(/Página · Información de la entidad ·/)).toBeVisible()
+    expect(within(dialog).queryByText(/page ·/)).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/info-entidad/)).not.toBeInTheDocument()
+    expect(
+      within(within(dialog).getByLabelText('Tipo')).getByRole('option', {
+        name: 'Página (1)',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(within(dialog).getByLabelText('Sección')).getByRole('option', {
+        name: 'Información de la entidad (1)',
       }),
     ).toBeInTheDocument()
   })
@@ -233,9 +274,7 @@ describe('SearchPanel', () => {
     expect(within(dialog).getByLabelText('Texto')).toHaveValue('')
     expect(within(dialog).getByLabelText('Texto')).toHaveFocus()
     expect(
-      within(dialog).getByText(
-        'Escribe al menos dos caracteres o aplica un filtro para buscar.',
-      ),
+      within(dialog).getByText('Escribe al menos dos caracteres o aplica un filtro para buscar.'),
     ).toBeVisible()
   })
 
@@ -260,7 +299,9 @@ describe('SearchPanel', () => {
   })
 
   it('muestra la alerta de error y permite reintentar sin cerrar el panel', async () => {
-    mocks.searchPortal.mockRejectedValueOnce(new Error('fallo')).mockResolvedValueOnce(makeResponse())
+    mocks.searchPortal
+      .mockRejectedValueOnce(new Error('fallo'))
+      .mockResolvedValueOnce(makeResponse())
     const user = userEvent.setup()
     render(<Harness />)
     const dialog = await openPanel(user)

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
 import { getContract } from '@/lib/api/content'
+import { CONTRACT_STATUS_LABELS, CONTRACT_TYPE_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { formatCurrency } from '@/lib/format'
 import { mediaUrl } from '@/lib/media'
@@ -37,7 +38,7 @@ export default async function ContractDetailPage({ params }: Props) {
       />
       <PageHeader
         title={contract.object}
-        description={`${contract.contractType} ${contract.number} · ${contract.status}`}
+        description={`${labelFor(CONTRACT_TYPE_LABELS, contract.contractType)} ${contract.number} · ${labelFor(CONTRACT_STATUS_LABELS, contract.status)}`}
       />
       <dl className="grid gap-3 rounded-md border border-border bg-surface p-4 sm:grid-cols-2">
         <div>

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
 import { getPlan } from '@/lib/api/content'
+import { PLAN_TYPE_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { mediaUrl } from '@/lib/media'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -37,7 +38,10 @@ export default async function PlanDetailPage({ params }: Props) {
           { label: plan.name },
         ]}
       />
-      <PageHeader title={plan.name} description={`${plan.type} · ${plan.period} · ${plan.year}`} />
+      <PageHeader
+        title={plan.name}
+        description={`${labelFor(PLAN_TYPE_LABELS, plan.type)} · ${plan.period} · ${plan.year}`}
+      />
       <p className="font-body text-body text-muted">
         Vigencia: {formatDate(plan.validityStart)} a {formatDate(plan.validityEnd)}
       </p>

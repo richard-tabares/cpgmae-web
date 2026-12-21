@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
 import { Alert } from '@/components/ui/alert'
 import { getNorm, getNormComments } from '@/lib/api/content'
+import { NORM_TYPE_LABELS, NORM_VALIDITY_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { NormCommentForm } from '@/features/norms/comment-form'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -46,12 +47,14 @@ export default async function NormDetailPage({ params }: Props) {
       />
       <PageHeader
         title={norm.epigraph}
-        description={`${norm.type} ${norm.number} de ${norm.year} · ${norm.issuingEntity}`}
+        description={`${labelFor(NORM_TYPE_LABELS, norm.type)} ${norm.number} de ${norm.year} · ${norm.issuingEntity}`}
       />
       <dl className="grid gap-2 rounded-md border border-border bg-surface p-4 sm:grid-cols-2">
         <div>
           <dt className="font-body text-body font-semibold">Estado de vigencia</dt>
-          <dd className="font-body text-body text-muted">{norm.validityStatus}</dd>
+          <dd className="font-body text-body text-muted">
+            {labelFor(NORM_VALIDITY_LABELS, norm.validityStatus)}
+          </dd>
         </div>
         <div>
           <dt className="font-body text-body font-semibold">Fecha de publicación</dt>

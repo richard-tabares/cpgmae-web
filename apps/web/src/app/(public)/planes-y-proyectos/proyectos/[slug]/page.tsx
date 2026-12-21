@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { PageHeader } from '@/components/content/page-header'
 import { RichText } from '@/components/content/rich-text'
 import { getProject } from '@/lib/api/content'
+import { PROJECT_STATUS_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { formatCurrency } from '@/lib/format'
 import { mediaUrl } from '@/lib/media'
@@ -45,7 +46,7 @@ export default async function ProjectDetailPage({ params }: Props) {
       />
       <PageHeader
         title={project.name}
-        description={`${project.status} · ${project.year} · ${formatCurrency(project.budget)}`}
+        description={`${labelFor(PROJECT_STATUS_LABELS, project.status)} · ${project.year} · ${formatCurrency(project.budget)}`}
       />
       <p className="font-body text-body text-muted">
         {formatDate(project.startDate)} a {formatDate(project.endDate)}

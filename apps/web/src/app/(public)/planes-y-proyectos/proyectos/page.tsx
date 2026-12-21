@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/content/page-header'
 import { YearGroupSection } from '@/components/content/year-group'
 import { EmptyState } from '@/components/ui/empty-state'
 import { getAllProjects } from '@/lib/api/content'
+import { PROJECT_STATUS_LABELS, labelFor } from '@/lib/content-labels'
 import { formatDate } from '@/lib/dates'
 import { formatCurrency } from '@/lib/format'
 import { groupByYear } from '@/lib/grouping'
@@ -43,7 +44,8 @@ export default async function ProjectsPage() {
                     className="rounded-md border border-border bg-background p-4"
                   >
                     <p className="font-body text-body text-muted">
-                      {project.status} · {formatCurrency(project.budget)}
+                      {labelFor(PROJECT_STATUS_LABELS, project.status)} ·{' '}
+                      {formatCurrency(project.budget)}
                     </p>
                     <h3 className="font-heading text-h3 font-bold text-foreground">
                       <Link href={project.url} className="hover:underline focus-visible:focus-ring">
