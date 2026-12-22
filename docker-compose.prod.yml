@@ -1,0 +1,142 @@
+x-api-environment: &api-environment
+  NODE_ENV: production
+  PORT: '3001'
+  APP_VERSION: ${APP_VERSION:-0.0.0}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  DATABASE_URL: ${DATABASE_URL:?DATABASE_URL es obligatorio}
+  UPLOAD_DIR: /var/lib/cpgmae/uploads
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET es obligatorio}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://centroprovincialnordeste.com.co}
+  BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-https://centroprovincialnordeste.com.co}
+  APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://centroprovincialnordeste.com.co}
+  RESEND_API_KEY: ${RESEND_API_KEY:?RESEND_API_KEY es obligatorio}
+  RESEND_FROM: ${RESEND_FROM:-no-reply@centroprovincialnordeste.com.co}
+  ADMIN_ALERT_EMAIL: ${ADMIN_ALERT_EMAIL:-}
+  REVALIDATE_URL: ${REVALIDATE_URL:-http://web:3000/bff/revalidate}
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET es obligatorio}
+  SECURITY_API_RATE_LIMIT_WINDOW_MS: ${SECURITY_API_RATE_LIMIT_WINDOW_MS:-60000}
+  SECURITY_API_RATE_LIMIT_MAX: ${SECURITY_API_RATE_LIMIT_MAX:-100}
+  SECURITY_AUTH_RATE_LIMIT_WINDOW_MS: ${SECURITY_AUTH_RATE_LIMIT_WINDOW_MS:-900000}
+  SECURITY_AUTH_RATE_LIMIT_MAX: ${SECURITY_AUTH_RATE_LIMIT_MAX:-20}
+  SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS: ${SECURITY_LOGIN_RATE_LIMIT_WINDOW_MS:-900000}
+  SECURITY_LOGIN_RATE_LIMIT_MAX: ${SECURITY_LOGIN_RATE_LIMIT_MAX:-5}
+
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+  target: runtime
+
+x-api-volumes: &api-volumes
+  - cpgmae_uploads:/var/lib/cpgmae/uploads
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cpgmae}
+      POSTGRES_USER: ${POSTGRES_USER:-cpgmae}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD es obligatorio}
+    volumes:
+      - cpgmae_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  api:
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-environment
+    volumes: *api-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - '3001'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/api/health/ready').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    build: *api-build
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *api-environment
+    volumes: *api-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '--input-type=module',
+          '-e',
+          "import { readFileSync } from 'node:fs'; process.exit(readFileSync('/proc/1/cmdline', 'utf8').includes('dist/worker.js') ? 0 : 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:3001/api/v1}
+      SITE_URL: ${SITE_URL:-https://centroprovincialnordeste.com.co}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET es obligatorio}
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - '3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  migrate:
+    profiles: ['tools']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: tools
+    environment: *api-environment
+    volumes: *api-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ['db:migrate']
+
+volumes:
+  cpgmae_pgdata:
+  cpgmae_uploads:

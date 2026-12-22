@@ -26,7 +26,11 @@ async function main(): Promise<void> {
     const navigation = test || fixtures ? null : await seedNavigationWithDrizzle(database)
     const fixtureResult = fixtures ? await seedFixturesWithDrizzle(database) : null
 
-    const target = test ? 'cpgmae_test' : 'cpgmae_dev'
+    const target = test
+      ? 'cpgmae_test'
+      : process.env.NODE_ENV === 'production'
+        ? 'la base de datos de producción'
+        : 'cpgmae_dev'
     const navigationSummary =
       navigation === null ? '' : `, ${navigation.menus} menús y ${navigation.items} ítems de menú`
     const fixturesSummary =

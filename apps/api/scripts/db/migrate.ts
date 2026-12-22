@@ -16,7 +16,12 @@ async function main(): Promise<void> {
     await migrate(database.db, {
       migrationsFolder: fileURLToPath(new URL('../../src/db/migrations', import.meta.url)),
     })
-    console.log(`Migraciones aplicadas en ${test ? 'cpgmae_test' : 'cpgmae_dev'}.`)
+    const target = test
+      ? 'cpgmae_test'
+      : process.env.NODE_ENV === 'production'
+        ? 'la base de datos de producción'
+        : 'cpgmae_dev'
+    console.log(`Migraciones aplicadas en ${target}.`)
   } finally {
     await database.close()
   }

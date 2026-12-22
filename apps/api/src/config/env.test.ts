@@ -129,6 +129,25 @@ describe('loadEnv', () => {
     }
   })
 
+  it('trata variables opcionales vacías como no definidas', () => {
+    const env = loadEnv(
+      environment({
+        RESEND_API_KEY: '',
+        RESEND_FROM: '   ',
+        ADMIN_ALERT_EMAIL: '',
+        APP_PUBLIC_URL: '',
+        REVALIDATE_URL: '',
+        REVALIDATE_SECRET: '',
+      }),
+    )
+    expect(env.RESEND_API_KEY).toBeUndefined()
+    expect(env.RESEND_FROM).toBeUndefined()
+    expect(env.ADMIN_ALERT_EMAIL).toBeUndefined()
+    expect(env.APP_PUBLIC_URL).toBe('http://localhost:3001')
+    expect(env.REVALIDATE_URL).toBeUndefined()
+    expect(env.REVALIDATE_SECRET).toBeUndefined()
+  })
+
   it('ignora variables desconocidas', () => {
     expect(loadEnv(environment({ OTRA_VARIABLE: 'valor' }))).not.toHaveProperty('OTRA_VARIABLE')
   })

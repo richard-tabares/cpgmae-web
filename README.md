@@ -251,6 +251,25 @@ pnpm exec playwright install chromium
 
 Las pruebas E2E se ejecutan en Chromium de escritorio y en un viewport móvil de 360 × 800. `playwright.config.ts` inicia la API y el frontend, o reutiliza los servidores locales existentes. Requieren `pnpm db:up`, migraciones y fixtures (`pnpm db:seed:fixtures`). `pnpm test:e2e` ejecuta el humo y `pnpm test:a11y` ejecuta las pruebas de accesibilidad. Detén un servidor de producción en los puertos 3000 o 3001 antes de ejecutar E2E.
 
+## Despliegue en producción
+
+El despliegue de referencia usa Docker y Dokploy con el monorepo completo como contexto de build:
+
+```bash
+cp .env.production.example .env.production
+docker compose --env-file .env.production -f docker-compose.prod.yml config
+docker build -f apps/api/Dockerfile -t cpgmae-api:local .
+docker build -f apps/web/Dockerfile -t cpgmae-web:local .
+```
+
+- `apps/api/Dockerfile` construye API y worker desde la raíz del workspace; el target `tools` permite ejecutar migraciones, seed y bootstrap.
+- `apps/web/Dockerfile` usa la salida `standalone` de Next.js y compila antes `@cpgmae/contracts` y `@cpgmae/api-client`.
+- `docker-compose.prod.yml` define `postgres`, `api`, `worker`, `web` y el perfil `tools` para tareas administrativas.
+- El dominio canónico es `https://centroprovincialnordeste.com.co`; `www` redirige al dominio canónico.
+- Las variables de producción están documentadas en [`.env.production.example`](./.env.production.example) y el runbook completo en [`docs/despliegue.md`](./docs/despliegue.md).
+- En Dokploy las rutas son `/` → `web:3000` y `/api` → `api:3001`, conservando el prefijo `/api`. No configurar `API_PROXY_URL` en producción.
+- Los uploads se montan como volumen persistente en `/var/lib/cpgmae/uploads` dentro de `api` y `worker`.
+
 ## Estructura
 
 ```text

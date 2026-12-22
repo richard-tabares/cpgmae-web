@@ -14,6 +14,13 @@ const trustProxySchema = z
 
 const positiveIntegerSchema = z.coerce.number().int().positive()
 
+function optionalEnv<T extends z.ZodType>(schema: T) {
+  return z.preprocess((value) => {
+    if (typeof value === 'string' && value.trim().length === 0) return undefined
+    return value
+  }, schema.optional())
+}
+
 const databaseUrlSchema = z
   .string()
   .min(1)
@@ -39,12 +46,12 @@ export const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(32, 'Debe tener al menos 32 caracteres.'),
     BETTER_AUTH_URL: z.url().default('http://localhost:3001'),
     BETTER_AUTH_TRUSTED_ORIGINS: z.string().default('http://localhost:3000'),
-    RESEND_API_KEY: z.string().min(1).optional(),
-    RESEND_FROM: z.string().min(1).optional(),
-    ADMIN_ALERT_EMAIL: z.email().optional(),
-    APP_PUBLIC_URL: z.url().optional(),
-    REVALIDATE_URL: z.url().optional(),
-    REVALIDATE_SECRET: z.string().min(16).optional(),
+    RESEND_API_KEY: optionalEnv(z.string().min(1)),
+    RESEND_FROM: optionalEnv(z.string().min(1)),
+    ADMIN_ALERT_EMAIL: optionalEnv(z.email()),
+    APP_PUBLIC_URL: optionalEnv(z.url()),
+    REVALIDATE_URL: optionalEnv(z.url()),
+    REVALIDATE_SECRET: optionalEnv(z.string().min(16)),
     SECURITY_API_RATE_LIMIT_WINDOW_MS: positiveIntegerSchema.default(60_000),
     SECURITY_API_RATE_LIMIT_MAX: positiveIntegerSchema.default(100),
     SECURITY_AUTH_RATE_LIMIT_WINDOW_MS: positiveIntegerSchema.default(15 * 60_000),
