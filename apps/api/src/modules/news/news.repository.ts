@@ -4,12 +4,21 @@ import * as schema from '../../db/schema/index.js'
 import { purgeContentArtifacts } from '../../core/content/purge.js'
 
 type DocumentInput = { mediaId: string; title: string }
+type ImageInput = { mediaId: string }
 
 function documentRows(newsId: string, documents: DocumentInput[]) {
   return documents.map((document, position) => ({
     newsId,
     mediaId: document.mediaId,
     title: document.title,
+    position,
+  }))
+}
+
+function imageRows(newsId: string, images: ImageInput[]) {
+  return images.map((image, position) => ({
+    newsId,
+    mediaId: image.mediaId,
     position,
   }))
 }
@@ -118,6 +127,31 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
         )
         .orderBy(asc(schema.newsDocuments.newsId), asc(schema.newsDocuments.position))
     },
+    imagesFor: async (newsIds: string[], publicOnly = false) => {
+      if (newsIds.length === 0) return []
+      return db
+        .select({
+          id: schema.newsImages.id,
+          newsId: schema.newsImages.newsId,
+          mediaId: schema.newsImages.mediaId,
+          originalName: schema.media.originalName,
+          altText: schema.media.altText,
+          caption: schema.media.caption,
+          position: schema.newsImages.position,
+          createdAt: schema.newsImages.createdAt,
+          updatedAt: schema.newsImages.updatedAt,
+        })
+        .from(schema.newsImages)
+        .innerJoin(schema.media, eq(schema.media.id, schema.newsImages.mediaId))
+        .where(
+          and(
+            inArray(schema.newsImages.newsId, newsIds),
+            publicOnly ? eq(schema.media.visibility, 'public') : undefined,
+            publicOnly ? isNull(schema.media.deletedAt) : undefined,
+          ),
+        )
+        .orderBy(asc(schema.newsImages.newsId), asc(schema.newsImages.position))
+    },
     findById: async (id: string) => {
       const [row] = await db.select().from(schema.news).where(eq(schema.news.id, id)).limit(1)
       return row
@@ -136,12 +170,19 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
         .limit(1)
       return row
     },
-    create: async (values: typeof schema.news.$inferInsert, documents: DocumentInput[] = []) => {
+    create: async (
+      values: typeof schema.news.$inferInsert,
+      documents: DocumentInput[] = [],
+      images: ImageInput[] = [],
+    ) => {
       return db.transaction(async (tx) => {
         const [row] = await tx.insert(schema.news).values(values).returning()
         if (row === undefined) return row
         if (documents.length > 0) {
           await tx.insert(schema.newsDocuments).values(documentRows(row.id, documents))
+        }
+        if (images.length > 0) {
+          await tx.insert(schema.newsImages).values(imageRows(row.id, images))
         }
         return row
       })
@@ -150,6 +191,7 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
       id: string,
       patch: Partial<typeof schema.news.$inferInsert>,
       documents?: DocumentInput[],
+      images?: ImageInput[],
     ) => {
       return db.transaction(async (tx) => {
         const [row] = await tx
@@ -162,6 +204,12 @@ export function createNewsRepository(db: NodePgDatabase<typeof schema>) {
           await tx.delete(schema.newsDocuments).where(eq(schema.newsDocuments.newsId, id))
           if (documents.length > 0) {
             await tx.insert(schema.newsDocuments).values(documentRows(id, documents))
+          }
+        }
+        if (images !== undefined) {
+          await tx.delete(schema.newsImages).where(eq(schema.newsImages.newsId, id))
+          if (images.length > 0) {
+            await tx.insert(schema.newsImages).values(imageRows(id, images))
           }
         }
         return row

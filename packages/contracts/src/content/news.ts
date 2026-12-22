@@ -24,6 +24,32 @@ export const newsTagSchema = z.object({
   updatedAt: isoDateTimeSchema,
 })
 
+export const newsImageSchema = z.object({
+  id: uuidSchema,
+  newsId: uuidSchema,
+  mediaId: uuidSchema,
+  originalName: z.string().min(1),
+  altText: z.string(),
+  caption: z.string().nullable(),
+  position: z.number().int().min(0),
+  createdAt: isoDateTimeSchema,
+  updatedAt: isoDateTimeSchema,
+})
+
+export const newsImagesInputSchema = z
+  .array(
+    z
+      .object({
+        mediaId: uuidSchema,
+      })
+      .strict(),
+  )
+  .max(50, 'Se permiten máximo 50 imágenes por noticia.')
+  .refine(
+    (images) => new Set(images.map((image) => image.mediaId)).size === images.length,
+    'No se puede asociar dos veces la misma imagen.',
+  )
+
 export const newsSchema = z.object({
   id: uuidSchema,
   title: z.string().min(1),
@@ -40,6 +66,7 @@ export const newsSchema = z.object({
   url: z.string().min(1),
   categories: z.array(newsCategorySchema),
   tags: z.array(newsTagSchema),
+  images: z.array(newsImageSchema),
   documents: z.array(contentDocumentSchema),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
@@ -78,6 +105,7 @@ export const createNewsSchema = z
     publishedAt: isoDateTimeSchema.optional(),
     categoryIds: z.array(uuidSchema).min(1),
     tagIds: z.array(uuidSchema).optional(),
+    images: newsImagesInputSchema.optional(),
     documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
@@ -95,6 +123,7 @@ export const updateNewsSchema = z
     publishedAt: isoDateTimeSchema.optional(),
     categoryIds: z.array(uuidSchema).min(1).optional(),
     tagIds: z.array(uuidSchema).optional(),
+    images: newsImagesInputSchema.optional(),
     documents: contentDocumentsInputSchema.optional(),
   })
   .strict()
@@ -140,6 +169,8 @@ export const newsTagResponseSchema = createItemEnvelopeSchema(newsTagSchema)
 export const newsTagListResponseSchema = createListEnvelopeSchema(newsTagSchema)
 
 export type News = z.infer<typeof newsSchema>
+export type NewsImage = z.infer<typeof newsImageSchema>
+export type NewsImageInput = z.infer<typeof newsImagesInputSchema>[number]
 export type NewsCategory = z.infer<typeof newsCategorySchema>
 export type NewsTag = z.infer<typeof newsTagSchema>
 export type NewsListQuery = z.infer<typeof newsListQuerySchema>

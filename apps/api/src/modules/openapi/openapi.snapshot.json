@@ -2466,6 +2466,9 @@
             "maxLength": 500,
             "type": "string"
           },
+          "images": {
+            "$ref": "#/components/schemas/newsImagesInputSchema"
+          },
           "isFeatured": {
             "type": "boolean"
           },
@@ -6200,6 +6203,121 @@
         ],
         "type": "object"
       },
+      "newsImageSchema": {
+        "properties": {
+          "altText": {
+            "type": "string"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mediaId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "newsId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "originalName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "newsId",
+          "mediaId",
+          "originalName",
+          "altText",
+          "caption",
+          "position",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "newsImageSchemaOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "type": "string"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "mediaId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "newsId": {
+            "$ref": "#/components/schemas/uuidSchema"
+          },
+          "originalName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "position": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/isoDateTimeSchema"
+          }
+        },
+        "required": [
+          "id",
+          "newsId",
+          "mediaId",
+          "originalName",
+          "altText",
+          "caption",
+          "position",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "newsImagesInputSchema": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "mediaId": {
+              "$ref": "#/components/schemas/uuidSchema"
+            }
+          },
+          "required": [
+            "mediaId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
       "newsListQuerySchema": {
         "additionalProperties": false,
         "properties": {
@@ -6340,6 +6458,12 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/newsImageSchema"
+            },
+            "type": "array"
+          },
           "isFeatured": {
             "type": "boolean"
           },
@@ -6397,6 +6521,7 @@
           "url",
           "categories",
           "tags",
+          "images",
           "documents",
           "createdAt",
           "updatedAt",
@@ -6463,6 +6588,12 @@
           "id": {
             "$ref": "#/components/schemas/uuidSchema"
           },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/newsImageSchemaOutput"
+            },
+            "type": "array"
+          },
           "isFeatured": {
             "type": "boolean"
           },
@@ -6520,6 +6651,7 @@
           "url",
           "categories",
           "tags",
+          "images",
           "documents",
           "createdAt",
           "updatedAt",
@@ -15427,6 +15559,9 @@
                 "type": "null"
               }
             ]
+          },
+          "images": {
+            "$ref": "#/components/schemas/newsImagesInputSchema"
           },
           "isFeatured": {
             "type": "boolean"

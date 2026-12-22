@@ -107,7 +107,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return row?.total ?? 0
     },
     countPageNewsReferences: async (mediaId: string) => {
-      const [pageDocuments, newsDocuments] = await Promise.all([
+      const [pageDocuments, newsDocuments, newsImages] = await Promise.all([
         db
           .select({ total: count() })
           .from(schema.pageDocuments)
@@ -116,11 +116,19 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.newsDocuments)
           .where(eq(schema.newsDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsImages)
+          .where(eq(schema.newsImages.mediaId, mediaId)),
       ])
-      return (pageDocuments[0]?.total ?? 0) + (newsDocuments[0]?.total ?? 0)
+      return (
+        (pageDocuments[0]?.total ?? 0) +
+        (newsDocuments[0]?.total ?? 0) +
+        (newsImages[0]?.total ?? 0)
+      )
     },
     countDocumentReferences: async (mediaId: string) => {
-      const [pageDocuments, newsDocuments, transparencyItems] = await Promise.all([
+      const [pageDocuments, newsDocuments, newsImages, transparencyItems] = await Promise.all([
         db
           .select({ total: count() })
           .from(schema.pageDocuments)
@@ -129,6 +137,10 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.newsDocuments)
           .where(eq(schema.newsDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsImages)
+          .where(eq(schema.newsImages.mediaId, mediaId)),
         db
           .select({ total: count() })
           .from(schema.transparencyItems)
@@ -142,6 +154,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return (
         (pageDocuments[0]?.total ?? 0) +
         (newsDocuments[0]?.total ?? 0) +
+        (newsImages[0]?.total ?? 0) +
         (transparencyItems[0]?.total ?? 0)
       )
     },
@@ -149,6 +162,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       const [
         pageDocuments,
         newsDocuments,
+        newsImages,
         news,
         events,
         galleries,
@@ -171,6 +185,10 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
           .select({ total: count() })
           .from(schema.newsDocuments)
           .where(eq(schema.newsDocuments.mediaId, mediaId)),
+        db
+          .select({ total: count() })
+          .from(schema.newsImages)
+          .where(eq(schema.newsImages.mediaId, mediaId)),
         db
           .select({ total: count() })
           .from(schema.news)
@@ -226,6 +244,7 @@ export function createMediaRepository(db: NodePgDatabase<typeof schema>) {
       return [
         pageDocuments,
         newsDocuments,
+        newsImages,
         news,
         events,
         galleries,

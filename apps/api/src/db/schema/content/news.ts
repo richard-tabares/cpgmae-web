@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -37,6 +38,26 @@ export const news = pgTable(
     index('news_published_at_idx').on(table.publishedAt),
     index('news_featured_idx').on(table.isFeatured),
     index('news_deleted_at_idx').on(table.deletedAt),
+  ],
+)
+
+export const newsImages = pgTable(
+  'news_images',
+  {
+    id: primaryId(),
+    newsId: uuid('news_id')
+      .notNull()
+      .references(() => news.id, { onDelete: 'cascade' }),
+    mediaId: uuid('media_id')
+      .notNull()
+      .references(() => media.id, { onDelete: 'restrict' }),
+    position: integer('position').notNull().default(0),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex('news_images_news_media_idx').on(table.newsId, table.mediaId),
+    index('news_images_news_position_idx').on(table.newsId, table.position),
+    check('news_images_position_non_negative', sql`${table.position} >= 0`),
   ],
 )
 

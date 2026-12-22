@@ -17,5 +17,6 @@ pnpm-debug.log*
 # Uploads locales de desarrollo
 var/uploads/*
 !var/uploads/.gitkeep
+var/migration/
 web-legacy/
 .opencode/node_modules/

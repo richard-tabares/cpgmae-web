@@ -5,6 +5,7 @@ import { newsResponseSchema } from '@cpgmae/contracts/content'
 import { Badge } from '@/components/ui'
 import { DocumentAttachments } from '@/components/content/document-attachments'
 import { MediaImage } from '@/components/content/media-image'
+import { NewsImageGallery } from '@/components/content/news-image-gallery'
 import { RichText } from '@/components/content/rich-text'
 import { PageHeader } from '@/components/content/page-header'
 import { StatusBadge } from '@/components/admin/status-badge'
@@ -66,6 +67,7 @@ export default async function NewsPreview({ params }: { params: Promise<{ id: st
           {news.source === null ? '' : ` · ${news.source}`}
         </p>
         <RichText html={news.bodyHtml} />
+        <NewsImageGallery images={news.images} />
         <DocumentAttachments documents={news.documents} />
       </article>
     </div>

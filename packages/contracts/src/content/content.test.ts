@@ -61,6 +61,38 @@ describe('contratos de contenido', () => {
     ).toThrow()
   })
 
+  it('valida imágenes de noticias sin duplicados y con máximo 50', () => {
+    const image = { mediaId: categoryId }
+    const news = createNewsSchema.parse({
+      title: 'Noticia',
+      slug: 'noticia',
+      bodyHtml: '<p>Contenido</p>',
+      categoryIds: [categoryId],
+      images: [image],
+    })
+    expect(news.images).toEqual([image])
+    expect(() =>
+      createNewsSchema.parse({
+        title: 'Noticia',
+        slug: 'noticia',
+        bodyHtml: '<p>Contenido</p>',
+        categoryIds: [categoryId],
+        images: [image, image],
+      }),
+    ).toThrow('dos veces')
+    expect(() =>
+      createNewsSchema.parse({
+        title: 'Noticia',
+        slug: 'noticia',
+        bodyHtml: '<p>Contenido</p>',
+        categoryIds: [categoryId],
+        images: Array.from({ length: 51 }, (_item, index) => ({
+          mediaId: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+        })),
+      }),
+    ).toThrow('50')
+  })
+
   it('valida documentos adjuntos en páginas y noticias', () => {
     const document = { mediaId: categoryId, title: 'Informe anual' }
     const page = createPageSchema.parse({

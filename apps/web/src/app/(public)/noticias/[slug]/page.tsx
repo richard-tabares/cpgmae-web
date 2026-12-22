@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { DocumentAttachments } from '@/components/content/document-attachments'
 import { MediaImage } from '@/components/content/media-image'
+import { NewsImageGallery } from '@/components/content/news-image-gallery'
 import { RichText } from '@/components/content/rich-text'
 import { JsonLd } from '@/components/seo/json-ld'
 import { getNews } from '@/lib/api/content'
@@ -66,6 +67,7 @@ export default async function NewsDetailPage({ params }: Props) {
         </div>
       )}
       <RichText html={news.bodyHtml} className="max-w-none" />
+      <NewsImageGallery images={news.images} />
       <DocumentAttachments documents={news.documents} />
       {news.tags.length === 0 ? null : (
         <ul className="flex flex-wrap gap-2" aria-label="Etiquetas">

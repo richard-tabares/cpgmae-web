@@ -5,6 +5,7 @@ import type {
   CreateNewsTagInput,
   News,
   NewsCategory,
+  NewsImage,
   NewsCategoryListQuery,
   NewsListQuery,
   NewsTag,
@@ -31,6 +32,7 @@ type TagRow = Awaited<ReturnType<NewsRepository['tagsFor']>>[number]
 type CategoryListRow = Awaited<ReturnType<NewsRepository['listCategories']>>['rows'][number]
 type TagListRow = Awaited<ReturnType<NewsRepository['listTags']>>['rows'][number]
 type DocumentRow = Awaited<ReturnType<NewsRepository['documentsFor']>>[number]
+type ImageRow = Awaited<ReturnType<NewsRepository['imagesFor']>>[number]
 
 function toContentDocument(row: DocumentRow): ContentDocument {
   return {
@@ -40,6 +42,20 @@ function toContentDocument(row: DocumentRow): ContentDocument {
     mimeType: row.mimeType,
     extension: row.extension,
     sizeBytes: row.sizeBytes,
+  }
+}
+
+function toNewsImage(row: ImageRow): NewsImage {
+  return {
+    id: row.id,
+    newsId: row.newsId,
+    mediaId: row.mediaId,
+    originalName: row.originalName,
+    altText: row.altText ?? '',
+    caption: row.caption,
+    position: row.position,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   }
 }
 
@@ -110,6 +126,7 @@ export function createNewsService({
     row: NonNullable<Awaited<ReturnType<NewsRepository['findById']>>>,
     categories: NewsCategory[],
     tags: NewsTag[],
+    images: NewsImage[],
     documents: ContentDocument[],
   ): News {
     return {
@@ -128,6 +145,7 @@ export function createNewsService({
       url: newsPath(row.slug),
       categories,
       tags,
+      images,
       documents,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
@@ -140,9 +158,10 @@ export function createNewsService({
     publicOnly = false,
   ): Promise<News[]> {
     const ids = rows.map((row) => row.id)
-    const [categoryLinks, tagLinks, documentLinks] = await Promise.all([
+    const [categoryLinks, tagLinks, imageLinks, documentLinks] = await Promise.all([
       repository.categoriesFor(ids),
       repository.tagsFor(ids),
+      repository.imagesFor(ids, publicOnly),
       repository.documentsFor(ids, publicOnly),
     ])
     return rows.map((row) =>
@@ -150,6 +169,7 @@ export function createNewsService({
         row,
         categoryLinks.filter((link) => link.newsId === row.id).map(articleCategory),
         tagLinks.filter((link) => link.newsId === row.id).map(articleTag),
+        imageLinks.filter((link) => link.newsId === row.id).map(toNewsImage),
         documentLinks.filter((link) => link.newsId === row.id).map(toContentDocument),
       ),
     )
@@ -203,6 +223,24 @@ export function createNewsService({
       throw new AppError('VALIDATION_ERROR', 'La portada debe ser una imagen válida.')
     }
     await mediaService.setVisibility(media.id, 'public')
+  }
+
+  async function assertImages(images: { mediaId: string }[] | undefined) {
+    if (images === undefined) return
+    const uniqueIds = [...new Set(images.map((image) => image.mediaId))]
+    if (uniqueIds.length !== images.length) {
+      throw new AppError('VALIDATION_ERROR', 'No se puede asociar dos veces la misma imagen.')
+    }
+    for (const mediaId of uniqueIds) {
+      const media = await mediaService.findById(mediaId)
+      if (media === undefined || media.kind !== 'image') {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Una de las imágenes no existe o no es una imagen válida.',
+        )
+      }
+      await mediaService.setVisibility(mediaId, 'public')
+    }
   }
 
   async function assertSlugAvailable(slug: string, exceptId?: string) {
@@ -270,6 +308,8 @@ export function createNewsService({
       await assertSlugAvailable(input.slug)
       await assertTaxonomies(categoryIds, tagIds)
       await assertCover(input.coverMediaId)
+      await assertImages(input.images)
+      const images = input.images ?? []
       const documents = input.documents ?? []
       await mediaService.validatePublicDocuments(documents.map((document) => document.mediaId))
 
@@ -286,6 +326,7 @@ export function createNewsService({
           publishedAt: input.publishedAt === undefined ? new Date() : new Date(input.publishedAt),
         },
         documents,
+        images,
       )
       if (row === undefined) throw new AppError('INTERNAL_ERROR', 'No se pudo crear la noticia.')
 
@@ -323,6 +364,7 @@ export function createNewsService({
         await assertTaxonomies(categoryIds ?? [], tagIds ?? [])
       }
       await assertCover(input.coverMediaId)
+      await assertImages(input.images)
 
       const nextSlug = input.slug ?? current.slug
       const oldUrl = newsPath(current.slug)
@@ -349,6 +391,7 @@ export function createNewsService({
           ...(input.publishedAt === undefined ? {} : { publishedAt: new Date(input.publishedAt) }),
         },
         input.documents,
+        input.images,
       )
       if (row === undefined) throw new AppError('NOT_FOUND', 'No se encontró la noticia.')
 

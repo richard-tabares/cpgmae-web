@@ -91,6 +91,7 @@ describe('NewsForm', () => {
         bodyHtml: '<p>Contenido</p>',
         categoryIds: [category.id],
         tagIds: [tag.id],
+        images: [],
         documents: [],
       }),
       expect.anything(),

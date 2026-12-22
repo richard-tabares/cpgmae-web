@@ -12,6 +12,7 @@ import {
 } from '@cpgmae/contracts/content'
 import { Alert, Button, Checkbox, CheckboxGroup, TextField, useToast } from '@/components/ui'
 import { ContentDocumentsField } from '@/components/admin/content-documents-field'
+import { NewsImagesField, type NewsImageSelection } from '@/components/admin/news-images-field'
 import { HtmlEditor } from '@/components/admin/html-editor'
 import { MediaPicker } from '@/components/admin/media-picker'
 import { SlugField } from '@/components/admin/slug-field'
@@ -39,7 +40,11 @@ type Errors = Record<string, string>
 function normalizeFieldErrors(errors: Errors): Errors {
   const next: Errors = {}
   for (const [key, message] of Object.entries(errors)) {
-    const field = key.startsWith('documents') ? 'documents' : key
+    const field = key.startsWith('documents')
+      ? 'documents'
+      : key.startsWith('images')
+        ? 'images'
+        : key
     if (next[field] === undefined) next[field] = message
   }
   return next
@@ -61,6 +66,12 @@ export function NewsForm({
     slug: news?.slug ?? '',
     excerpt: news?.excerpt ?? '',
     bodyHtml: news?.bodyHtml ?? '',
+    images: (news?.images ?? []).map((image): NewsImageSelection => ({
+      mediaId: image.mediaId,
+      originalName: image.originalName,
+      altText: image.altText,
+      caption: image.caption,
+    })),
     documents: news?.documents ?? [],
     author: news?.author ?? '',
     source: news?.source ?? '',
@@ -122,6 +133,7 @@ export function NewsForm({
       isFeatured: form.isFeatured,
       categoryIds: form.categoryIds,
       tagIds: form.tagIds,
+      images: form.images.map((image) => ({ mediaId: image.mediaId })),
       documents: form.documents.map((document) => ({
         mediaId: document.mediaId,
         title: document.title,
@@ -291,6 +303,13 @@ export function NewsForm({
         onChange={(value) => update('bodyHtml', value)}
         error={errors.bodyHtml}
         required
+      />
+
+      <NewsImagesField
+        value={form.images}
+        onChange={(value) => update('images', value)}
+        error={errors.images}
+        disabled={loading}
       />
 
       <ContentDocumentsField

@@ -85,6 +85,7 @@ function setup() {
     createRedirect: vi.fn(async () => undefined),
     categoriesFor: vi.fn(async () => categoryLinks),
     tagsFor: vi.fn(async () => tagLinks),
+    imagesFor: vi.fn(async () => [] as Array<Record<string, unknown>>),
     documentsFor: vi.fn(async () => [] as Array<Record<string, unknown>>),
     findCategoriesByIds: vi.fn(async (ids: string[]) =>
       ids.includes(CATEGORY_ID) ? [category] : [],
@@ -191,24 +192,101 @@ describe('servicio de noticias', () => {
         sizeBytes: 4096,
       },
     ])
-    expect(repository.create).toHaveBeenCalledWith(expect.any(Object), documents)
+    expect(repository.create).toHaveBeenCalledWith(expect.any(Object), documents, [])
     expect(mediaService.validatePublicDocuments).toHaveBeenCalledWith([MEDIA_ID])
 
     await service.update(NEWS_ID, { documents: [] }, actor)
-    expect(repository.update).toHaveBeenLastCalledWith(NEWS_ID, expect.any(Object), [])
+    expect(repository.update).toHaveBeenLastCalledWith(
+      NEWS_ID,
+      expect.any(Object),
+      [],
+      undefined,
+    )
     expect(mediaService.validatePublicDocuments).toHaveBeenCalledTimes(2)
   })
 
   it('conserva adjuntos al omitir el campo y filtra en la vista pública', async () => {
     const { service, repository, mediaService } = setup()
     await service.update(NEWS_ID, { title: 'Sin cambios de adjuntos' }, actor)
-    expect(repository.update).toHaveBeenLastCalledWith(NEWS_ID, expect.any(Object), undefined)
+    expect(repository.update).toHaveBeenLastCalledWith(
+      NEWS_ID,
+      expect.any(Object),
+      undefined,
+      undefined,
+    )
     expect(mediaService.validatePublicDocuments).not.toHaveBeenCalled()
 
     await service.getBySlug('noticias-y-mas')
+    expect(repository.imagesFor).toHaveBeenLastCalledWith([NEWS_ID], true)
     expect(repository.documentsFor).toHaveBeenLastCalledWith([NEWS_ID], true)
     await service.getById(NEWS_ID)
+    expect(repository.imagesFor).toHaveBeenLastCalledWith([NEWS_ID], false)
     expect(repository.documentsFor).toHaveBeenLastCalledWith([NEWS_ID], false)
+  })
+
+  it('persiste y devuelve imágenes de la noticia en orden', async () => {
+    const { service, repository, mediaService } = setup()
+    const imageRow = {
+      id: '623e4567-e89b-42d3-a456-426614174000',
+      newsId: NEWS_ID,
+      mediaId: MEDIA_ID,
+      originalName: 'foto.jpg',
+      altText: 'Foto de la jornada',
+      caption: 'Pie de foto',
+      position: 0,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    }
+    repository.imagesFor.mockResolvedValue([imageRow])
+
+    const created = await service.create({ ...input, images: [{ mediaId: MEDIA_ID }] }, actor)
+    expect(created.images).toEqual([
+      {
+        id: imageRow.id,
+        newsId: NEWS_ID,
+        mediaId: MEDIA_ID,
+        originalName: 'foto.jpg',
+        altText: 'Foto de la jornada',
+        caption: 'Pie de foto',
+        position: 0,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+    expect(repository.create).toHaveBeenCalledWith(expect.any(Object), [], [
+      { mediaId: MEDIA_ID },
+    ])
+    expect(mediaService.setVisibility).toHaveBeenCalledWith(MEDIA_ID, 'public')
+
+    await service.update(NEWS_ID, { images: [] }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(
+      NEWS_ID,
+      expect.any(Object),
+      undefined,
+      [],
+    )
+    await service.update(NEWS_ID, { title: 'Sin cambios de imágenes' }, actor)
+    expect(repository.update).toHaveBeenLastCalledWith(
+      NEWS_ID,
+      expect.any(Object),
+      undefined,
+      undefined,
+    )
+  })
+
+  it('rechaza imágenes duplicadas o que no son imágenes', async () => {
+    const { service, mediaService } = setup()
+    await expect(
+      service.create(
+        { ...input, images: [{ mediaId: MEDIA_ID }, { mediaId: MEDIA_ID }] },
+        actor,
+      ),
+    ).rejects.toThrow('dos veces')
+
+    mediaService.findById.mockResolvedValueOnce({ id: MEDIA_ID, kind: 'document' })
+    await expect(
+      service.create({ ...input, images: [{ mediaId: MEDIA_ID }] }, actor),
+    ).rejects.toThrow('imágenes')
   })
 
   it('rechaza noticias sin categoría y categorías inexistentes', async () => {

@@ -28,6 +28,7 @@ const EXPECTED_TABLES = [
   'news_categories',
   'news_category_links',
   'news_documents',
+  'news_images',
   'news_tag_links',
   'news_tags',
   'norm_comments',
